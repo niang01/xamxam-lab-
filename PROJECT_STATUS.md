@@ -8,7 +8,7 @@ En ligne : https://xamxam-lab.onrender.com (Render, plan free, déploiement auto
 | Contrôle | Résultat |
 |---|---|
 | Typage strict, lint | ✅ 0 erreur |
-| Tests unitaires + intégration | ✅ 359/359 (50 fichiers, 30/11) |
+| Tests unitaires + intégration | ✅ 366/366 (51 fichiers, 30/11) |
 | Parcours de bout en bout (Playwright) | ✅ 26/26 en local (27/11) ; avant : 20/20 (ordinateur + Pixel 7) ; en production le 26/11 : laboratoire IoT, dimensionnement, téléphone, espaces, interface, marketplace, mots de passe, rubriques |
 | Production : inscription, profil, connexion, déconnexion, session, tableau de bord | ✅ téléphone, tablette, ordinateur (23/11) |
 | APK Android (debug, relié à l'adresse publique) | ✅ compilé ; ❌ non essayé sur un vrai téléphone |
@@ -21,8 +21,8 @@ recadrage, galerie) ; e2e boutique-produits.spec.ts (ordinateur + téléphone) �
 Reste, dans l'ordre :
 - Q-2 commerce ✅ (migration 0023, /boutique/gestion, /api/shop/discounts|collections|dashboard, e2e boutique-commerce.spec.ts).
   Reste éventuel : équipes par boutique (rôles gérant/préparateur).
-- Q-3 éditeur professionnel plein écran (DiagramEditor / SchematicEditor) : menu, bibliothèque repliable, propriétés, annuler/rétablir,
-  multi-sélection, copier/coller/dupliquer, aligner, texte, fils éditables, outil main, règles, aimantation, sauvegarde auto, raccourcis.
+- Q-3 éditeur professionnel ✅ pour /schemas (DiagramEditor : src/lib/editor-ops.ts, fils à angles `via`, e2e editeur.spec.ts).
+  Suite possible : appliquer le même espace de travail à l'Electronics Lab (SchematicEditor, ngspice) et à l'atelier IoT.
 - Q-4 atelier IoT : carte + composants placés et câblés broche à broche → simulation avr8js (ArduinoSim), Web Serial.
 - Lot P (ci-dessous) : photos validées, fiches hors KiCad, bilan par filière.
 

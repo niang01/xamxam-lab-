@@ -4,7 +4,7 @@
  * lisible par les logiciels de CAO (LibreCAD, QCAD, AutoCAD…). Le dessin reste modifiable dans l'éditeur 2D : ces
  * fichiers sont des sorties, l'original éditable est le schéma XAM-XAM LAB (JSON versionné).
  */
-import { BLOCK_W, blockGlyph, blockHeight, bomOf, dimText, layerOf, pinPoint, visibleDiagram, type Block, type Diagram } from "./diagram";
+import { BLOCK_W, blockGlyph, blockHeight, bomOf, dimText, layerOf, pinPoint, visibleDiagram, wirePoints, type Block, type Diagram } from "./diagram";
 import { pdfStr, winAnsi } from "./docs/export";
 
 export const SHEETS = { A4: [210, 297], A3: [297, 420], A2: [420, 594], A1: [594, 841] } as const;
@@ -21,11 +21,10 @@ function rectCorners(b: Block): [number, number][] {
 function wirePath(d: Diagram, w: Diagram["wires"][number]): [number, number][] | null {
   const a = d.blocks.find((b) => b.id === w.a.block), b = d.blocks.find((x) => x.id === w.b.block);
   if (!a || !b) return null;
-  const [x1, y1] = pinPoint(a, w.a.pin), [x2, y2] = pinPoint(b, w.b.pin), mx = Math.round((x1 + x2) / 2);
-  return [[x1, y1], [mx, y1], [mx, y2], [x2, y2]];
+  return wirePoints(a, w.a.pin, b, w.b.pin, w.via);
 }
 export function bounds(d: Diagram) {
-  const pts: [number, number][] = [...(d.dims ?? []).flatMap((c) => [[c.x1, c.y1], [c.x2, c.y2]] as [number, number][]), ...d.blocks.flatMap(rectCorners), ...d.blocks.flatMap((b) => b.pins.map((_, i) => pinPoint(b, i))), ...d.notes.map((n) => [n.x, n.y] as [number, number]), ...d.notes.map((n) => [n.x + n.text.length * 6, n.y] as [number, number])];
+  const pts: [number, number][] = [...(d.dims ?? []).flatMap((c) => [[c.x1, c.y1], [c.x2, c.y2]] as [number, number][]), ...d.blocks.flatMap(rectCorners), ...d.blocks.flatMap((b) => b.pins.map((_, i) => pinPoint(b, i))), ...d.notes.map((n) => [n.x, n.y] as [number, number]), ...d.notes.map((n) => [n.x + n.text.length * 6, n.y] as [number, number]), ...d.wires.flatMap((w) => (w.via ?? []).map((v) => [v.x, v.y] as [number, number]))];
   if (!pts.length) return { minX: 0, minY: 0, maxX: 100, maxY: 100 };
   return { minX: Math.min(...pts.map((p) => p[0])) - 20, minY: Math.min(...pts.map((p) => p[1])) - 20, maxX: Math.max(...pts.map((p) => p[0])) + 20, maxY: Math.max(...pts.map((p) => p[1])) + 20 };
 }
@@ -51,7 +50,7 @@ export function diagramPdf(full: Diagram, m: PrintMeta): { pdf: Uint8Array; mmPe
   const fs = Math.max(4, Math.min(9, 9 * k * 1.2));
   // Liaisons
   ops.push("0.05 0.45 0.56 RG 0.8 w");
-  for (const w of d.wires) { const p = wirePath(d, w); if (p) { line(p.map(([x, y]) => [X(x), Yd(y)])); if (w.label) txt(X((p[1][0] + p[2][0]) / 2) + 2, Yd((p[1][1] + p[2][1]) / 2), w.label, fs * 0.8); } }
+  for (const w of d.wires) { const p = wirePath(d, w); if (p) { line(p.map(([x, y]) => [X(x), Yd(y)])); if (w.label) { const m = p[Math.floor(p.length / 2)]; txt(X(m[0]) + 2, Yd(m[1]), w.label, fs * 0.8); } } }
   // Blocs
   ops.push("0 0 0 RG 0.6 w");
   for (const bl of d.blocks) {
