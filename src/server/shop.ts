@@ -11,6 +11,8 @@ import { canTransition, orderTotal, type OrderStatus } from "@/lib/shop";
 import { effectivePrice, type Variant } from "@/lib/shop-product";
 import { discountAmount, discountIssue, type Discount } from "@/lib/shop-commerce";
 import { pickVariant } from "./shop-products";
+import { actorFor } from "./shop-team";
+import { can, canOrder } from "@/lib/shop-team";
 
 export const LISTING_VISIBLE = "l.status='published' AND l.moderation='visible' AND l.shop_section IS NOT NULL";
 
@@ -105,8 +107,17 @@ export async function checkout(u: User, o: { delivery_method: "pickup" | "shippi
 /** Changement d'état (rôle vérifié) ; à la confirmation, le stock déclaré est décrémenté ou la confirmation refusée. */
 export async function transition(u: User, orderId: string, to: OrderStatus, note: string | null, refundXof: number | null = null) {
   const o = await sqlOne<{ id: string; status: OrderStatus; buyer_id: string; seller_id: string }>("SELECT id, status, buyer_id, seller_id FROM shop_orders WHERE id=$1", [orderId]);
-  if (!o || (o.buyer_id !== u.id && o.seller_id !== u.id)) throw new ApiFailure(404, "Commande introuvable", "err.notFound");
-  const role = o.seller_id === u.id ? "seller" : "buyer";
+  if (!o) throw new ApiFailure(404, "Commande introuvable", "err.notFound");
+  // Vendeur, client, ou membre de l'équipe de la boutique (agit côté vendeur selon son rôle).
+  let role: "seller" | "buyer";
+  if (o.seller_id === u.id) role = "seller";
+  else if (o.buyer_id === u.id) role = "buyer";
+  else {
+    const actor = await actorFor(u, o.seller_id);
+    if (!actor || !can(actor, "orders.view")) throw new ApiFailure(404, "Commande introuvable", "err.notFound");
+    if (!canOrder(actor, to)) throw new ApiFailure(403, "Votre rôle dans cette boutique ne permet pas cette action", "err.forbidden");
+    role = "seller";
+  }
   if (!canTransition(o.status, to, role)) throw new ApiFailure(409, `Transition impossible : ${o.status} → ${to}`, "shop.err.transition");
   const items = await sql<{ listing_id: string | null; qty: number; title: string; variant: string }>("SELECT listing_id, qty, title, variant FROM shop_order_items WHERE order_id=$1", [orderId]);
   if (to === "confirmed") {
@@ -140,10 +151,10 @@ async function variantStock(listingId: string, label: string, delta: number): Pr
   return true;
 }
 
-export async function orders(u: User, role: "buyer" | "seller") {
+export async function orders(u: User, role: "buyer" | "seller", sellerId?: string) {
   const rows = await sql<{ id: string }>(`SELECT o.*, b.display_name AS buyer_name, COALESCE(v.business_name, s.display_name) AS seller_name FROM shop_orders o
     LEFT JOIN users b ON b.id=o.buyer_id LEFT JOIN users s ON s.id=o.seller_id LEFT JOIN shop_vendors v ON v.user_id=o.seller_id
-    WHERE ${role === "buyer" ? "o.buyer_id" : "o.seller_id"}=$1 ORDER BY o.created_at DESC LIMIT 200`, [u.id]);
+    WHERE ${role === "buyer" ? "o.buyer_id" : "o.seller_id"}=$1 ORDER BY o.created_at DESC LIMIT 200`, [role === "seller" && sellerId ? sellerId : u.id]);
   const ids = rows.map((r) => r.id);
   const items = ids.length ? await sql<{ order_id: string }>("SELECT * FROM shop_order_items WHERE order_id = ANY($1)", [ids]) : [];
   const events = ids.length ? await sql<{ order_id: string }>("SELECT * FROM shop_order_events WHERE order_id = ANY($1) ORDER BY id", [ids]) : [];

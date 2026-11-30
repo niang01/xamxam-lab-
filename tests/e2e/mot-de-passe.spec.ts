@@ -86,7 +86,7 @@ test("mots de passe : œil, robustesse, concordance ; profil professionnel (ordi
   await checkEye(box(page, "password"), page);
   await page.click("button[type=submit]");
   await expect(page).not.toHaveURL(/connexion/, { timeout: 30_000 }); // retour à la page d'origine (Paramètres)
-  await expect(page.locator("[data-testid=profile-view]")).toContainText("Awa Ndiaye");
+  await expect(page.locator("[data-testid=profile-view]")).toContainText("Awa Ndiaye", { timeout: 30_000 });   // profil chargé par l'API après la redirection
 
   // Réinitialisation : œil et concordance (jeton fictif : refus serveur explicite)
   await page.goto("/reinitialisation?jeton=jeton-de-demonstration-invalide-000000");

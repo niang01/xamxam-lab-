@@ -43,7 +43,11 @@ Lots (ordre imposé) et état :
   STEP et DWG non proposés (aucune implémentation libre vérifiable ici).
 - Lot 7 — banques de projets A à Z : À COMPLÉTER
 - Lot 8 — Aláji par discipline (outils), Marème boutique : À COMPLÉTER
-- Lot 9 — boutique : rôles (gérant, préparateur, stock), fournisseurs, prix ; paiement en attente de décision : À FAIRE
+- Lot 9 — boutique : FAIT pour les rôles et l'approvisionnement (migration 0024 ; src/lib/shop-team.ts, src/server/shop-team.ts ;
+  /api/shop/team|suppliers|stock|supplier-prices ; onglets Stock, Fournisseurs, Équipe dans /boutique/gestion ; /boutique/equipe ;
+  tests boutique-equipe (intégration 5, e2e)). Rôles : administrateur (plateforme), vendeur (propriétaire), gérant, préparateur,
+  gestionnaire de stock, client. Prix d'achat et fournisseurs saisis par l'équipe, datés, source obligatoire ; marge seulement si
+  les deux prix existent. PAIEMENT : toujours en attente de la décision de l'exploitant (aucun encaissement, rien de simulé).
 - Lot 10 — fonctions générales (collaboration, données externes, IoT réel, drones…) : À FAIRE / documenter l'impossible
 - Lot 11 — tests complets, production, bilan final par exigence : À FAIRE
 

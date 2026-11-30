@@ -7,13 +7,14 @@ import { Btn, Card, ErrorBox, Field, Input, Page, Pill, Select } from "@/compone
 import { useData } from "@/lib/client/hooks";
 import { del, patch, post } from "@/lib/client/api";
 import type { MsgKey } from "@/lib/i18n/messages";
+import { StockPanel, SuppliersPanel, TeamPanel } from "@/components/shop/ShopTeam";
 
 type Summary = { orders: number; inProgress: number; byStatus: Record<string, number>; unpriced: number; revenueDeclared: number; refunded: number; averageBasket: number | null; topProducts: { title: string; qty: number; amount: number }[]; perDay: { day: string; amount: number }[] };
 type Dash = { summary: Summary; lowStock: { id: string; title: string; quantity: number }[]; customers: { id: string; display_name: string; orders: number; delivered_xof: number; last_order: string }[]; products: Record<string, number>; recent: { id: string; status: string; total_xof: number | null; discount_code: string | null; discount_xof: number; buyer_name: string; created_at: string }[] };
 type Disc = { id: string; code: string; kind: "percent" | "amount"; value: number; min_total_xof: number; starts_at: string | null; ends_at: string | null; max_uses: number | null; uses: number; active: boolean };
 type Coll = { id: string; title: string; description: string | null; items: string[]; published: boolean };
 type Mine = { id: string; title: string; shop_status: string | null };
-type Tab = "dashboard" | "discounts" | "collections" | "customers";
+type Tab = "dashboard" | "discounts" | "collections" | "customers" | "team" | "suppliers" | "stock";
 const fcfa = (n: number | null | undefined) => (n == null ? "—" : `${Number(n).toLocaleString("fr-FR")} FCFA`);
 
 function Stat({ label, value, testId }: { label: string; value: string | number; testId?: string }) {
@@ -33,10 +34,10 @@ export default function ShopAdmin() {
   const run = async (fn: () => Promise<unknown>, ok = "") => { setErr(null); setMsg(""); try { await fn(); if (ok) setMsg(ok); reload(); reloadDisc(); reloadColl(); } catch (e) { setErr(e); } };
   const s = d?.summary;
   const max = Math.max(1, ...(s?.perDay.map((p) => p.amount) ?? [1]));
-  const tabs: [Tab, MsgKey][] = [["dashboard", "sadm.dashboard"], ["discounts", "sadm.discounts"], ["collections", "sadm.collections"], ["customers", "sadm.customers"]];
+  const tabs: [Tab, MsgKey][] = [["dashboard", "sadm.dashboard"], ["discounts", "sadm.discounts"], ["collections", "sadm.collections"], ["customers", "sadm.customers"], ["stock", "stock.title"], ["suppliers", "sup.title"], ["team", "team.title"]];
   return (
     <Page title={t("sadm.title")} subtitle={t("sadm.subtitle")} back="/boutique?onglet=vendeur"
-      actions={<Link href="/boutique/produits" className="rounded-lg border border-[var(--line)] px-3 py-2 text-sm">{t("prod.title")}</Link>}>
+      actions={<div className="flex flex-wrap gap-2"><Link href="/boutique/produits" className="rounded-lg border border-[var(--line)] px-3 py-2 text-sm">{t("prod.title")}</Link><Link href="/boutique/equipe" className="rounded-lg border border-[var(--line)] px-3 py-2 text-sm" data-testid="to-team-shops">{t("team.myShops")}</Link></div>}>
       <div className="flex flex-wrap gap-1" role="tablist">{tabs.map(([k, l]) => <button key={k} role="tab" data-tab={k} aria-selected={tab === k} onClick={() => setTab(k)} className={`rounded-lg px-3 py-1.5 text-sm ${tab === k ? "bg-[var(--tech)] text-white" : "border border-[var(--line)]"}`}>{t(l)}</button>)}</div>
       {msg && <Pill tone="ok">{msg}</Pill>}<ErrorBox error={err ?? error} />
       <p className="text-xs text-[var(--warn)]">{t("sadm.declared")}</p>
@@ -101,6 +102,9 @@ export default function ShopAdmin() {
           <p className="mt-2 text-xs text-[var(--fg-3)]">{t("sadm.privacy")}</p>
         </Card>
       )}
+      {tab === "team" && <TeamPanel />}
+      {tab === "suppliers" && <SuppliersPanel shop={null} />}
+      {tab === "stock" && <StockPanel shop={null} />}
     </Page>
   );
 }
