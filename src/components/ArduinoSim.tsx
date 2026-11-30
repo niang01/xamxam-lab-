@@ -5,19 +5,22 @@
  * Les capteurs sont représentés par des tensions (A0–A5) et des niveaux logiques ; c'est la simulation du
  * microcontrôleur et de son programme, pas celle des capteurs ni de la puissance commandée.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { EditorView, basicSetup } from "codemirror";
 import { cpp } from "@codemirror/lang-cpp";
 import { useT } from "@/components/providers";
-import { Btn, Card, ErrorBox, Field, Pill, Select } from "@/components/ui";
+import { Btn, Card, ErrorBox, Field, Input, Pill, Select } from "@/components/ui";
 import { useData } from "@/lib/client/hooks";
-import { post } from "@/lib/client/api";
+import { api, post, put } from "@/lib/client/api";
+import { Workbench, benchForSketch, type PartState } from "@/components/iot/Workbench";
+import { SIMULATED_BOARDS, benchInputs, benchSchema, resolveBench, type Bench } from "@/lib/iot/workbench";
 import { SKETCHES, type Sketch } from "@/lib/iot/sketches";
 import { UnoSim } from "@/lib/iot/avr-sim";
 
 type Compiled = { ok: boolean; hex: string | null; flashBytes: number | null; log: string };
 const PIN_NAME = (p: number) => (p >= 14 ? `A${p - 14}` : `D${p}`);
 const OUT_PINS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
+const ALL_PINS = Array.from({ length: 20 }, (_, i) => i);
 
 export function ArduinoSim() {
   const t = useT();
@@ -36,6 +39,27 @@ export function ArduinoSim() {
   const view = useRef<EditorView | null>(null);
   const sim = useRef<UnoSim | null>(null);
   const inputs = useRef({ analog, digital });
+  // Atelier de câblage : montage, entrées imposées par les composants, enregistrement.
+  const [bench, setBench] = useState<Bench>(() => benchForSketch(SKETCHES[0]));
+  const [partState, setPartState] = useState<PartState>({});
+  const resolved = useMemo(() => resolveBench(bench), [bench]);
+  // Entrées imposées par les composants du montage (carte simulée seulement) ; les curseurs A0–A5 et cases D2–D5 les commandent aussi.
+  const benchVals = useMemo(() => (SIMULATED_BOARDS.includes(bench.board) ? benchInputs(bench, resolved, partState) : { analog: {}, digital: {} }), [bench, resolved, partState]);
+  const benchIn = useRef(benchVals);
+  useEffect(() => { benchIn.current = benchVals; }, [benchVals]);
+  const setAnalogCh = (ch: number, v: number) => {
+    const a = SIMULATED_BOARDS.includes(bench.board) ? resolved.analog.find((x) => x.ch === ch) : undefined;
+    const part = a && bench.parts.find((p) => p.id === a.part);
+    if (part) setPartState((x) => ({ ...x, [part.id]: part.kind === "pot" ? v / 5 : Math.round(v * 1000) / 10 }));
+    else setAnalog((x) => x.map((w, i) => (i === ch ? v : w)));
+  };
+  const setDigitalPin = (pin: number, high: boolean) => {
+    const d = SIMULATED_BOARDS.includes(bench.board) ? resolved.digital.find((x) => x.pin === pin) : undefined;
+    if (d) { const pressed = d.pressed === high; setPartState((x) => ({ ...x, [d.part]: pressed, [`${d.part}:hold`]: pressed })); }
+    else setDigital((x) => ({ ...x, [pin]: high }));
+  };
+  const [benchId, setBenchId] = useState<string | null>(null); const [benchTitle, setBenchTitle] = useState(""); const [benchMsg, setBenchMsg] = useState("");
+  const { data: benches, reload: reloadBenches } = useData<{ items: { id: string; title: string; version: number }[] }>("/api/iot/benches");
   useEffect(() => { inputs.current = { analog, digital }; }, [analog, digital]);
 
   useEffect(() => {
@@ -51,7 +75,7 @@ export function ArduinoSim() {
 
   function choose(key: string) {
     const s = SKETCHES.find((x) => x.key === key)!;
-    stop(); setSketch(s); setCompiled(null); setSerial(""); setPins({});
+    stop(); setSketch(s); setCompiled(null); setSerial(""); setPins({}); setBench(benchForSketch(s)); setBenchId(null); setPartState({});
     setDigital(Object.fromEntries(s.inputs.filter((i) => i.kind === "digital").map((i) => [i.pin, i.idle ?? true])));
     view.current?.dispatch({ changes: { from: 0, to: view.current.state.doc.length, insert: s.source } });
   }
@@ -76,10 +100,11 @@ export function ArduinoSim() {
     const frame = () => {
       const s = sim.current; if (!s) return;
       const { analog: a, digital: d } = inputs.current;
-      a.forEach((v, i) => s.setAnalog(i, v));
-      for (const [p, v] of Object.entries(d)) s.setInput(Number(p), v);
+      const bi = benchIn.current;
+      a.forEach((v, i) => s.setAnalog(i, bi.analog[i] ?? v));
+      for (const [p, v] of Object.entries({ ...d, ...bi.digital })) s.setInput(Number(p), v);
       s.runMs(16); ms += 16;
-      setPins(Object.fromEntries(OUT_PINS.map((p) => [p, s.pin(p)])));
+      setPins(Object.fromEntries(ALL_PINS.map((p) => [p, s.pin(p)])));
       setSimMs(ms);
       raf = requestAnimationFrame(frame);
     };
@@ -93,6 +118,24 @@ export function ArduinoSim() {
     a.href = URL.createObjectURL(new Blob([compiled.hex], { type: "text/plain" })); a.download = `${sketch.key}.hex`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
+
+  async function saveBench() {
+    setErr(null); setBenchMsg("");
+    const doc = { bench, source: view.current?.state.doc.toString() ?? "" }, title = benchTitle || sketch.title;
+    try {
+      if (benchId) { const r = await put<{ version: number }>(`/api/iot/benches/${benchId}`, { title, doc }); setBenchMsg(t("dia.savedV", { v: r.version })); }
+      else { const r = await post<{ id: string }>("/api/iot/benches", { title, doc }); setBenchId(r.id); setBenchMsg(t("dia.savedV", { v: 1 })); }
+      reloadBenches();
+    } catch (e) { setErr(e); }
+  }
+  async function openBench(id: string) {
+    try {
+      const r = await api<{ id: string; title: string; doc: { bench: unknown; source: string } }>(`/api/iot/benches/${id}`);
+      const b = benchSchema.parse(r.doc.bench);
+      stop(); setBench(b); setBenchId(r.id); setBenchTitle(r.title); setCompiled(null); setSerial("");
+      view.current?.dispatch({ changes: { from: 0, to: view.current.state.doc.length, insert: r.doc.source } });
+    } catch (e) { setErr(e); }
+  }
 
   return (
     <Card title={t("avr.title")} testId="arduino-sim">
@@ -112,6 +155,20 @@ export function ArduinoSim() {
       <ErrorBox error={err} />
       {compiled && <pre data-testid="sim-log" className={`mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded p-2 font-mono text-xs ${compiled.ok ? "bg-[var(--bg-2)]" : "bg-[var(--bg-2)] text-[var(--danger)]"}`}>{compiled.log}</pre>}
 
+      <section className="mt-4 rounded-xl border border-[var(--line)] p-2" data-testid="wb-section">
+        <div className="mb-2 flex flex-wrap items-end gap-2">
+          <h3 className="mr-auto text-sm font-semibold">{t("wb.title")}</h3>
+          <Field label={t("c.title")}><Input name="wb-title" value={benchTitle} placeholder={sketch.title} onChange={(e) => setBenchTitle(e.target.value)} className="!w-56" /></Field>
+          <Btn data-testid="wb-save" onClick={saveBench}>{t("wb.save")}</Btn>
+          <Select aria-label={t("dia.open")} value="" onChange={(e) => e.target.value && openBench(e.target.value)} className="!w-auto" data-testid="wb-open"><option value="">{t("dia.open")}…</option>{benches?.items.map((b) => <option key={b.id} value={b.id}>{b.title} (v{b.version})</option>)}</Select>
+          <Btn kind="ghost" onClick={() => { setBench(benchForSketch(sketch)); setBenchId(null); }}>{t("wb.example")}</Btn>
+          <Btn kind="ghost" onClick={() => setBench({ ...bench, parts: [], wires: [] })}>{t("wb.clear")}</Btn>
+          {benchMsg && <Pill tone="ok">{benchMsg}</Pill>}
+        </div>
+        <Workbench bench={bench} setBench={setBench} running={running} pinLevel={(p) => !!pins[p]} state={partState} setState={setPartState} />
+        <p className="mt-1 text-xs text-[var(--fg-3)]">{t("wb.info")}</p>
+      </section>
+
       <div className="mt-3 grid gap-3 md:grid-cols-2">
         <div>
           <h3 className="text-sm font-semibold">{t("avr.wiring")}</h3>
@@ -123,14 +180,14 @@ export function ArduinoSim() {
           {[0, 1, 2, 3, 4, 5].map((ch) => (
             <label key={ch} className="mt-1 flex items-center gap-2 text-xs">
               <span className="w-8 font-mono">A{ch}</span>
-              <input type="range" min={0} max={5} step={0.05} value={analog[ch]} data-testid={`sim-a${ch}`} className="min-w-0 flex-1"
-                onChange={(e) => setAnalog((x) => x.map((v, i) => (i === ch ? Number(e.target.value) : v)))} />
-              <span className="w-24 text-right font-mono">{analog[ch].toFixed(2)} V ({Math.round((analog[ch] / 5) * 1023)})</span>
+              <input type="range" min={0} max={5} step={0.05} value={benchVals.analog[ch] ?? analog[ch]} data-testid={`sim-a${ch}`} className="min-w-0 flex-1"
+                onChange={(e) => setAnalogCh(ch, Number(e.target.value))} />
+              <span className="w-24 text-right font-mono">{(benchVals.analog[ch] ?? analog[ch]).toFixed(2)} V ({Math.round(((benchVals.analog[ch] ?? analog[ch]) / 5) * 1023)})</span>
             </label>
           ))}
           <div className="mt-2 flex flex-wrap gap-2">
             {[2, 3, 4, 5].map((p) => (
-              <label key={p} className="inline-flex items-center gap-1 text-xs"><input type="checkbox" data-testid={`sim-d${p}`} checked={digital[p] ?? false} onChange={(e) => setDigital((d) => ({ ...d, [p]: e.target.checked }))} />D{p} {t("avr.high")}</label>
+              <label key={p} className="inline-flex items-center gap-1 text-xs"><input type="checkbox" data-testid={`sim-d${p}`} checked={benchVals.digital[p] ?? digital[p] ?? false} onChange={(e) => setDigitalPin(p, e.target.checked)} />D{p} {t("avr.high")}</label>
             ))}
           </div>
         </div>
