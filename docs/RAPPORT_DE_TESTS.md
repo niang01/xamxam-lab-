@@ -2,13 +2,15 @@
 
 Campagne exécutée le **18/11/2026** (dépôt `niang01/xamxam-lab-`) dans l'environnement de développement (Linux, Node 22.23, Python 3.13 + pvlib 0.16.1 + CoolProp 8.0.0, Chromium 1243). Aucun résultat n'est reporté sans avoir été exécuté.
 
-## Campagne du 30/11/2026 — ordre général de finalisation (lots 1, 2, 3, 5, 6 : PCB et BIM)
+## Campagne du 30/11/2026 — ordre général de finalisation (lots 1 à 11)
 | Contrôle | Résultat |
 |---|---|
 | Typage strict, lint | ✅ 0 erreur (4 avertissements anciens sur `<img>`) |
-| Tests unitaires + intégration | ✅ **428/428** (60 fichiers). Nouveaux : `electronique` (4 simulations ngspice réelles : ampli inverseur, NPN, MOSFET + Zener, générateur + RC à l’oscilloscope), `instruments`, `schemas-types`, `iot-cartes` (17 : compilation avr-gcc Uno/Nano/Mega, servo, HC-SR04, DHT22, LCD I2C, pas-à-pas, débogage pas à pas par lignes DWARF), `stk500` (4), `shading` (5), `pcb` (4 : DRC, connectivité, Gerber/Excellon relus par **gerbonara**, .kicad_pcb relu par **kiutils**), `bim` (6 : métré, contrôles, escalier, toiture, GUID IFC ; IFC4 relu par **ifcopenshell** : schéma et règles EXPRESS sans erreur, volumes recalculés = métré ; DXF audité par **ezdxf**) |
-| Parcours de bout en bout (local) | ✅ nouveaux parcours `electronique`, `iot-cartes`, `ombrage`, `pcb`, `batiment` réussis sur ordinateur et Pixel 7 |
-| Types de tests | Automatisés et en émulation (avr8js, ngspice WASM). **Aucun essai physique** (téléversement STK500 sur carte réelle non réalisé : pas de carte raccordée). |
+| Tests unitaires + intégration | ✅ **443/443** (64 fichiers). Ajouts après le lot 6 : `workspaces`, `boutique-equipe` (5), outils d'Aláji (PCB, BIM, ombrage), `passkeys` (3, authentificateur logiciel ES256), `protocoles` (4 : Modbus et MAVLink comparés octet par octet à **pymodbus 3.16** et **pymavlink 2.4**). Lot 6 : Nouveaux : `electronique` (4 simulations ngspice réelles : ampli inverseur, NPN, MOSFET + Zener, générateur + RC à l’oscilloscope), `instruments`, `schemas-types`, `iot-cartes` (17 : compilation avr-gcc Uno/Nano/Mega, servo, HC-SR04, DHT22, LCD I2C, pas-à-pas, débogage pas à pas par lignes DWARF), `stk500` (4), `shading` (5), `pcb` (4 : DRC, connectivité, Gerber/Excellon relus par **gerbonara**, .kicad_pcb relu par **kiutils**), `bim` (6 : métré, contrôles, escalier, toiture, GUID IFC ; IFC4 relu par **ifcopenshell** : schéma et règles EXPRESS sans erreur, volumes recalculés = métré ; DXF audité par **ezdxf**) |
+| Parcours de bout en bout (local) | ✅ suite complète réussie ; nouveaux parcours `electronique`, `iot-cartes`, `ombrage`, `pcb`, `batiment`, `espaces-filieres`, `boutique-equipe`, `passkeys`, `protocoles` (émulation série) réussis sur ordinateur et Pixel 7 |
+| Production (30/11 ≈23:50 UTC, commits jusqu'à `4eec4e6`) | ✅ **20/20** parcours rejoués sur ordinateur et Pixel 7 : électronique, IoT (compilation sur le serveur), ombrage, PCB, bâtiment BIM, espaces par filière, équipe de boutique (4 comptes), clé d'accès (authentificateur virtuel ; RP ID `xamxam-lab.onrender.com`), Modbus et MAVLink en émulation. Le parcours IoT a échoué en exécution parallèle (2 navigateurs sur l'instance gratuite) puis réussi seul sur les deux profils. |
+| Défauts trouvés et corrigés | Tests e2e de banques non mis à jour (14 schémas, 28 simulations) : CI rouge depuis `a92d651`, corrigé ; attentes trop courtes en CI (profil après redirection, validation de mission) ; spécification e2e `espaces` écrasée par erreur puis restaurée. |
+| Types de tests | Automatisés et en émulation (avr8js, ngspice WASM, port série factice). **Aucun essai physique** (téléversement STK500 sur carte réelle non réalisé : pas de carte raccordée). |
 
 ## Campagne du 27/11/2026 — rectification : Retour, reconnexion, symboles, automatisme, banques, boutique
 | Contrôle | Résultat |

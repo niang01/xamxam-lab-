@@ -1,0 +1,110 @@
+# Bilan final par exigence — ordre général de finalisation (30/11/2026)
+
+Statuts : **VALIDÉ** (tests automatisés réussis **et** parcours rejoué en production sur https://xamxam-lab.onrender.com) ·
+**FONCTIONNEL** (tests automatisés ou en émulation réussis ; pas d'essai en production ou sur matériel) · **À TESTER**
+(réalisé, essai impossible ici : matériel, compte ou service attendu) · **INCOMPLET** (partie réalisée, reste nommé) ·
+**EN COURS** · **ABSENT**.
+
+Types d'essais : *auto* = tests unitaires et d'intégration (Vitest, base PGlite neuve) ; *e2e* = parcours navigateur
+(Playwright, ordinateur et Pixel 7) ; *émulation* = moteur ou périphérique simulé (ngspice, avr8js, port série factice) ;
+*réf.* = relecture par un outil libre indépendant ; *prod.* = parcours rejoué en production ; *physique* = sur matériel réel.
+Aucun essai physique n'a été réalisé (aucun matériel raccordé).
+
+État des tests au moment du bilan : **443 tests automatisés réussis** (64 fichiers) ; parcours e2e locaux tous réussis ;
+CI GitHub : verte au commit `733bb65`, échecs intermittents corrigés depuis (attentes explicites) — voir RAPPORT_DE_TESTS.md.
+
+## Lot 1 — Bloquants, base, comptes, navigation, déploiement
+| Exigence | Statut | Preuve |
+|---|---|---|
+| CI réparée (catalogue ignoré par git, workflow de sauvegarde invalide) | VALIDÉ | CI verte `55ec360`, `733bb65` ; catalogue présent en production |
+| Base Neon, comptes, sessions, reconnexion, navigation | VALIDÉ | auto + e2e + prod. (santé : base postgres, secrets configurés, administrateur existant) |
+
+## Lot 2 — Éditeur électrique et Electronics Lab
+| Exigence | Statut | Preuve |
+|---|---|---|
+| Espace de travail professionnel (historique, copier-coller, zoom, plein écran, ERC) | VALIDÉ | e2e electronique + prod. 30/11 |
+| Instruments (multimètre, oscilloscope, Bode, balayage DC) sur ngspice réel | VALIDÉ | auto (4 simulations ngspice) + e2e + prod. |
+| Transistors, MOSFET, Zener, ampli-op, étiquettes de nets ; plans types | VALIDÉ | auto + e2e + prod. |
+
+## Lot 3 — IoT
+| Exigence | Statut | Preuve |
+|---|---|---|
+| Compilation avr-gcc réelle, simulation Uno, Nano, Mega 2560 | VALIDÉ | auto (17) + e2e + prod. (compilation sur le serveur Render) |
+| Périphériques simulés (servo, HC-SR04, DHT22, LCD I2C, pas à pas, moteur CC, PIR) | VALIDÉ | auto + e2e + prod. |
+| Débogueur pas à pas (lignes DWARF), points d'arrêt | VALIDÉ | auto + e2e + prod. |
+| Téléversement sur carte réelle (STK500 par Web Serial) | À TESTER | protocole testé (auto, 4) ; aucune carte raccordée |
+| Simulation ESP32, RP2040, STM32 ; écran OLED | ABSENT | aucun émulateur libre intégré ; brochages réels affichés |
+| Projets IoT de tous secteurs | VALIDÉ | 36 secteurs, 220 projets (auto banque) |
+
+## Lot 4 — Les 605 références
+| Exigence | Statut | Preuve |
+|---|---|---|
+| Photos validées une par une | EN COURS | 30 références contrôlées sur planches : 20 photos publiées (marquage lu ou titre exact + boîtier), 10 refusées avec motif (`data/catalogue/photos-validation.json`, test) ; récolte freinée par Wikimedia (HTTP 429) |
+| Fiches techniques | FONCTIONNEL | 605/605 avec lien fourni par KiCad (disponibilité des liens non vérifiée) |
+| Références hors KiCad (équipements) | INCOMPLET | cartes documentées à la main existantes ; équipements de filière en attente de la récolte de photos |
+| Bilan par filière | FONCTIONNEL | `docs/CATALOGUE_BILAN.md` (généré) : 6 filières sans référence (mécanique, génie civil, froid, plomberie, santé, développement web) |
+
+## Lot 5 — Logiciels de dimensionnement
+| Exigence | Statut | Preuve |
+|---|---|---|
+| PV : géocodage mondial, ombrage 3D réel (soleil heure par heure, obstacles, masque d'horizon) | VALIDÉ | auto (5) + e2e ombrage + prod. |
+| Pompage, séchage, biomasse, compost, solaire thermique | VALIDÉ | lots H et I (auto + e2e + prod. antérieurs) |
+
+## Lot 6 — Éditeurs spécialisés, CAO, BIM, PCB, exports
+| Exigence | Statut | Preuve |
+|---|---|---|
+| PCB : carte depuis le schéma, placement, routage double face, vias, chevelu, DRC | VALIDÉ | auto + e2e + prod. |
+| Gerber X2, perçage Excellon, .kicad_pcb, nomenclature | VALIDÉ | réf. gerbonara et kiutils (auto) ; téléchargements e2e + prod. |
+| Routeur automatique, plans de masse | ABSENT | signalé dans l'éditeur |
+| BIM : niveaux, murs, portes, fenêtres, escaliers, dalles, toiture, cotes, 3D, métré | VALIDÉ | auto + e2e + prod. |
+| Export IFC4 | VALIDÉ | réf. ifcopenshell : schéma et règles EXPRESS sans erreur, volumes recalculés = métré ; e2e + prod. |
+| Export DXF | VALIDÉ | réf. ezdxf (audit sans erreur) ; e2e + prod. |
+| DWG, STEP | ABSENT | non proposés : aucune implémentation libre vérifiable |
+| Espaces par filière | VALIDÉ | `/espaces`, liens vérifiés (auto) + e2e + prod. ; « Développement web et mobile » : outil spécialisé non disponible (affiché) |
+
+## Lot 7 — Projets de A à Z
+| Exigence | Statut | Preuve |
+|---|---|---|
+| Dossier complet en 35 rubriques, relié aux éditeurs de la filière (PCB, BIM) | VALIDÉ | auto (banque) ; création de projet depuis la banque e2e + prod. antérieurs |
+
+## Lot 8 — Aláji et Marème
+| Exigence | Statut | Preuve |
+|---|---|---|
+| Aláji : outils par discipline (calcul, simulation, dimensionnement, schémas, PCB, BIM, ombrage) | FONCTIONNEL | auto (outils exécutés sur les moteurs, documents d'autrui refusés) ; IA générative : moteur de règles en production (clé `ANTHROPIC_API_KEY` non fournie) |
+| Marème en boutique | VALIDÉ | lots K–M (auto + e2e + prod.) |
+
+## Lot 9 — Boutique
+| Exigence | Statut | Preuve |
+|---|---|---|
+| Rôles : administrateur, vendeur, gérant, préparateur, gestionnaire de stock, client | VALIDÉ | auto (5) + e2e (4 comptes) + prod. |
+| Fournisseurs, prix d'achat relevés (source obligatoire), mouvements de stock, marge | VALIDÉ | auto + e2e + prod. |
+| Paiement en ligne | ABSENT — décision attendue | aucun encaissement, rien de simulé ; à décider par l'exploitant (prestataire, frais) |
+
+## Lot 10 — Fonctions générales
+| Exigence | Statut | Preuve |
+|---|---|---|
+| Clés d'accès (passkeys, WebAuthn) | VALIDÉ | auto (authentificateur logiciel ES256 : rejeu, origine, UV, autre clé refusés) + e2e (authentificateur virtuel) + prod. (RP ID xamxam-lab.onrender.com) |
+| Modbus RTU (maître Web Serial) | FONCTIONNEL | réf. pymodbus octet par octet ; e2e en émulation ; prod. (émulation) ; aucun essai physique |
+| MAVLink (télémétrie série, lecture seule) | FONCTIONNEL | réf. pymavlink octet par octet (deux sens) ; e2e en émulation ; aucun contrôleur de vol raccordé |
+| Commandes de vol MAVLink, SITL PX4/ArduPilot | ABSENT | commandes uniquement proposées et confirmées par une personne (Command Center) ; pas de SITL ici |
+| Collaboration : visioconférence | INCOMPLET | fonctionne en réseau local ; serveur TURN requis entre réseaux |
+| Édition simultanée (CRDT), tableau blanc | ABSENT | — |
+| NASA GIBS, SMAP, NDVI Sentinel-2 | ABSENT | GIBS : hôte bloqué par le proxy de l'environnement de travail (non testable ici) ; SMAP : compte NASA Earthdata ; Sentinel-2 : accès Copernicus / Planetary Computer |
+| Notifications push natives | ABSENT | — |
+| BLE (Web Bluetooth), LoRa | ABSENT | matériel requis |
+| Abonnements | ABSENT — décision attendue | lié au choix du paiement |
+
+## Lot 11 — Tests, production, rapport
+| Exigence | Statut | Preuve |
+|---|---|---|
+| Tests automatisés complets | VALIDÉ | 443 réussis ; e2e locaux réussis (ordinateur et Pixel 7) |
+| Vérification en production | VALIDÉ | 20/20 parcours des lots 2 à 10 rejoués le 30/11 sur ordinateur et Pixel 7 (le parcours IoT, échoué en exécution parallèle sur l'instance gratuite, réussi seul sur les deux profils) |
+| Application Android / iOS | INCOMPLET | Android compilé, non exécuté sur appareil ; iOS non compilé (pas de machine macOS) ; aucune publication |
+
+## Décisions et éléments attendus de l'exploitant
+1. **Paiement et abonnements** : choix du prestataire et des frais (aucune dépense engagée).
+2. **IA générative** : clé `ANTHROPIC_API_KEY` (service payant) — sinon le moteur de règles reste actif.
+3. **Données satellite** : compte NASA Earthdata (gratuit) pour SMAP ; accès Copernicus pour Sentinel-2.
+4. **Matériel** : carte Arduino (téléversement), adaptateur RS485 + équipement Modbus, contrôleur de vol, pour les essais physiques.
+5. **Serveur TURN** (visioconférence entre réseaux) et **certificat TLS MQTT**.
+6. **Publication mobile** : clé de signature, comptes Google Play / Apple Developer.

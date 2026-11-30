@@ -54,7 +54,9 @@ Lots (ordre imposé) et état :
   tests passkeys intégration + e2e). GIBS : hôte bloqué par le proxy de l'environnement de travail (non testable ici).
   Modbus RTU + MAVLink FAIT (codecs vérifiés octet par octet par pymodbus/pymavlink ; UI Web Serial ; e2e en émulation).
   À suivre : bilan des fonctions impossibles ici (GIBS/SMAP/NDVI, push, CRDT, BLE, LoRa, SITL, paiement, abonnements).
-- Lot 11 — tests complets, production, bilan final par exigence : À FAIRE
+- Lot 11 — FAIT : 443 tests automatisés, e2e complets en local, 20/20 parcours en production (30/11), bilan final par exigence :
+  docs/BILAN_FINAL.md (statuts VALIDÉ / FONCTIONNEL / À TESTER / INCOMPLET / EN COURS / ABSENT et décisions attendues).
+  Reprise : poursuivre la validation des photos (récolte : scripts/catalogue/candidates.py puis approve.py) ; GIBS si l'hôte est autorisé.
 
 ## EN COURS (30/11) — Exigences complémentaires (boutique type Shopify, éditeurs pro, IoT) — POINT DE REPRISE
 Fait (commité) — Lot Q-1 gestion des produits : migration 0022 ; src/lib/shop-product.ts (règles pures) ; src/server/shop-products.ts ;
