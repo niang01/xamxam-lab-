@@ -194,5 +194,89 @@
    "h": 500,
    "validation": "Contrôle visuel 30/11/2026 : boîtier TO-92 ; titre « SparkFun DS18B20 »"
   }
+ ],
+ "kicad-mcu-espressif-esp8266ex": [
+  {
+   "file": "kicad-mcu-espressif-esp8266ex-1.webp",
+   "title": "ESP8266 IC.jpg",
+   "author": "Laserlicht",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:ESP8266_IC.jpg",
+   "description": "1=ESP8266 IC.",
+   "w": 500,
+   "h": 500,
+   "validation": "Contrôle visuel 30/11/2026 : marquage « ESP8266EX » lisible, boîtier QFN-32"
+  }
+ ],
+ "kicad-mcu-raspberrypi-rp2040": [
+  {
+   "file": "kicad-mcu-raspberrypi-rp2040-1.webp",
+   "title": "RP2040.jpg",
+   "author": "Phiarc",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:RP2040.jpg",
+   "description": "1=RP2040 ARM microcontroller labelled RP2-B2 made by Raspberry Pi",
+   "w": 500,
+   "h": 500,
+   "validation": "Contrôle visuel 30/11/2026 : marquage « RP2-B2 » (RP2040, révision B2) et logo Raspberry Pi lisibles, boîtier QFN-56"
+  }
+ ],
+ "kicad-mcu-module-arduino-leonardo": [
+  {
+   "file": "kicad-mcu-module-arduino-leonardo-1.webp",
+   "title": "ARDU-04.jpg",
+   "author": "oomlout",
+   "license": "CC BY-SA 2.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:ARDU-04.jpg",
+   "description": "Arduino Leonardo.",
+   "w": 500,
+   "h": 333,
+   "validation": "Contrôle visuel 30/11/2026 : carte portant la sérigraphie « LEONARDO »"
+  }
+ ],
+ "kicad-mcu-module-arduino-uno-r3": [
+  {
+   "file": "kicad-mcu-module-arduino-uno-r3-1.webp",
+   "title": "A000066 featured 4.jpg",
+   "author": "Arduino.cc",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:A000066_featured_4.jpg",
+   "description": "1=آردوینو اونو",
+   "w": 500,
+   "h": 317,
+   "validation": "Contrôle visuel 30/11/2026 : carte officielle « UNO » ; fichier « A000066 » (référence Arduino de l'UNO Rev3)"
+  }
+ ],
+ "kicad-mcu-module-flipper-zero": [
+  {
+   "file": "kicad-mcu-module-flipper-zero-1.webp",
+   "title": "Flipper Zero.jpg",
+   "author": "Turbospok",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Flipper_Zero.jpg",
+   "description": "1=Portable electronic device Flipper Zero running Sub-GHz radio scanning mode on 433 MHz frequency and AM modulation.",
+   "w": 500,
+   "h": 310,
+   "validation": "Contrôle visuel 30/11/2026 : appareil portant l'inscription « FLIPPER »"
+  }
+ ],
+ "kicad-valve-el34": [
+  {
+   "file": "kicad-valve-el34-3.webp",
+   "title": "EL34 JJ.JPG",
+   "author": "R.Brunsch",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:EL34_JJ.JPG",
+   "description": "EL34 Leistungspentode",
+   "w": 276,
+   "h": 640,
+   "validation": "Contrôle visuel 30/11/2026 : tube EL34 (fabricant JJ), titre « EL34 JJ »"
+  }
  ]
 }

@@ -7,12 +7,12 @@ Calculé le 30/11/2026 par `scripts/catalogue/report.py` sur `data/catalogue/ref
 | Électricité domestique, bâtiment et industrielle | 36 | 0 | 36 | 25 | 15 | 27 |
 | Électrotechnique et automatisme industriel | 73 | 0 | 73 | 50 | 38 | 61 |
 | Énergies renouvelables et photovoltaïque | 6 | 0 | 6 | 6 | 4 | 5 |
-| Électronique analogique et numérique | 228 | 13 | 228 | 99 | 112 | 208 |
+| Électronique analogique et numérique | 228 | 19 | 228 | 99 | 112 | 208 |
 | Électronique de puissance | 45 | 0 | 45 | 20 | 31 | 38 |
 | Informatique et maintenance informatique | 9 | 0 | 9 | 3 | 5 | 8 |
 | Développement web et mobile | 0 | 0 | 0 | 0 | 0 | 0 |
 | Réseaux informatiques et télécommunications | 9 | 0 | 9 | 8 | 1 | 7 |
-| Internet des objets (IoT) | 279 | 1 | 279 | 178 | 101 | 244 |
+| Internet des objets (IoT) | 279 | 6 | 279 | 178 | 101 | 244 |
 | Intelligence artificielle et robotique | 24 | 0 | 24 | 13 | 4 | 18 |
 | Mécanique générale et industrielle | 0 | 0 | 0 | 0 | 0 | 0 |
 | Génie civil et bâtiment | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -20,21 +20,21 @@ Calculé le 30/11/2026 par `scripts/catalogue/report.py` sur `data/catalogue/ref
 | Plomberie et installations hydrauliques | 0 | 0 | 0 | 0 | 0 | 0 |
 | Agriculture intelligente et systèmes connectés | 164 | 1 | 164 | 120 | 65 | 138 |
 | Environnement et technologies climatiques | 3 | 0 | 3 | 3 | 1 | 3 |
-| Drones et systèmes embarqués | 115 | 0 | 115 | 58 | 36 | 106 |
+| Drones et systèmes embarqués | 115 | 5 | 115 | 58 | 36 | 106 |
 | Domotique et bâtiments intelligents | 172 | 1 | 172 | 126 | 71 | 145 |
 | Équipements médicaux et technologies de santé | 0 | 0 | 0 | 0 | 0 | 0 |
 | Automatisation, instrumentation et contrôle-commande | 73 | 0 | 73 | 45 | 45 | 69 |
-| **Total (sans doublon)** | **605** | **14** | **605** | **348** | **289** | **528** |
+| **Total (sans doublon)** | **605** | **20** | **605** | **348** | **289** | **528** |
 
 ## Références par discipline
 
 | Discipline | Références | Photos | Fiches |
 |---|---:|---:|---:|
 | automatisme | 37 | 0 | 37 |
-| cartes | 115 | 0 | 115 |
+| cartes | 115 | 5 | 115 |
 | domotique | 8 | 0 | 8 |
 | electrique | 36 | 0 | 36 |
-| electronique | 113 | 13 | 113 |
+| electronique | 113 | 14 | 113 |
 | environnement | 3 | 0 | 3 |
 | ia_robotique | 24 | 0 | 24 |
 | informatique | 9 | 0 | 9 |
