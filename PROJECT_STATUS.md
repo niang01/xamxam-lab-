@@ -8,7 +8,7 @@ En ligne : https://xamxam-lab.onrender.com (Render, plan free, déploiement auto
 | Contrôle | Résultat |
 |---|---|
 | Typage strict, lint | ✅ 0 erreur |
-| Tests unitaires + intégration | ✅ 392/392 (55 fichiers, 30/11) |
+| Tests unitaires + intégration | ✅ 413/413 (57 fichiers, 30/11) |
 | Parcours de bout en bout (Playwright) | ✅ 26/26 en local (27/11) ; avant : 20/20 (ordinateur + Pixel 7) ; en production le 26/11 : laboratoire IoT, dimensionnement, téléphone, espaces, interface, marketplace, mots de passe, rubriques |
 | Production : inscription, profil, connexion, déconnexion, session, tableau de bord | ✅ téléphone, tablette, ordinateur (23/11) |
 | APK Android (debug, relié à l'adresse publique) | ✅ compilé ; ❌ non essayé sur un vrai téléphone |
@@ -24,8 +24,9 @@ Lots (ordre imposé) et état :
   * REA : connecteur claude.ai non ajouté au compte (rien dans le dépôt à corriger) ; Neon (plugin) : hôte mcp.neon.tech bloqué par le proxy.
 - Lot 2 — éditeur électrique + Electronics Lab pro : FAIT (SchematicEditor pro, netlist Q/QP/M/MP/Z/OA/AM/LBL, instruments,
   4 plans types ; tests e2e electronique.spec.ts). Reste : PCB et circuits intégrés complexes → lot 6.
-- Lot 3 — atelier IoT : cartes Mega/Nano/ESP32/ESP8266/Pico/RPi/XIAO/STM32, composants (servo, moteurs, LCD/OLED I2C, DHT22…),
-  débogage pas à pas, transfert vers carte réelle (Web Serial + stk500 pour AVR), projets IoT par secteur : À FAIRE
+- Lot 3 — atelier IoT : FAIT (sim-boards.ts, avr-sim.ts AvrSim + périphériques, firmware.ts compileFor + bibliothèques + DWARF,
+  arduino-libs/ Servo DHT LiquidCrystal_I2C, debug.ts, stk500.ts, 6 cartes au catalogue, e2e iot-cartes.spec.ts).
+  Reste : OLED (pas de police libre intégrée), simulation ESP32/RP2040/STM32 (aucun émulateur libre), STK500v2 (Mega), essais sur carte réelle.
 - Lot 4 — 605 références : photos validées, fiches, hors KiCad, bilan par filière : À FAIRE
 - Lot 5 — PV (géocodage mondial, ombrage 3D réel), pompage, séchage, biomasse/compostage, solaire thermique : À COMPLÉTER
 - Lot 6 — éditeurs spécialisés par filière, CAO 2D/3D, BIM (IFC), PCB (routage, DRC, Gerber), exports : À FAIRE

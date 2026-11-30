@@ -11,6 +11,7 @@ import { Btn, Field, Input, Pill, Select } from "@/components/ui";
 import { BOARDS } from "@/lib/catalogue/boards";
 import { BOARD_ID, PART_DEFS, SIMULATED_BOARDS, benchInputs, benchOutputs, boardOf, boardPins, ledCurrent, resolveBench, type Bench, type BenchPart, type PartKind } from "@/lib/iot/workbench";
 import type { Sketch } from "@/lib/iot/sketches";
+import type { DeviceState } from "@/lib/iot/avr-sim";
 
 const ROW = 22, BX = 40, BW = 250, TOP = 70, PW = 96, PH = 54;
 const WIRE_COLORS = ["#ef4444", "#111827", "#f59e0b", "#22c55e", "#3b82f6", "#a855f7", "#f97316", "#e5e7eb"];
@@ -22,6 +23,12 @@ export const EMPTY_BENCH: Bench = { board: "arduino-uno-r3", parts: [], wires: [
 
 /** Montage d'exemple pour un programme (entrées et sorties déclarées du croquis). */
 export function benchForSketch(s: Sketch): Bench {
+  if (s.bench) {
+    const bk = s.bench.board ?? "arduino-uno-r3", bp = boardPins(boardOf(bk)!);
+    const end = (x: string): End => { if (x.startsWith("board:")) return { part: BOARD_ID, pin: bp.find((p) => p.label === x.slice(6))!.id }; const [part, pin] = x.split("."); return { part, pin }; };
+    const color = (a: string, c: string) => (/GND|\.-$/.test(a + c) ? "#111827" : /5V|VIN|VCC|3V3/.test(a + c) ? "#ef4444" : "#22c55e");
+    return { board: bk, parts: s.bench.parts.map((p) => ({ ...p, kind: p.kind as PartKind, params: p.params ?? {} })), wires: s.bench.links.map(([a, c]) => ({ a: end(a), b: end(c), color: color(a, c) })) };
+  }
   const b = boardOf("arduino-uno-r3")!, P = (label: string) => boardPins(b).find((p) => p.label === label)!.id;
   const label = (pin: number) => (pin >= 14 ? `A${pin - 14}` : `D${pin}`);
   const parts: BenchPart[] = [], wires: Bench["wires"] = [];
@@ -50,8 +57,9 @@ export function benchForSketch(s: Sketch): Bench {
 }
 
 export type PartState = Record<string, number | boolean>;
-export function Workbench({ bench, setBench, running, pinLevel, state, setState }: {
+export function Workbench({ bench, setBench, running, pinLevel, state, setState, deviceState }: {
   bench: Bench; setBench: (b: Bench) => void; running: boolean; pinLevel: (pin: number) => boolean;
+  deviceState?: (id: string) => DeviceState | null;
   state: PartState; setState: (u: (x: PartState) => PartState) => void;
 }) {
   const t = useT();
@@ -80,9 +88,9 @@ export function Workbench({ bench, setBench, running, pinLevel, state, setState 
   };
   const addPart = (kind: PartKind) => {
     const count = bench.parts.filter((p) => p.kind === kind).length + 1;
-    const prefix = { led: "D", resistor: "R", button: "S", pot: "RV", lm35: "U", relay: "K", buzzer: "BZ" }[kind];
+    const prefix = { led: "D", resistor: "R", button: "S", pot: "RV", lm35: "U", relay: "K", buzzer: "BZ", servo: "SV", hcsr04: "US", dht22: "TH", lcd: "LCD", stepper: "MPP", motor: "MCC", pir: "PIR", ldr: "LDR", asensor: "CA" }[kind];
     const id = uid();
-    setBench({ ...bench, parts: [...bench.parts, { id, kind, label: `${prefix}${count}`, x: 380 + (bench.parts.length % 4) * 140, y: 30 + Math.floor(bench.parts.length / 4) * 110 % 440, params: kind === "resistor" ? { ohms: 220 } : kind === "led" ? { color: "rouge" } : kind === "relay" ? { active: "high" } : {} }] });
+    setBench({ ...bench, parts: [...bench.parts, { id, kind, label: `${prefix}${count}`, x: 380 + (bench.parts.length % 4) * 140, y: 30 + Math.floor(bench.parts.length / 4) * 110 % 440, params: kind === "resistor" ? { ohms: 220 } : kind === "led" ? { color: "rouge" } : kind === "relay" ? { active: "high" } : kind === "lcd" ? { addr: 39 } : kind === "ldr" ? { rfixed: 10000 } : {} }] });
     setSel({ kind: "part", id });
   };
   const selPart = sel?.kind === "part" ? bench.parts.find((p) => p.id === sel.id) ?? null : null;
@@ -143,6 +151,14 @@ export function Workbench({ bench, setBench, running, pinLevel, state, setState 
               {p.kind === "pot" && <><circle cx={p.x + PW / 2} cy={p.y + 20} r={13} fill="#1e3a8a" pointerEvents="none" /><line x1={p.x + PW / 2} y1={p.y + 20} x2={p.x + PW / 2 + 12 * Math.cos(Math.PI * (0.75 + 1.5 * Number(state[p.id] ?? 0.5)))} y2={p.y + 20 + 12 * Math.sin(Math.PI * (0.75 + 1.5 * Number(state[p.id] ?? 0.5)))} stroke="#fff" strokeWidth={3} pointerEvents="none" /></>}
               {p.kind === "lm35" && <><rect x={p.x + PW / 2 - 12} y={p.y + 6} width={24} height={26} rx={10} fill="#111827" pointerEvents="none" /><text x={p.x + PW / 2} y={p.y + 23} textAnchor="middle" fontSize={9} fill="#fff" pointerEvents="none">{Number(state[p.id] ?? 25)}°</text></>}
               {p.kind === "relay" && <><rect x={p.x + 14} y={p.y + 8} width={PW - 28} height={22} rx={3} fill="#2563eb" pointerEvents="none" /><circle cx={p.x + PW - 22} cy={p.y + 19} r={5} fill={on ? "#ef4444" : "#1e293b"} pointerEvents="none" /><text x={p.x + 30} y={p.y + 23} fontSize={9} fill="#fff" pointerEvents="none">{on ? "ON" : "OFF"}</text></>}
+              {p.kind === "servo" && (() => { const a = deviceState?.(p.id)?.angle; const ang = ((a ?? 90) - 90) * Math.PI / 180; return <g pointerEvents="none"><rect x={p.x + 18} y={p.y + 6} width={60} height={26} rx={4} fill="#1d4ed8" /><circle cx={p.x + PW / 2} cy={p.y + 19} r={4} fill="#fff" /><line x1={p.x + PW / 2} y1={p.y + 19} x2={p.x + PW / 2 + 22 * Math.sin(ang)} y2={p.y + 19 - 22 * Math.cos(ang)} stroke="#fff" strokeWidth={4} strokeLinecap="round" /><text x={p.x + PW - 6} y={p.y + 12} fontSize={8} textAnchor="end" fill="#0f172a" data-servo-angle={a ?? ""}>{a != null ? `${a}°` : ""}</text></g>; })()}
+              {p.kind === "hcsr04" && <g pointerEvents="none"><rect x={p.x + 10} y={p.y + 8} width={76} height={22} rx={3} fill="#1e3a8a" /><circle cx={p.x + 30} cy={p.y + 19} r={9} fill="#cbd5e1" /><circle cx={p.x + 66} cy={p.y + 19} r={9} fill="#cbd5e1" /><text x={p.x + 48} y={p.y + 41} fontSize={8} textAnchor="middle" fill="#334155">{state[`${p.id}:distance`] != null ? `${state[`${p.id}:distance`]} cm` : ""}</text></g>}
+              {p.kind === "dht22" && <g pointerEvents="none"><rect x={p.x + 30} y={p.y + 4} width={36} height={32} rx={3} fill="#e2e8f0" stroke="#64748b" /><text x={p.x + 48} y={p.y + 18} fontSize={8} textAnchor="middle" fill="#0f172a">{state[`${p.id}:temp`] ?? "—"}°C</text><text x={p.x + 48} y={p.y + 30} fontSize={8} textAnchor="middle" fill="#0f172a">{state[`${p.id}:hum`] ?? "—"}%</text></g>}
+              {p.kind === "lcd" && (() => { const st = deviceState?.(p.id); return <g pointerEvents="none"><rect x={p.x + 4} y={p.y + 4} width={PW - 8} height={32} rx={2} fill={st?.backlight ? "#65a30d" : "#365314"} />{(st?.lines ?? ["", ""]).slice(0, 2).map((l, i) => <text key={i} x={p.x + 7} y={p.y + 17 + i * 13} fontSize={9} fontFamily="monospace" fill="#0f172a" data-lcd-line={i}>{l}</text>)}</g>; })()}
+              {p.kind === "stepper" && <g pointerEvents="none"><circle cx={p.x + PW / 2} cy={p.y + 20} r={15} fill="#fbbf24" stroke="#92400e" /><text x={p.x + PW / 2} y={p.y + 24} fontSize={9} textAnchor="middle" fill="#0f172a" data-stepper-steps={deviceState?.(p.id)?.steps ?? 0}>{deviceState?.(p.id)?.steps ?? 0}</text></g>}
+              {p.kind === "motor" && (() => { const m = resolved.motors.find((x) => x.part === p.id); const duty = deviceState?.(p.id)?.duty ?? 0; const dir = m && m.in1 != null && m.in2 != null ? (pinLevel(m.in1) && !pinLevel(m.in2) ? 1 : !pinLevel(m.in1) && pinLevel(m.in2) ? -1 : 0) : 0; return <g pointerEvents="none"><circle cx={p.x + PW / 2} cy={p.y + 20} r={15} fill="#94a3b8" stroke="#334155" /><text x={p.x + PW / 2} y={p.y + 24} fontSize={9} textAnchor="middle" fill="#0f172a" data-motor={`${dir}:${Math.round(duty * 100)}`}>{dir === 0 ? "■" : dir > 0 ? "↻" : "↺"} {Math.round(duty * 100)}%</text></g>; })()}
+              {p.kind === "pir" && <circle cx={p.x + PW / 2} cy={p.y + 20} r={14} fill={state[p.id] === true ? "#fde047" : "#f1f5f9"} stroke="#64748b" pointerEvents="none" />}
+              {(p.kind === "ldr" || p.kind === "asensor") && <g pointerEvents="none"><rect x={p.x + 34} y={p.y + 8} width={28} height={24} rx={4} fill={p.kind === "ldr" ? "#fef3c7" : "#e0f2fe"} stroke="#64748b" /><text x={p.x + 48} y={p.y + 24} fontSize={8} textAnchor="middle" fill="#0f172a">{p.kind === "ldr" ? "LDR" : "V"}</text></g>}
               {p.kind === "buzzer" && <><circle cx={p.x + PW / 2} cy={p.y + 20} r={13} fill="#111827" pointerEvents="none" />{on && <text x={p.x + PW / 2} y={p.y + 25} textAnchor="middle" fontSize={14} fill="#facc15" pointerEvents="none">♪</text>}</>}
               {def.pins.map((pin) => { const [x, y] = partPinXY(p, pin), pon = pending?.part === p.id && pending.pin === pin; return (
                 <g key={pin} data-wb-pin={`${p.label}.${pin}`} onPointerDown={(e) => { e.stopPropagation(); clickPin({ part: p.id, pin }); }} style={{ cursor: "crosshair" }}>
@@ -170,6 +186,15 @@ export function Workbench({ bench, setBench, running, pinLevel, state, setState 
                 {selPart.kind === "relay" && <Field label={t("wb.active")}><Select value={String(selPart.params.active ?? "high")} onChange={(e) => setParam("active", e.target.value)}><option value="high">{t("wb.activeHigh")}</option><option value="low">{t("wb.activeLow")}</option></Select></Field>}
                 {selPart.kind === "pot" && <label className="block text-xs">{t("wb.position")} : {Math.round(Number(state[selPart.id] ?? 0.5) * 100)} %<input type="range" min={0} max={1} step={0.01} name="wb-pot" value={Number(state[selPart.id] ?? 0.5)} onChange={(e) => setState((x) => ({ ...x, [selPart.id]: Number(e.target.value) }))} className="w-full" /></label>}
                 {selPart.kind === "lm35" && <Field label={t("wb.temp")}><Input name="wb-temp" inputMode="decimal" value={String(state[selPart.id] ?? 25)} onChange={(e) => setState((x) => ({ ...x, [selPart.id]: Number(e.target.value.replace(",", ".")) || 0 }))} /></Field>}
+                {selPart.kind === "hcsr04" && <Field label={t("wb.distance")}><Input name="wb-distance" inputMode="decimal" value={String(state[`${selPart.id}:distance`] ?? "")} onChange={(e) => setState((x) => ({ ...x, [`${selPart.id}:distance`]: Number(e.target.value.replace(",", ".")) || 0 }))} /></Field>}
+                {selPart.kind === "dht22" && <div className="grid grid-cols-2 gap-1"><Field label={t("wb.temp")}><Input name="wb-dht-t" inputMode="decimal" value={String(state[`${selPart.id}:temp`] ?? "")} onChange={(e) => setState((x) => ({ ...x, [`${selPart.id}:temp`]: Number(e.target.value.replace(",", ".")) }))} /></Field>
+                  <Field label={t("wb.humidity")}><Input name="wb-dht-h" inputMode="decimal" value={String(state[`${selPart.id}:hum`] ?? "")} onChange={(e) => setState((x) => ({ ...x, [`${selPart.id}:hum`]: Number(e.target.value.replace(",", ".")) }))} /></Field></div>}
+                {selPart.kind === "lcd" && <Field label={t("wb.i2cAddr")}><Select name="wb-lcd-addr" value={String(selPart.params.addr ?? 39)} onChange={(e) => setParam("addr", Number(e.target.value))}><option value="39">0x27</option><option value="63">0x3F</option></Select></Field>}
+                {selPart.kind === "pir" && <label className="flex items-center gap-2 text-xs"><input type="checkbox" name="wb-motion" checked={state[selPart.id] === true} onChange={(e) => setState((x) => ({ ...x, [selPart.id]: e.target.checked }))} />{t("wb.motion")}</label>}
+                {selPart.kind === "ldr" && <><Field label={t("wb.rfixed")}><Input name="wb-rfixed" inputMode="numeric" value={String(selPart.params.rfixed ?? "")} onChange={(e) => setParam("rfixed", Number(e.target.value) || 0)} /></Field>
+                  <Field label={t("wb.rldr")} hint={t("wb.rldrHint")}><Input name="wb-rldr" inputMode="numeric" value={String(state[selPart.id] ?? "")} onChange={(e) => setState((x) => ({ ...x, [selPart.id]: Number(e.target.value) || 0 }))} /></Field></>}
+                {selPart.kind === "asensor" && <Field label={t("wb.voltage")}><Input name="wb-asensor" inputMode="decimal" value={String(state[selPart.id] ?? 0)} onChange={(e) => setState((x) => ({ ...x, [selPart.id]: Number(e.target.value.replace(",", ".")) || 0 }))} /></Field>}
+                {(selPart.kind === "servo" || selPart.kind === "stepper" || selPart.kind === "motor" || selPart.kind === "lcd") && running && <p className="text-xs" data-testid="wb-device-state">{JSON.stringify(deviceState?.(selPart.id) ?? {})}</p>}
                 {selPart.kind === "button" && <label className="flex items-center gap-2 text-xs"><input type="checkbox" name="wb-hold" checked={state[selPart.id] === true} onChange={(e) => setState((x) => ({ ...x, [selPart.id]: e.target.checked, [`${selPart.id}:hold`]: e.target.checked }))} />{t("wb.hold")}</label>}
               </div>
             </div>

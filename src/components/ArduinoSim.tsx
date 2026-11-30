@@ -15,12 +15,14 @@ import { api, post, put } from "@/lib/client/api";
 import { Workbench, benchForSketch, type PartState } from "@/components/iot/Workbench";
 import { SIMULATED_BOARDS, benchInputs, benchSchema, resolveBench, type Bench } from "@/lib/iot/workbench";
 import { SKETCHES, type Sketch } from "@/lib/iot/sketches";
-import { UnoSim } from "@/lib/iot/avr-sim";
+import { AvrSim, type Device, type DeviceState } from "@/lib/iot/avr-sim";
+import { simBoard } from "@/lib/iot/sim-boards";
+import { lineIndex, sregFlags } from "@/lib/iot/debug";
+import { flash, webSerialTransport } from "@/lib/iot/stk500";
 
-type Compiled = { ok: boolean; hex: string | null; flashBytes: number | null; log: string };
+type Compiled = { ok: boolean; hex: string | null; flashBytes: number | null; log: string; board?: string; lines?: [number, number][] };
 const PIN_NAME = (p: number) => (p >= 14 ? `A${p - 14}` : `D${p}`);
 const OUT_PINS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
-const ALL_PINS = Array.from({ length: 20 }, (_, i) => i);
 
 export function ArduinoSim() {
   const t = useT();
@@ -37,7 +39,17 @@ export function ArduinoSim() {
   const [digital, setDigital] = useState<Record<number, boolean>>({});
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
-  const sim = useRef<UnoSim | null>(null);
+  const sim = useRef<AvrSim | null>(null);
+  const devices = useRef<Device[]>([]);
+  const [devStates, setDevStates] = useState<Record<string, DeviceState>>({});
+  const [serialIn, setSerialIn] = useState("");
+  // Débogueur : pause, ligne suivante, points d'arrêt, registres.
+  const [paused, setPaused] = useState(false);
+  const [bpText, setBpText] = useState("");
+  const [dbg, setDbg] = useState<{ line: number | null; regs: ReturnType<AvrSim["registers"]> } | null>(null);
+  const pausedRef = useRef(false);
+  const [upBaud, setUpBaud] = useState("115200");
+  const [upMsg, setUpMsg] = useState<{ tone: "ok" | "warn" | "danger" | "info"; text: string } | null>(null);
   const inputs = useRef({ analog, digital });
   // Atelier de câblage : montage, entrées imposées par les composants, enregistrement.
   const [bench, setBench] = useState<Bench>(() => benchForSketch(SKETCHES[0]));
@@ -47,6 +59,13 @@ export function ArduinoSim() {
   const benchVals = useMemo(() => (SIMULATED_BOARDS.includes(bench.board) ? benchInputs(bench, resolved, partState) : { analog: {}, digital: {} }), [bench, resolved, partState]);
   const benchIn = useRef(benchVals);
   useEffect(() => { benchIn.current = benchVals; }, [benchVals]);
+  const partRef = useRef(partState);
+  useEffect(() => { partRef.current = partState; }, [partState]);
+  const simKey = SIMULATED_BOARDS.includes(bench.board) ? bench.board : null;
+  const dbgIdx = useMemo(() => (compiled?.lines?.length ? lineIndex(compiled.lines) : null), [compiled]);
+  const bpLines = useMemo(() => bpText.split(/[\s,;]+/).map(Number).filter((n) => Number.isInteger(n) && n > 0), [bpText]);
+  const bpRef = useRef<Set<number>>(new Set());
+  useEffect(() => { bpRef.current = dbgIdx ? dbgIdx.addrsOf(bpLines) : new Set(); }, [dbgIdx, bpLines]);
   const setAnalogCh = (ch: number, v: number) => {
     const a = SIMULATED_BOARDS.includes(bench.board) ? resolved.analog.find((x) => x.ch === ch) : undefined;
     const part = a && bench.parts.find((p) => p.id === a.part);
@@ -82,35 +101,64 @@ export function ArduinoSim() {
 
   async function compile() {
     setBusy(true); setErr(null); stop();
-    try { setCompiled(await post<Compiled>("/api/iot/compile", { source: view.current?.state.doc.toString() ?? "" })); }
+    try { setCompiled(await post<Compiled>("/api/iot/compile", { source: view.current?.state.doc.toString() ?? "", board: simKey ?? "arduino-uno-r3" })); }
     catch (e) { setErr(e); } finally { setBusy(false); }
   }
 
   function start() {
     if (!compiled?.hex) return;
-    setSerial(""); setSimMs(0);
-    const s = new UnoSim(compiled.hex, (c) => setSerial((x) => (x + c).slice(-8000)));
-    sim.current = s; setRunning(true);
+    setSerial(""); setSimMs(0); setDbg(null);
+    const s = new AvrSim(compiled.hex, (c) => setSerial((x) => (x + c).slice(-8000)), compiled.board ?? "arduino-uno-r3");
+    devices.current = resolved.devices; s.attach(resolved.devices);
+    sim.current = s; pausedRef.current = false; setPaused(false); setRunning(true);
   }
-  function stop() { sim.current = null; setRunning(false); }
+  function stop() { sim.current = null; setRunning(false); setPaused(false); pausedRef.current = false; }
+  const showDbg = () => { const s = sim.current; if (s) setDbg({ line: dbgIdx?.lineAt(s.pcByte) ?? null, regs: s.registers() }); };
+  const pause = () => { pausedRef.current = true; setPaused(true); showDbg(); };
+  const resume = () => { pausedRef.current = false; setPaused(false); };
+  const stepLine = () => { const s = sim.current; if (!s || !dbgIdx) return; s.stepLine(dbgIdx.lineAt, dbgIdx.starts); showDbg(); setPins(Object.fromEntries(Object.keys(s.board.pinMap).map((p) => [Number(p), s.pin(Number(p))]))); };
 
   useEffect(() => {
     if (!running) return;
     let raf = 0, ms = 0;
     const frame = () => {
       const s = sim.current; if (!s) return;
+      if (pausedRef.current) { raf = requestAnimationFrame(frame); return; }
       const { analog: a, digital: d } = inputs.current;
-      const bi = benchIn.current;
+      const bi = benchIn.current, ps = partRef.current;
       a.forEach((v, i) => s.setAnalog(i, bi.analog[i] ?? v));
       for (const [p, v] of Object.entries({ ...d, ...bi.digital })) s.setInput(Number(p), v);
-      s.runMs(16); ms += 16;
-      setPins(Object.fromEntries(ALL_PINS.map((p) => [p, s.pin(p)])));
+      for (const dv of devices.current) {
+        if (dv.kind === "hcsr04" && ps[`${dv.id}:distance`] != null) s.setDeviceInput(dv.id, "distanceCm", Number(ps[`${dv.id}:distance`]));
+        if (dv.kind === "dht22") { if (ps[`${dv.id}:temp`] != null) s.setDeviceInput(dv.id, "temperature", Number(ps[`${dv.id}:temp`])); if (ps[`${dv.id}:hum`] != null) s.setDeviceInput(dv.id, "humidity", Number(ps[`${dv.id}:hum`])); }
+      }
+      const hit = bpRef.current.size ? s.runCyclesUntil(0.016 * 16e6, bpRef.current) : (s.runMs(16), false);
+      ms += 16;
+      setPins(Object.fromEntries(Object.keys(s.board.pinMap).map((p) => [Number(p), s.pin(Number(p))])));
+      setDevStates(Object.fromEntries(devices.current.map((dv) => [dv.id, s.deviceState(dv)])));
       setSimMs(ms);
+      if (hit) { pausedRef.current = true; setPaused(true); setDbg({ line: dbgIdx?.lineAt(s.pcByte) ?? null, regs: s.registers() }); }
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-  }, [running]);
+  }, [running, dbgIdx]);
+
+  /** Téléversement sur une vraie carte UNO / Nano par Web Serial (protocole STK500v1 du chargeur d'amorçage). */
+  async function upload() {
+    if (!compiled?.hex) return;
+    const nav = navigator as unknown as { serial?: { requestPort(): Promise<Parameters<typeof webSerialTransport>[0]> } };
+    if (!nav.serial) { setUpMsg({ tone: "warn", text: t("up.unsupported") }); return; }
+    if (compiled.board === "arduino-mega-2560") { setUpMsg({ tone: "warn", text: t("up.mega") }); return; }
+    let tr: Awaited<ReturnType<typeof webSerialTransport>> | null = null;
+    try {
+      const port = await nav.serial.requestPort();
+      tr = await webSerialTransport(port, Number(upBaud));
+      const r = await flash(tr, compiled.hex, (step, done, total) => setUpMsg({ tone: "info", text: `${t(`up.${step}` as "up.write")} ${done}/${total}` }));
+      setUpMsg({ tone: "ok", text: t("up.done", { b: r.bytes, p: r.pages }) });
+    } catch (e) { setUpMsg({ tone: "danger", text: e instanceof Error ? e.message : String(e) }); }
+    finally { await tr?.close().catch(() => undefined); }
+  }
 
   const download = () => {
     if (!compiled?.hex) return;
@@ -141,7 +189,7 @@ export function ArduinoSim() {
     <Card title={t("avr.title")} testId="arduino-sim">
       <p className="text-sm text-[var(--fg-2)]">{t("avr.intro")}</p>
       <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-        <Pill tone="info">{status?.board ?? "Arduino Uno (ATmega328P)"}</Pill>
+        <Pill tone="info" >{simKey ? simBoard(simKey)!.name : t("wb.notSimulated")}</Pill>
         {status && (status.available ? <span data-testid="toolchain-ok"><Pill tone="ok">{t("avr.toolchainOk")}</Pill></span> : <span data-testid="toolchain-ko"><Pill tone="warn">{t("avr.toolchainKo")} {status.reason}</Pill></span>)}
       </div>
       <div className="mt-3 flex flex-wrap items-end gap-2">
@@ -149,10 +197,23 @@ export function ArduinoSim() {
         <Btn data-testid="sim-compile" onClick={compile} disabled={busy || status?.available === false}>{busy ? t("avr.compiling") : t("avr.compile")}</Btn>
         {compiled?.ok && (!running ? <Btn kind="ok" data-testid="sim-run" onClick={start}>{t("avr.run")}</Btn> : <Btn kind="danger" data-testid="sim-stop" onClick={stop}>{t("avr.stop")}</Btn>)}
         {compiled?.ok && <Btn kind="ghost" data-testid="sim-hex" onClick={download}>{t("avr.hex")}</Btn>}
+        {compiled?.ok && <><Select aria-label={t("up.baud")} name="up-baud" value={upBaud} onChange={(e) => setUpBaud(e.target.value)} className="!w-auto"><option value="115200">115 200 (UNO, Nano récent)</option><option value="57600">57 600 (ancien Nano)</option></Select>
+          <Btn kind="ghost" data-testid="sim-upload" onClick={upload}>⇪ {t("up.button")}</Btn></>}
+        {running && (!paused ? <Btn kind="ghost" data-testid="dbg-pause" onClick={pause}>⏸ {t("dbg.pause")}</Btn> : <><Btn kind="ghost" data-testid="dbg-step" onClick={stepLine} disabled={!dbgIdx}>⤼ {t("dbg.step")}</Btn><Btn kind="ghost" data-testid="dbg-continue" onClick={resume}>▶ {t("dbg.continue")}</Btn></>)}
+        <Field label={t("dbg.breakpoints")}><Input name="dbg-bp" value={bpText} placeholder="12, 18" onChange={(e) => setBpText(e.target.value)} className="!w-28" /></Field>
       </div>
+      {!simKey && <p className="mt-1 text-xs text-[var(--warn)]" data-testid="sim-board-note">{t("dbg.boardNote")}</p>}
+      {upMsg && <p className="mt-1 text-xs" data-testid="upload-status"><Pill tone={upMsg.tone}>{upMsg.text}</Pill></p>}
       <p className="mt-2 text-xs text-[var(--fg-3)]">{sketch.description}</p>
       <div ref={host} data-testid="sim-editor" className="mt-2 max-h-[420px] overflow-auto rounded border border-[var(--line)] bg-[var(--bg-2)] text-sm" />
       <ErrorBox error={err} />
+      {dbg && (
+        <div className="mt-2 rounded border border-[var(--line)] p-2 text-xs" data-testid="debugger">
+          <p><strong>{t("dbg.line")}</strong> <span data-testid="dbg-line">{dbg.line ?? "—"}</span>{dbg.line != null && <span className="ml-2 font-mono text-[var(--fg-3)]">{(view.current?.state.doc.toString().split("\n")[dbg.line - 1] ?? "").trim().slice(0, 80)}</span>}
+            <span className="ml-3 font-mono">PC 0x{dbg.regs.pc.toString(16)} · SP 0x{dbg.regs.sp.toString(16)} · SREG {sregFlags(dbg.regs.sreg)} · {dbg.regs.cycles.toLocaleString("fr-FR")} cycles</span></p>
+          <div className="mt-1 grid grid-cols-8 gap-1 font-mono">{dbg.regs.r.map((v, i) => <span key={i}>r{i}={v.toString(16).padStart(2, "0")}</span>)}</div>
+          <p className="mt-1 text-[11px] text-[var(--fg-3)]">{t("dbg.lines", { n: dbgIdx?.lines.length ?? 0 })}</p>
+        </div>)}
       {compiled && <pre data-testid="sim-log" className={`mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded p-2 font-mono text-xs ${compiled.ok ? "bg-[var(--bg-2)]" : "bg-[var(--bg-2)] text-[var(--danger)]"}`}>{compiled.log}</pre>}
 
       <section className="mt-4 rounded-xl border border-[var(--line)] p-2" data-testid="wb-section">
@@ -165,7 +226,7 @@ export function ArduinoSim() {
           <Btn kind="ghost" onClick={() => setBench({ ...bench, parts: [], wires: [] })}>{t("wb.clear")}</Btn>
           {benchMsg && <Pill tone="ok">{benchMsg}</Pill>}
         </div>
-        <Workbench bench={bench} setBench={setBench} running={running} pinLevel={(p) => !!pins[p]} state={partState} setState={setPartState} />
+        <Workbench bench={bench} setBench={setBench} running={running} pinLevel={(p) => !!pins[p]} state={partState} setState={setPartState} deviceState={(id) => devStates[id] ?? null} />
         <p className="mt-1 text-xs text-[var(--fg-3)]">{t("wb.info")}</p>
       </section>
 
@@ -202,6 +263,10 @@ export function ArduinoSim() {
           </div>
           <h3 className="mt-3 text-sm font-semibold">{t("avr.serial")}</h3>
           <pre data-testid="sim-serial" className="mt-1 h-40 overflow-auto rounded bg-[var(--bg-2)] p-2 font-mono text-xs" aria-live="polite">{serial || t("iotlab.empty")}</pre>
+          <form className="mt-1 flex gap-1" onSubmit={(e) => { e.preventDefault(); if (sim.current && serialIn) { sim.current.sendSerial(`${serialIn}\n`); setSerialIn(""); } }}>
+            <Input name="serial-in" aria-label={t("dbg.serialIn")} placeholder={t("dbg.serialIn")} value={serialIn} onChange={(e) => setSerialIn(e.target.value)} disabled={!running} />
+            <Btn type="submit" kind="ghost" disabled={!running} data-testid="serial-send">{t("dbg.send")}</Btn>
+          </form>
         </div>
       </div>
       <p className="mt-2 text-xs text-[var(--fg-3)]">{t("avr.limits")}</p>

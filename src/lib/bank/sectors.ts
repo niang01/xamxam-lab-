@@ -45,6 +45,7 @@ export const SECTORS: Sector[] = [
   { key: "patrimoine", label: "Patrimoine, musées et archives", critical: false },
   { key: "sport", label: "Sport et équipements collectifs", critical: false },
   { key: "services_publics", label: "Administration et services publics", critical: false },
+  { key: "assistance", label: "Assistance aux personnes (autonomie, handicap, grand âge)", critical: true, note: "Aide à l'autonomie et alerte vers un proche ou un aidant : ni dispositif médical, ni téléassistance certifiée ; accord de la personne et protection de ses données obligatoires." },
 ];
 
 /** Exigences de sécurité et de fiabilité IoT (partie 17), reprises dans chaque projet. */
@@ -77,6 +78,13 @@ type Def = [title: string, level: BankLevel, comps: string, code: CodeKey, probl
 const P = (sector: string, defs: Def[], apps: string[], improvements: string[]) => ({ sector, defs, apps, improvements });
 
 const DATA = [
+  P("assistance", [
+    ["Détection de chute et alerte d'un proche", "ingenieur", "E IMU BUZ GSM BAT", "telemetry_http", "Une personne âgée qui chute seule à domicile peut rester des heures sans secours.", "Alerte envoyée au proche désigné après une chute détectée et non annulée par la personne ; taux de fausses alertes mesuré lors des essais."],
+    ["Pilulier connecté : rappel et confirmation de prise", "technicien", "E ILS BUZ OLED RTC", "threshold_relay", "Les oublis de traitement ne sont pas repérés par l'entourage.", "Rappel sonore aux heures fixées par l'aidant et journal des ouvertures du compartiment."],
+    ["Chemin lumineux nocturne automatique", "intermediaire", "E PIR LUX LED", "threshold_relay", "Les levers nocturnes dans l'obscurité provoquent des chutes.", "Éclairage doux allumé par la présence la nuit seulement, durée réglable."],
+    ["Canne ou fauteuil : détection d'obstacles", "technicien", "UNO US BUZ BAT", "threshold_relay", "Une personne malvoyante ne perçoit pas certains obstacles à hauteur de buste.", "Bip dont la cadence augmente quand l'obstacle se rapproche (seuils réglés avec la personne)."],
+    ["Bouton d'appel sans fil pour aidant", "intermediaire", "E BLE BUZ BAT", "telemetry_http", "Une personne à mobilité réduite ne peut pas appeler facilement son aidant dans une autre pièce.", "Appel reçu par l'aidant avec accusé de réception visible par la personne."],
+  ], ["Domicile de personnes âgées", "Foyers et établissements d'accueil", "Personnes en situation de handicap"], ["Validation des usages avec des ergothérapeutes et les personnes concernées", "Alimentation et autonomie mesurées sur plusieurs semaines"]),
   P("agriculture", [
     ["Surveillance de la salinité des parcelles irriguées", "technicien", "E SOIL EC TS LORA", "telemetry_http", "La salinité monte dans les parcelles irriguées sans que l'exploitant le voie avant la baisse de rendement.", "Carte de conductivité et d'humidité des parcelles, mise à jour chaque jour."],
     ["Fertigation : dosage asservi à la conductivité", "ingenieur", "E EC PH FLOW REL EV", "threshold_relay", "Les doses d'engrais injectées dans l'eau d'irrigation sont réglées à l'estime.", "Injection coupée dès que la conductivité dépasse la consigne fixée par l'agronome."],

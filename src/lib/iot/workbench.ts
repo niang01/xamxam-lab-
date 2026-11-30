@@ -7,8 +7,11 @@
  */
 import { z } from "zod";
 import { BOARDS, type BoardPinout, type BoardPin } from "@/lib/catalogue/boards";
+import { SIM_BOARDS, simBoard } from "./sim-boards";
+import type { Device } from "./avr-sim";
 
-export type PartKind = "led" | "resistor" | "button" | "pot" | "lm35" | "relay" | "buzzer";
+export type PartKind = "led" | "resistor" | "button" | "pot" | "lm35" | "relay" | "buzzer" | "servo" | "hcsr04" | "dht22" | "lcd" | "stepper" | "motor" | "pir" | "ldr" | "asensor";
+export const PART_KINDS = ["led", "resistor", "button", "pot", "lm35", "relay", "buzzer", "servo", "hcsr04", "dht22", "lcd", "stepper", "motor", "pir", "ldr", "asensor"] as const;
 export interface PartDef { kind: PartKind; name: string; pins: string[]; pinNames: string[]; description: string; source?: string }
 export const PART_DEFS: Record<PartKind, PartDef> = {
   led: { kind: "led", name: "LED 5 mm", pins: ["A", "K"], pinNames: ["Anode (+, patte longue)", "Cathode (−, méplat)"], description: "Diode électroluminescente : s'allume quand l'anode est à un potentiel plus élevé que la cathode. Toujours en série avec une résistance." },
@@ -18,13 +21,22 @@ export const PART_DEFS: Record<PartKind, PartDef> = {
   lm35: { kind: "lm35", name: "Capteur de température LM35", pins: ["VS", "OUT", "GND"], pinNames: ["+VS (4 à 30 V)", "Sortie (10 mV/°C)", "Masse"], description: "Capteur analogique : 10 mV par °C (0 V à 0 °C).", source: "Texas Instruments, fiche LM35 (facteur d'échelle 10 mV/°C)" },
   relay: { kind: "relay", name: "Module relais 1 voie", pins: ["VCC", "GND", "IN"], pinNames: ["Alimentation du module", "Masse", "Entrée de commande"], description: "Module relais avec transistor de commande. Selon le module, l'entrée est active à l'état haut ou bas : à régler d'après la fiche du module." },
   buzzer: { kind: "buzzer", name: "Buzzer actif", pins: ["+", "-"], pinNames: ["+", "−"], description: "Buzzer avec oscillateur intégré : sonne quand il est alimenté." },
+  servo: { kind: "servo", name: "Servomoteur (type SG90)", pins: ["GND", "VCC", "SIG"], pinNames: ["Masse (marron)", "Alimentation (rouge)", "Signal de commande (orange)"], description: "Position commandée par la largeur d'une impulsion répétée toutes les 20 ms (bibliothèque Servo : 544 µs = 0°, 2400 µs = 180°)." },
+  hcsr04: { kind: "hcsr04", name: "Capteur à ultrasons HC-SR04", pins: ["VCC", "TRIG", "ECHO", "GND"], pinNames: ["Alimentation 5 V", "Déclenchement (impulsion ≥ 10 µs)", "Écho (durée ∝ distance)", "Masse"], description: "Mesure de distance : durée du niveau haut de ECHO en µs / 58 = distance en cm (fiche du module).", source: "Fiche du module HC-SR04 (formule µs / 58 = cm)" },
+  dht22: { kind: "dht22", name: "Capteur de température et d'humidité DHT22 (module)", pins: ["VCC", "DATA", "GND"], pinNames: ["Alimentation 3,3–6 V", "Données (une ligne, résistance de tirage sur le module)", "Masse"], description: "Trame numérique de 40 bits : humidité et température au dixième, somme de contrôle (bibliothèque DHT).", source: "Fiche AM2302 / DHT22 (protocole une ligne)" },
+  lcd: { kind: "lcd", name: "Afficheur LCD 16×2 I2C (PCF8574)", pins: ["GND", "VCC", "SDA", "SCL"], pinNames: ["Masse", "Alimentation 5 V", "Données I2C", "Horloge I2C"], description: "Afficheur HD44780 piloté par un extenseur PCF8574 (adresse I2C 0x27 ou 0x3F selon le module) ; bibliothèque LiquidCrystal_I2C." },
+  stepper: { kind: "stepper", name: "Moteur pas à pas 28BYJ-48 + carte ULN2003", pins: ["IN1", "IN2", "IN3", "IN4", "VCC", "GND"], pinNames: ["Bobine A", "Bobine B", "Bobine C", "Bobine D", "Alimentation 5 V du moteur", "Masse"], description: "Quatre bobines commandées en séquence (pas ou demi-pas) ; le sens dépend de l'ordre de la séquence." },
+  motor: { kind: "motor", name: "Moteur à courant continu + pont en H (type L298N)", pins: ["IN1", "IN2", "EN", "VCC", "GND"], pinNames: ["Sens 1", "Sens 2", "Validation / vitesse (MLI)", "Alimentation du moteur", "Masse commune"], description: "Sens donné par IN1/IN2, vitesse par le rapport cyclique de EN (sortie MLI, analogWrite)." },
+  pir: { kind: "pir", name: "Détecteur de mouvement PIR (type HC-SR501)", pins: ["VCC", "OUT", "GND"], pinNames: ["Alimentation 5 V", "Sortie (haut = mouvement)", "Masse"], description: "Sortie au niveau haut pendant la temporisation réglée sur le module après une détection." },
+  ldr: { kind: "ldr", name: "Photorésistance en diviseur de tension", pins: ["VCC", "AO", "GND"], pinNames: ["Alimentation", "Sortie analogique", "Masse"], description: "Photorésistance côté alimentation, résistance fixe côté masse : U = Vcc × Rfixe / (Rfixe + R_LDR). La résistance de la LDR selon l'éclairement se lit sur sa fiche." },
+  asensor: { kind: "asensor", name: "Capteur analogique (sortie en tension)", pins: ["VCC", "OUT", "GND"], pinNames: ["Alimentation", "Sortie analogique", "Masse"], description: "Capteur à sortie en tension (pression, humidité du sol, gaz…) : la tension est réglée à la main ; la conversion en grandeur physique se fait d'après la fiche du capteur." },
 };
 
 const endSchema = z.object({ part: z.string().max(40), pin: z.string().max(12) });
 export const benchSchema = z.object({
   board: z.string().max(60),
   parts: z.array(z.object({
-    id: z.string().min(1).max(40), kind: z.enum(["led", "resistor", "button", "pot", "lm35", "relay", "buzzer"]), label: z.string().max(20),
+    id: z.string().min(1).max(40), kind: z.enum(PART_KINDS), label: z.string().max(20),
     x: z.number().finite(), y: z.number().finite(),
     params: z.record(z.string().max(20), z.union([z.string().max(40), z.number().finite()])).default({}),
   })).max(60),
@@ -40,7 +52,7 @@ export function boardPins(b: BoardPinout): (BoardPin & { id: string })[] {
 }
 export const boardOf = (key: string) => BOARDS.find((b) => b.key === key) ?? null;
 /** Carte simulée : seule l'Arduino UNO (ATmega328P, avr8js) l'est ; les autres sont câblées et vérifiées. */
-export const SIMULATED_BOARDS = ["arduino-uno-r3"];
+export const SIMULATED_BOARDS = SIM_BOARDS.map((b) => b.key);
 const logicVolts = (b: BoardPinout) => (/3[,.]3/.test(b.logic) ? 3.3 : 5);
 const supplyVolts = (label: string): number | null => (/^5V$|VBUS/.test(label) ? 5 : /3V3|3\.3/.test(label) ? 3.3 : null);
 
@@ -57,13 +69,15 @@ export type Resolved = {
   digital: { pin: number; part: string; pressed: boolean | null; idle: boolean | null }[];   // niveau appuyé / repos (null = flottant)
   outputs: { pin: number; part: string; active: "high" | "low" }[];   // composant commandé par une broche
   always: string[];                                              // composants alimentés en permanence
+  devices: Device[];                                             // modules simulés par leur protocole (servo, ultrasons, DHT22, LCD…)
+  motors: { part: string; en: number | null; in1: number | null; in2: number | null }[];
   issues: Issue[];
 };
 
 /** Résolution du montage : équipotentielles, contrôles, liens composants ↔ broches du microcontrôleur. */
 export function resolveBench(bench: Bench): Resolved {
   const board = boardOf(bench.board);
-  const out: Resolved = { analog: [], digital: [], outputs: [], always: [], issues: [] };
+  const out: Resolved = { analog: [], digital: [], outputs: [], always: [], devices: [], motors: [], issues: [] };
   if (!board) { out.issues.push({ level: "error", text: "Carte inconnue" }); return out; }
   const pins = boardPins(board), byId = new Map(pins.map((p) => [p.id, p]));
   const strict = new UF(), through = new UF();
@@ -115,6 +129,7 @@ export function resolveBench(bench: Bench): Resolved {
     if (n.gpio.size && (n.gnd || n.supply.size)) out.issues.push({ level: "warning", text: `Broche ${[...n.gpio].join(", ")} reliée directement à ${n.gnd ? "la masse" : "l'alimentation"} : en sortie à l'état opposé, court-circuit` });
   }
   const logic = logicVolts(board);
+  const sb = simBoard(board.key);
   const isAnalog = (g: number) => pins.some((p) => p.gpio === g && p.fns.some((f) => f.type === "ADC"));
 
   for (const p of bench.parts) {
@@ -144,7 +159,41 @@ export function resolveBench(bench: Bench): Resolved {
       if (g == null) continue;
       if (!isAnalog(g)) out.issues.push({ level: "warning", text: `${name(p)} : sortie analogique reliée à une broche sans convertisseur (${g})` });
       else if (p.kind === "pot" && Math.max(...sup.supply) > logic) out.issues.push({ level: "error", text: `${name(p)} : alimenté en ${Math.max(...sup.supply)} V alors que l'entrée analogique accepte au plus ${board.logic}` });
-      else if (board.key === "arduino-uno-r3" && g >= 14) out.analog.push({ ch: g - 14, part: p.id });
+      else if (sb && g >= sb.analogBase) out.analog.push({ ch: g - sb.analogBase, part: p.id });
+    } else if (p.kind === "ldr" || p.kind === "asensor") {
+      const sup = S(k("VCC")), gnd = S(k("GND")), o = S(k(p.kind === "ldr" ? "AO" : "OUT")), g = one(o.gpio);
+      if (!sup.supply.size || !gnd.gnd) { out.issues.push({ level: "warning", text: `${name(p)} : alimentation ou masse absente` }); continue; }
+      if (g == null) continue;
+      if (!isAnalog(g)) out.issues.push({ level: "warning", text: `${name(p)} : sortie analogique reliée à une broche sans convertisseur (${g})` });
+      else if (Math.max(...sup.supply) > logic) out.issues.push({ level: "error", text: `${name(p)} : alimenté en ${Math.max(...sup.supply)} V alors que l'entrée analogique accepte au plus ${board.logic}` });
+      else if (sb && g >= sb.analogBase) out.analog.push({ ch: g - sb.analogBase, part: p.id });
+    } else if (p.kind === "servo" || p.kind === "dht22" || p.kind === "pir") {
+      const v = S(k("VCC")), gnd = S(k("GND")), sig = S(k(p.kind === "servo" ? "SIG" : p.kind === "dht22" ? "DATA" : "OUT")), g = one(sig.gpio);
+      if (!v.supply.size || !gnd.gnd) out.issues.push({ level: "warning", text: `${name(p)} : alimentation ou masse absente` });
+      if (g == null) continue;
+      if (p.kind === "servo") { if (!pins.find((x) => x.gpio === g)?.pwm) out.issues.push({ level: "warning", text: `${name(p)} : la bibliothèque Servo fonctionne sur toute broche numérique, mais la commande consomme la minuterie 1 (MLI de D9/D10 indisponible sur UNO)` }); out.devices.push({ kind: "servo", id: p.id, pin: g }); }
+      if (p.kind === "dht22") out.devices.push({ kind: "dht22", id: p.id, pin: g });
+      if (p.kind === "pir") { if (v.supply.has(5) && logic < 5) out.issues.push({ level: "warning", text: `${name(p)} : module alimenté en 5 V ; sortie à vérifier (3,3 V sur la plupart des modules) avant de la relier à une carte ${board.logic}` }); out.digital.push({ pin: g, part: p.id, pressed: true, idle: false }); }
+    } else if (p.kind === "hcsr04") {
+      const v = S(k("VCC")), gnd = S(k("GND")), tr = one(S(k("TRIG")).gpio), ec = one(S(k("ECHO")).gpio);
+      if (!v.supply.size || !gnd.gnd) out.issues.push({ level: "warning", text: `${name(p)} : alimentation ou masse absente` });
+      if (logic < 5 && ec != null) out.issues.push({ level: "error", text: `${name(p)} : la sortie ECHO (5 V) dépasse la logique ${board.logic} de la carte — ajouter un diviseur de tension` });
+      if (tr != null && ec != null) out.devices.push({ kind: "hcsr04", id: p.id, trig: tr, echo: ec });
+    } else if (p.kind === "lcd") {
+      const sda = S(k("SDA")), scl = S(k("SCL"));
+      const isFn = (n: NetInfo, f: string) => [...n.labels].some((l) => l === f) || [...n.gpio].some((g) => pins.some((x) => x.gpio === g && x.fns.some((fn) => fn.type === "I2C" && fn.name.startsWith(f))));
+      if (!isFn(sda, "SDA") || !isFn(scl, "SCL")) out.issues.push({ level: "error", text: `${name(p)} : SDA et SCL doivent être reliées aux broches I2C de la carte (${pins.filter((x) => x.fns.some((f) => f.type === "I2C")).map((x) => x.label).join(", ")})` });
+      else out.devices.push({ kind: "lcd", id: p.id, addr: Number(p.params.addr ?? 0x27) || 0x27, cols: 16, rows: 2 });
+    } else if (p.kind === "stepper") {
+      const g = ["IN1", "IN2", "IN3", "IN4"].map((x) => one(S(k(x)).gpio));
+      if (!S(k("VCC")).supply.size || !S(k("GND")).gnd) out.issues.push({ level: "warning", text: `${name(p)} : alimentation du moteur absente` });
+      if (g.every((x) => x != null)) out.devices.push({ kind: "stepper", id: p.id, pins: g as [number, number, number, number] });
+    } else if (p.kind === "motor") {
+      const en = one(S(k("EN")).gpio), in1 = one(S(k("IN1")).gpio), in2 = one(S(k("IN2")).gpio);
+      if (!S(k("VCC")).supply.size || !S(k("GND")).gnd) out.issues.push({ level: "warning", text: `${name(p)} : alimentation ou masse commune absente` });
+      if (en != null && !pins.find((x) => x.gpio === en)?.pwm) out.issues.push({ level: "warning", text: `${name(p)} : EN sur une broche sans MLI : vitesse tout ou rien seulement` });
+      if (en != null) out.devices.push({ kind: "pwm", id: p.id, pin: en });
+      out.motors.push({ part: p.id, en, in1, in2 });
     } else if (p.kind === "button") {
       const n1 = S(k("1")), n2 = S(k("2")), t1 = T(k("1")), t2 = T(k("2"));
       for (const [mine, other, tmine] of [[n1, n2, t1], [n2, n1, t2]] as const) {
@@ -171,6 +220,8 @@ export function benchInputs(bench: Bench, r: Resolved, state: Record<string, num
     const p = bench.parts.find((x) => x.id === a.part)!;
     if (p.kind === "pot") analog[a.ch] = Math.round(Number(state[p.id] ?? 0.5) * (board ? logicVolts(board) : 5) * 1000) / 1000;
     else if (p.kind === "lm35") analog[a.ch] = Math.max(0, Number(state[p.id] ?? 25)) / 100;   // 10 mV/°C (fiche LM35)
+    else if (p.kind === "ldr") { const rf = Number(p.params.rfixed) || 0, rl = Number(state[p.id] ?? p.params.rldr) || 0; const vcc = board ? logicVolts(board) : 5; if (rf > 0 && rl > 0) analog[a.ch] = Math.round((vcc * rf / (rf + rl)) * 1000) / 1000; }
+    else if (p.kind === "asensor") analog[a.ch] = Math.max(0, Math.min(board ? logicVolts(board) : 5, Number(state[p.id] ?? 0)));
   }
   for (const d of r.digital) {
     const pressed = state[d.part] === true;

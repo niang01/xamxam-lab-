@@ -21,13 +21,13 @@ describe("Banque de projets", () => {
       for (const k of ["objectives", "specs", "components", "steps", "expected", "tests", "applications", "improvements"] as const) expect(p[k].length, `${p.id} ${k}`).toBeGreaterThan(0);
     }
   });
-  it("inventaire réel : au moins 300 projets, dont 215 IoT, toutes les filières couvertes", () => {
+  it("inventaire réel : au moins 300 projets, dont 220 IoT, toutes les filières couvertes", () => {
     const inv = bankInventory();
-    expect(inv.total).toBeGreaterThanOrEqual(300); expect(inv.iot).toBe(215);
+    expect(inv.total).toBeGreaterThanOrEqual(300); expect(inv.iot).toBe(220);
     for (const f of FILIERES) expect(inv.byFiliere[f.key] ?? 0, f.key).toBeGreaterThan(0);
   });
   it("recherche et filtres ; conversion en projet personnel", () => {
-    expect(searchBank({ iot: true }).length).toBe(215);
+    expect(searchBank({ iot: true }).length).toBe(220);
     expect(searchBank({ q: "pompage" }).length).toBeGreaterThan(3);
     expect(searchBank({ component: "Carte ESP32", level: "debutant" }).every((p) => p.level === "debutant")).toBe(true);
     const x = bankToProject(BANK[0]);
@@ -69,8 +69,8 @@ describe("Banque d'exercices", () => {
 
 import { SECTORS, IOT_SECURITY, SECTOR_PROJECTS } from "@/lib/bank/sectors";
 describe("Banque IoT multisectorielle", () => {
-  it("35 secteurs couverts (≥ 2 projets chacun), au-delà de l'agriculture ; identifiants et titres distincts", () => {
-    expect(SECTORS.length).toBe(35);
+  it("36 secteurs couverts (dont l'assistance aux personnes) (≥ 2 projets chacun), au-delà de l'agriculture ; identifiants et titres distincts", () => {
+    expect(SECTORS.length).toBe(36);
     for (const s of SECTORS) expect(searchBank({ sector: s.key }).length, s.key).toBeGreaterThanOrEqual(2);
     expect(new Set(SECTOR_PROJECTS.map((p) => p.title)).size).toBe(SECTOR_PROJECTS.length);
     expect(searchBank({ sector: "agriculture" }).length).toBeLessThan(searchBank({ iot: true }).length / 5);
