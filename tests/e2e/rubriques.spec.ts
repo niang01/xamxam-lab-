@@ -96,10 +96,11 @@ test("banques : cours intégrés, TP, schémas types, simulations, références 
   await expect(page).toHaveURL(/\/travaux-pratiques/);
   // Schémas types illustrés et simulations
   await page.click("[data-tab=schemas]");
-  await expect(page.locator("[data-preview]")).toHaveCount(10);
+  await expect(page.locator("[data-preview]")).toHaveCount(14);   // 10 schémas + va-et-vient, télérupteur, PV réseau, câblage automate (30/11)
+  await expect(page.locator("[data-preview=automate_cablage]")).toHaveCount(1);
   await expect(page.locator("[data-preview=demarrage_direct] [data-symbol=motor3]")).toHaveCount(1);
   await page.click("[data-tab=simulations]");
-  await expect(page.locator("[data-testid=simulation-bank] a")).toHaveCount(22);
+  await expect(page.locator("[data-testid=simulation-bank] a")).toHaveCount(28);   // 22 + 6 programmes Arduino ajoutés le 30/11 (servo, HC-SR04, DHT22 + LCD, pas à pas, moteur CC, PIR)
   // TP Arduino : croquis préchargé
   await page.goto("/lab/iot?croquis=seuil");
   await expect(page.locator("[data-testid=sim-sketch]")).toHaveValue("seuil");
