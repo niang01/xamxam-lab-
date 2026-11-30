@@ -18,7 +18,7 @@ import type { MsgKey } from "@/lib/i18n/messages";
 type Item = { id: string; component_name?: string | null; symbol2d?: string | null; title: string; description: string; price_xof: number | null; promo_price_xof: number | null; unavailable: boolean; variant_count: number; short_description: string | null; quantity: number | null; location: string | null; delivery: string[]; shop_section: string; datasheet_url: string | null; seller: string; seller_verified: boolean; image_id: string | null };
 type Cat = { sections: { key: string; label: string }[]; payment: { online: boolean; message: string }; items: Item[] };
 type CartT = { items: { listing_id: string; variant: string; list_price_xof: number | null; qty: number; title: string; price_xof: number | null; seller: string; available: boolean }[]; total_xof: number; has_unpriced: boolean };
-type Order = { id: string; status: string; total_xof: number | null; has_unpriced: boolean; delivery_method: string; delivery_address: string | null; phone: string | null; created_at: string; buyer_name: string; seller_name: string; items: { title: string; qty: number; unit_price_xof: number | null }[]; events: { status: string; note: string | null; created_at: string }[] };
+type Order = { id: string; status: string; total_xof: number | null; discount_code?: string | null; discount_xof?: number; has_unpriced: boolean; delivery_method: string; delivery_address: string | null; phone: string | null; created_at: string; buyer_name: string; seller_name: string; items: { title: string; qty: number; unit_price_xof: number | null }[]; events: { status: string; note: string | null; created_at: string }[] };
 type Offer = { lines: { name: string; qty: number; offers: { id: string; title: string; price_xof: number | null; quantity: number | null; seller: string; seller_verified: boolean }[] }[] };
 type Tab = "catalogue" | "references" | "panier" | "commandes" | "ventes" | "vendeur";
 const fcfa = (n: number | null) => (n == null ? null : `${Number(n).toLocaleString("fr-FR")} FCFA`);
@@ -29,14 +29,16 @@ export default function Shop() {
   const [sort, setSort] = useState("");
   const [imp, setImp] = useState<{ csv: string; result: { created: number; dry_run: boolean; lines: { line: number; ok: boolean; errors: string[] }[] } | null }>({ csv: "", result: null });
   const [studyCtx, setStudyCtx] = useState<string | null>(null); const [projectCtx, setProjectCtx] = useState<string | null>(null);
-  const [q, setQ] = useState(""); const [section, setSection] = useState("");
-  const { data: cat, reload: reloadCat } = useData<Cat>(`/api/shop/catalog?q=${encodeURIComponent(q)}${section ? `&section=${section}` : ""}${sort ? `&tri=${sort}` : ""}`);
+  const [q, setQ] = useState(""); const [section, setSection] = useState(""); const [collection, setCollection] = useState("");
+  const { data: cat, reload: reloadCat } = useData<Cat>(`/api/shop/catalog?q=${encodeURIComponent(q)}${section ? `&section=${section}` : ""}${sort ? `&tri=${sort}` : ""}${collection ? `&collection=${collection}` : ""}`);
   const { data: cart, reload: reloadCart } = useData<CartT>("/api/shop/cart");
   const { data: mine, reload: reloadMine } = useData<{ items: Order[] }>(tab === "commandes" ? "/api/shop/orders" : null);
   const { data: sales, reload: reloadSales } = useData<{ items: Order[] }>(tab === "ventes" ? "/api/shop/orders?role=seller" : null);
   const { data: vend, reload: reloadVend } = useData<{ vendor: { business_name: string; phone: string | null; address: string | null; description: string | null; verified: boolean } | null; listings: { id: string; title: string; price_xof: number | null; quantity: number | null; status: string; shop_section: string | null }[] }>(tab === "vendeur" ? "/api/shop/vendor" : null);
   const [offers, setOffers] = useState<Offer | null>(null);
   const [co, setCo] = useState({ delivery_method: "pickup", delivery_address: "", phone: "", note: "" });
+  const [promo, setPromo] = useState(""); const [codes, setCodes] = useState<{ code: string; seller: string; discount_xof: number }[]>([]);
+  const { data: colls } = useData<{ items: { id: string; title: string; seller: string }[] }>("/api/shop/collections");
   const [vf, setVf] = useState({ business_name: "", phone: "", address: "", description: "" });
   const [msg, setMsg] = useState(""); const [err, setErr] = useState<unknown>(null);
   const run = async (fn: () => Promise<unknown>, ok = "") => { setErr(null); setMsg(""); try { await fn(); if (ok) setMsg(ok); reloadCart(); reloadCat(); reloadMine(); reloadSales(); reloadVend(); } catch (e) { setErr(e); } };
@@ -46,7 +48,8 @@ export default function Shop() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- contexte (étude, projet) et onglet lus dans l'URL après le montage
     setStudyCtx(st); setProjectCtx(p);
     if (o && ["catalogue", "references", "panier", "commandes", "ventes", "vendeur"].includes(o)) setTab(o as Tab);
-    const q0 = sp.get("q"); if (q0) setQ(q0.slice(0, 120));   // depuis la fiche d'une référence de la bibliothèque
+    const q0 = sp.get("q"); if (q0) setQ(q0.slice(0, 120));
+    const c0 = sp.get("collection"); if (c0 && /^[0-9a-f-]{36}$/i.test(c0)) setCollection(c0);   // depuis la fiche d'une référence de la bibliothèque
     if (b || p || st) api<Offer>(`/api/shop/offers?${b ? `bank=${encodeURIComponent(b)}` : p ? `project=${p}` : `study=${st}`}`).then(setOffers).catch(setErr);
   }, []);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- préremplissage du formulaire avec le profil chargé
@@ -57,7 +60,7 @@ export default function Shop() {
     <li className="rounded-lg border border-[var(--line)] p-3 text-sm" data-order={o.status}>
       <div className="flex flex-wrap items-center justify-between gap-2"><span><strong>{seller ? o.buyer_name : o.seller_name}</strong> · {new Date(o.created_at).toLocaleString()}</span><Pill tone={o.status === "delivered" ? "ok" : ["cancelled", "refused"].includes(o.status) ? "danger" : "info"}>{t(`shop.st.${o.status}` as MsgKey)}</Pill></div>
       <ul className="mt-1 text-xs">{o.items.map((i, k) => <li key={k}>{i.qty} × {i.title} — {fcfa(i.unit_price_xof) ?? t("shop.onRequest")}</li>)}</ul>
-      <p className="mt-1 text-xs">{t("shop.total")} : {o.total_xof != null ? fcfa(o.total_xof) : "—"}{o.has_unpriced ? ` (${t("shop.incomplete")})` : ""} · {t(`shop.dm.${o.delivery_method}` as MsgKey)}{o.delivery_address ? ` · ${o.delivery_address}` : ""}{seller && o.phone ? ` · ${o.phone}` : ""}</p>
+      <p className="mt-1 text-xs">{t("shop.total")} : {o.total_xof != null ? fcfa(o.total_xof) : "—"}{o.has_unpriced ? ` (${t("shop.incomplete")})` : ""}{o.discount_code ? ` · ${o.discount_code} −${fcfa(Number(o.discount_xof))}` : ""} · {t(`shop.dm.${o.delivery_method}` as MsgKey)}{o.delivery_address ? ` · ${o.delivery_address}` : ""}{seller && o.phone ? ` · ${o.phone}` : ""}</p>
       <p className="text-xs text-[var(--warn)]">{t("shop.payOffline")}</p>
       <details className="mt-1 text-xs"><summary className="cursor-pointer">{t("shop.tracking")}</summary><ol className="pl-4">{o.events.map((e, k) => <li key={k}>{new Date(e.created_at).toLocaleString()} — {t(`shop.st.${e.status}` as MsgKey)}{e.note ? ` (${e.note})` : ""}</li>)}</ol></details>
       <div className="mt-2 flex flex-wrap gap-2">
@@ -66,6 +69,7 @@ export default function Shop() {
         {!seller && o.status === "placed" && <Btn kind="danger" onClick={() => run(() => post(`/api/shop/orders/${o.id}`, { status: "cancelled" }))}>{t("shop.cancel")}</Btn>}
         {!seller && o.status === "shipped" && <Btn kind="ok" onClick={() => run(() => post(`/api/shop/orders/${o.id}`, { status: "delivered" }))}>{t("shop.received")}</Btn>}
         {!seller && o.status === "delivered" && <Btn kind="ghost" data-testid="order-return" onClick={() => { const r = prompt(t("shop.returnReason")); if (r) void run(() => post(`/api/shop/orders/${o.id}`, { status: "return_requested", note: r })); }}>{t("shop.returnAsk")}</Btn>}
+        {seller && o.status === "returned" && <Btn kind="ghost" data-testid="order-refund" onClick={() => { const r = prompt(t("sadm.refundHow")); if (r) void run(() => post(`/api/shop/orders/${o.id}`, { status: "refunded", note: r })); }}>{t("sadm.refund")}</Btn>}
         {seller && o.status === "return_requested" && <><Btn kind="ok" data-testid="return-accept" onClick={() => run(() => post(`/api/shop/orders/${o.id}`, { status: "returned", note: null }))}>{t("shop.returnAccept")}</Btn><Btn kind="danger" onClick={() => { const r = prompt(t("shop.reason")); if (r) void run(() => post(`/api/shop/orders/${o.id}`, { status: "return_refused", note: r })); }}>{t("shop.returnRefuse")}</Btn></>}
       </div>
     </li>);
@@ -87,6 +91,8 @@ export default function Shop() {
           <div className="mb-3 grid gap-2 sm:grid-cols-2"><Input aria-label={t("c.search")} placeholder={t("c.search")} name="shop-q" value={q} onChange={(e) => setQ(e.target.value)} />
             <Select aria-label={t("shop.section")} name="shop-section" value={section} onChange={(e) => setSection(e.target.value)}><option value="">{t("shop.allSections")}</option>{cat?.sections.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}</Select>
             <Select aria-label={t("shop.sort")} name="shop-sort" value={sort} onChange={(e) => setSort(e.target.value)}><option value="">{t("shop.sortRecent")}</option><option value="prix">{t("shop.sortPriceAsc")}</option><option value="prix_desc">{t("shop.sortPriceDesc")}</option></Select></div>
+          {!!colls?.items.length && <div className="mb-3 flex flex-wrap gap-1" data-testid="shop-collections"><span className="text-xs text-[var(--fg-3)]">{t("sadm.collections")} :</span>
+            {colls.items.map((c) => <button key={c.id} type="button" data-collection-chip={c.title} onClick={() => setCollection(collection === c.id ? "" : c.id)} className={`rounded-full px-3 py-0.5 text-xs ${collection === c.id ? "bg-[var(--tech)] text-white" : "border border-[var(--line)]"}`}>{c.title} · {c.seller}</button>)}</div>}
           {!cat?.items.length ? <p className="text-sm text-[var(--fg-3)]" data-testid="shop-empty">{t("shop.empty")}</p> :
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{cat.items.map((i) => (
               <li key={i.id} className="flex flex-col rounded-xl border border-[var(--line)] p-3 text-sm" data-product={i.title}>
@@ -121,8 +127,14 @@ export default function Shop() {
               {co.delivery_method === "shipping" && <Field label={t("shop.address")}><Input name="delivery_address" value={co.delivery_address} onChange={(e) => setCo({ ...co, delivery_address: e.target.value })} /></Field>}
               <Field label={t("shop.note")}><Input value={co.note} onChange={(e) => setCo({ ...co, note: e.target.value })} /></Field>
             </div>
+            <div className="mt-3 flex flex-wrap items-end gap-2" data-testid="promo">
+              <Field label={t("sadm.promoCode")}><Input name="promo" value={promo} onChange={(e) => setPromo(e.target.value.toUpperCase())} className="!w-40" /></Field>
+              <Btn kind="ghost" data-testid="promo-apply" disabled={!promo.trim()} onClick={() => run(async () => { const r = await post<{ code: string; seller: string; discount_xof: number }>("/api/shop/discounts/check", { code: promo }); setCodes((l) => [...l.filter((x) => x.seller !== r.seller), r]); setPromo(""); })}>{t("sadm.applyCode")}</Btn>
+              {codes.map((c) => <Pill key={c.code} tone="ok">{c.code} · {c.seller} : −{fcfa(c.discount_xof)} <button aria-label={t("c.delete")} onClick={() => setCodes(codes.filter((x) => x.code !== c.code))}>✕</button></Pill>)}
+            </div>
+            {codes.length > 0 && <p className="mt-1 text-sm" data-testid="total-after-discount"><strong>{t("sadm.totalAfter")} :</strong> {fcfa(cart.total_xof - codes.reduce((a, c) => a + c.discount_xof, 0))}</p>}
             <p className="mt-2 text-xs text-[var(--warn)]">{t("shop.payOffline")}</p>
-            <Btn className="mt-2" data-testid="checkout" onClick={() => run(async () => { await post("/api/shop/checkout", { delivery_method: co.delivery_method, delivery_address: co.delivery_address || null, phone: co.phone || null, note: co.note || null }); setTab("commandes"); }, t("shop.ordered"))}>{t("shop.order")}</Btn>
+            <Btn className="mt-2" data-testid="checkout" onClick={() => run(async () => { await post("/api/shop/checkout", { delivery_method: co.delivery_method, delivery_address: co.delivery_address || null, phone: co.phone || null, note: co.note || null, codes: codes.map((c) => c.code) }); setCodes([]); setTab("commandes"); }, t("shop.ordered"))}>{t("shop.order")}</Btn>
           </>)}
         </Card>
       )}
@@ -144,6 +156,7 @@ export default function Shop() {
             <div className="mb-3 flex flex-wrap gap-2">
               <Link href="/boutique/produits/nouveau" className="rounded-lg bg-[var(--tech)] px-4 py-2 text-sm font-semibold text-white" data-testid="vendor-add-product">+ {t("prod.add")}</Link>
               <Link href="/boutique/produits" className="rounded-lg border border-[var(--line)] px-4 py-2 text-sm" data-testid="vendor-manage-products">{t("prod.title")}</Link>
+              <Link href="/boutique/gestion" className="rounded-lg border border-[var(--line)] px-4 py-2 text-sm" data-testid="vendor-dashboard">{t("sadm.title")}</Link>
             </div>
             <p className="mb-2 text-xs text-[var(--fg-3)]">{t("shop.howToSell")} <Link className="underline" href="/marketplace">{t("nav.market")}</Link></p>
             <details className="mb-3 rounded-lg border border-[var(--line)] p-2 text-sm" data-testid="shop-import">

@@ -9,18 +9,19 @@ import { audit } from "./audit";
 import { notify } from "./settings";
 import { canTransition, orderTotal, type OrderStatus } from "@/lib/shop";
 import { effectivePrice, type Variant } from "@/lib/shop-product";
+import { discountAmount, discountIssue, type Discount } from "@/lib/shop-commerce";
 import { pickVariant } from "./shop-products";
 
 export const LISTING_VISIBLE = "l.status='published' AND l.moderation='visible' AND l.shop_section IS NOT NULL";
 
-export async function catalog(f: { q: string; section: string | null; maxPrice: number | null; sort?: "recent" | "price_asc" | "price_desc" }) {
+export async function catalog(f: { q: string; section: string | null; maxPrice: number | null; sort?: "recent" | "price_asc" | "price_desc"; collection?: string | null }) {
   return sql(`SELECT l.id, l.title, l.description, l.short_description, l.category, l.condition, l.price_xof, l.promo_price_xof, l.quantity, l.brand, l.manufacturer, l.reference,
       (l.shop_status='unavailable') AS unavailable, jsonb_array_length(l.variants) AS variant_count, l.location, l.delivery, l.specs, l.shop_section, l.datasheet_url, l.component_id,
       l.seller_id, COALESCE(v.business_name, u.display_name) AS seller, COALESCE(v.verified, false) AS seller_verified,
       (SELECT id FROM listing_images i WHERE i.listing_id=l.id ORDER BY is_main DESC, position, created_at LIMIT 1) AS image_id, c.name AS component_name, c.symbol2d
     FROM market_listings l JOIN users u ON u.id=l.seller_id LEFT JOIN shop_vendors v ON v.user_id=l.seller_id LEFT JOIN components c ON c.id=l.component_id
-    WHERE ${LISTING_VISIBLE} AND ($1='' OR l.title ILIKE '%'||$1||'%' OR l.description ILIKE '%'||$1||'%' OR l.reference ILIKE '%'||$1||'%' OR l.sku ILIKE '%'||$1||'%' OR l.brand ILIKE '%'||$1||'%' OR l.barcode=$1) AND ($2::text IS NULL OR l.shop_section=$2) AND ($3::bigint IS NULL OR l.price_xof <= $3)
-    ORDER BY ${f.sort === "price_asc" ? "l.price_xof ASC NULLS LAST," : f.sort === "price_desc" ? "l.price_xof DESC NULLS LAST," : "l.sponsored DESC,"} l.created_at DESC LIMIT 300`, [f.q, f.section, f.maxPrice]);
+    WHERE ${LISTING_VISIBLE} AND ($1='' OR l.title ILIKE '%'||$1||'%' OR l.description ILIKE '%'||$1||'%' OR l.reference ILIKE '%'||$1||'%' OR l.sku ILIKE '%'||$1||'%' OR l.brand ILIKE '%'||$1||'%' OR l.barcode=$1) AND ($2::text IS NULL OR l.shop_section=$2) AND ($3::bigint IS NULL OR l.price_xof <= $3) AND ($4::uuid IS NULL OR EXISTS (SELECT 1 FROM shop_collections sc WHERE sc.id=$4 AND sc.published AND sc.items ? l.id::text))
+    ORDER BY ${f.sort === "price_asc" ? "l.price_xof ASC NULLS LAST," : f.sort === "price_desc" ? "l.price_xof DESC NULLS LAST," : "l.sponsored DESC,"} l.created_at DESC LIMIT 300`, [f.q, f.section, f.maxPrice, f.collection ?? null]);
 }
 
 export async function addToCart(u: User, listingId: string, qty: number, variant = "") {
@@ -46,7 +47,18 @@ export async function cart(u: User) {
   return { items, total_xof: t.total, has_unpriced: t.hasUnpriced };
 }
 
-export async function checkout(u: User, o: { delivery_method: "pickup" | "shipping" | "digital" | "onsite"; delivery_address: string | null; phone: string | null; note: string | null }) {
+/** Code promotionnel d'un vendeur applicable à un montant chiffré (erreur explicite sinon). */
+export async function sellerDiscount(sellerId: string, codes: string[], pricedTotal: number): Promise<(Discount & { id: string }) | null> {
+  if (!codes.length) return null;
+  const d = await sqlOne<Discount & { id: string }>("SELECT * FROM shop_discounts WHERE seller_id=$1 AND code = ANY($2)", [sellerId, codes]);
+  if (!d) return null;
+  const issue = discountIssue({ ...d, value: Number(d.value), min_total_xof: Number(d.min_total_xof) }, pricedTotal);
+  if (issue) throw new ApiFailure(409, `Code ${d.code} : ${issue}`, "shop.err.discount");
+  return d;
+}
+
+export async function checkout(u: User, o: { delivery_method: "pickup" | "shipping" | "digital" | "onsite"; delivery_address: string | null; phone: string | null; note: string | null; codes?: string[] }) {
+  const codes = [...new Set((o.codes ?? []).map((c) => c.trim().toUpperCase()).filter(Boolean))];
   const c = await cart(u);
   if (!c.items.length) throw new ApiFailure(400, "Panier vide", "shop.err.empty");
   const unavailable = c.items.filter((i) => !i.available);
@@ -58,12 +70,28 @@ export async function checkout(u: User, o: { delivery_method: "pickup" | "shippi
     if (bad) throw new ApiFailure(409, `Mode de remise non proposé par le vendeur pour « ${bad.title} »`, "shop.err.delivery");
   }
   if (o.delivery_method === "shipping" && !o.delivery_address) throw new ApiFailure(400, "Adresse de livraison requise", "shop.err.address");
+  // Codes : chacun doit correspondre à un vendeur du panier et s'appliquer à sa commande (vérifié avant toute écriture).
+  const discounts = new Map<string, Discount & { id: string }>();
+  for (const [seller, lines] of bySeller) {
+    const t = orderTotal(lines.map((l) => ({ qty: l.qty, unit_price_xof: l.price_xof == null ? null : Number(l.price_xof) })));
+    const d = await sellerDiscount(seller, codes, t.total);
+    if (d) discounts.set(seller, d);
+  }
+  const unknown = codes.filter((k) => ![...discounts.values()].some((d) => d.code === k));
+  if (unknown.length) throw new ApiFailure(409, `Code inconnu pour les vendeurs de ce panier : ${unknown.join(", ")}`, "shop.err.discount");
   const ids: string[] = [];
   const db = await getDb();
   for (const [seller, lines] of bySeller) {
     const t = orderTotal(lines.map((l) => ({ qty: l.qty, unit_price_xof: l.price_xof == null ? null : Number(l.price_xof) })));
-    const order = (await db.query<{ id: string }>(`INSERT INTO shop_orders(buyer_id, seller_id, delivery_method, delivery_address, phone, note, total_xof, has_unpriced) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
-      [u.id, seller, o.delivery_method, o.delivery_address, o.phone, o.note, t.hasUnpriced && t.total === 0 ? null : t.total, t.hasUnpriced])).rows[0];
+    const d = discounts.get(seller);
+    let off = 0;
+    if (d) {
+      const used = await sql("UPDATE shop_discounts SET uses=uses+1 WHERE id=$1 AND (max_uses IS NULL OR uses < max_uses) RETURNING id", [d.id]);
+      if (!used.length) throw new ApiFailure(409, `Code ${d.code} : code épuisé`, "shop.err.discount");
+      off = discountAmount({ kind: d.kind, value: Number(d.value) }, t.total);
+    }
+    const order = (await db.query<{ id: string }>(`INSERT INTO shop_orders(buyer_id, seller_id, delivery_method, delivery_address, phone, note, total_xof, has_unpriced, discount_code, discount_xof) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`,
+      [u.id, seller, o.delivery_method, o.delivery_address, o.phone, o.note, t.hasUnpriced && t.total === 0 ? null : t.total - off, t.hasUnpriced, d?.code ?? null, off])).rows[0];
     for (const l of lines) await sql("INSERT INTO shop_order_items(order_id, listing_id, title, qty, unit_price_xof, variant) VALUES ($1,$2,$3,$4,$5,$6)", [order.id, l.listing_id, l.variant ? `${l.title} — ${l.variant}` : l.title, l.qty, l.price_xof, l.variant]);
     await sql("INSERT INTO shop_order_events(order_id, status, by_user, note) VALUES ($1,'placed',$2,'Commande passée')", [order.id, u.id]);
     await notify(seller, "market", "Nouvelle commande", `Commande de ${lines.length} article(s) à confirmer.`, "/boutique?onglet=ventes");
@@ -75,7 +103,7 @@ export async function checkout(u: User, o: { delivery_method: "pickup" | "shippi
 }
 
 /** Changement d'état (rôle vérifié) ; à la confirmation, le stock déclaré est décrémenté ou la confirmation refusée. */
-export async function transition(u: User, orderId: string, to: OrderStatus, note: string | null) {
+export async function transition(u: User, orderId: string, to: OrderStatus, note: string | null, refundXof: number | null = null) {
   const o = await sqlOne<{ id: string; status: OrderStatus; buyer_id: string; seller_id: string }>("SELECT id, status, buyer_id, seller_id FROM shop_orders WHERE id=$1", [orderId]);
   if (!o || (o.buyer_id !== u.id && o.seller_id !== u.id)) throw new ApiFailure(404, "Commande introuvable", "err.notFound");
   const role = o.seller_id === u.id ? "seller" : "buyer";
@@ -89,7 +117,8 @@ export async function transition(u: User, orderId: string, to: OrderStatus, note
       if (!r.length) throw new ApiFailure(409, `Stock insuffisant pour « ${it.title} » : mettez le stock à jour ou refusez la commande`, "shop.err.stock");
     }
   }
-  if (["return_requested", "return_refused"].includes(to) && !note?.trim()) throw new ApiFailure(400, "Motif obligatoire", "shop.err.reason");
+  if (["return_requested", "return_refused", "refunded"].includes(to) && !note?.trim()) throw new ApiFailure(400, to === "refunded" ? "Indiquez comment le remboursement a été effectué" : "Motif obligatoire", "shop.err.reason");
+  if (to === "refunded") await sql("UPDATE shop_orders SET refund_xof=COALESCE($2, total_xof) WHERE id=$1", [orderId, refundXof]);
   if (to === "cancelled" && o.status === "confirmed" || to === "returned") {
     for (const it of items) if (it.listing_id && it.variant) await variantStock(it.listing_id, it.variant, it.qty);
     for (const it of items) if (it.listing_id) await sql("UPDATE market_listings SET quantity = quantity + $2, status = CASE WHEN status='sold' THEN 'published' ELSE status END WHERE id=$1 AND quantity IS NOT NULL", [it.listing_id, it.qty]);
@@ -131,4 +160,14 @@ export async function offersFor(names: string[]) {
       ORDER BY l.price_xof NULLS LAST LIMIT 5`, [n]);
   }
   return out;
+}
+
+/** Tableau de bord du vendeur : commandes, chiffre déclaré, produits, stocks bas, clients. */
+export async function sellerDashboard(u: User) {
+  const list = await orders(u, "seller");
+  const lowStock = await sql(`SELECT id, title, quantity FROM market_listings WHERE seller_id=$1 AND quantity IS NOT NULL AND quantity <= 2 AND COALESCE(shop_status,'published') NOT IN ('archived') AND status IN ('published','sold') ORDER BY quantity, title LIMIT 20`, [u.id]);
+  const customers = await sql(`SELECT b.id, b.display_name, COUNT(*)::int AS orders, COALESCE(SUM(o.total_xof) FILTER (WHERE o.status IN ('delivered','return_refused','returned','refunded')),0)::bigint AS delivered_xof, MAX(o.created_at) AS last_order
+    FROM shop_orders o JOIN users b ON b.id=o.buyer_id WHERE o.seller_id=$1 GROUP BY b.id, b.display_name ORDER BY last_order DESC LIMIT 200`, [u.id]);
+  const products = await sql<{ n: number; shop_status: string | null }>(`SELECT COALESCE(shop_status, CASE WHEN status='published' THEN 'published' ELSE 'draft' END) AS shop_status, COUNT(*)::int n FROM market_listings WHERE seller_id=$1 GROUP BY 1`, [u.id]);
+  return { orders: list, lowStock, customers, products: Object.fromEntries(products.map((p) => [p.shop_status, p.n])) };
 }

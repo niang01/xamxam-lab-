@@ -7,6 +7,6 @@ import { paymentStatus } from "@/server/payments";
 export const POST = endpoint(async (req) => {
   const u = await mustBeSignedIn(req);
   throttle(req, `checkout-${u.id}`, 20, 60 * 60_000);
-  const b = await readInput(req, z.object({ delivery_method: z.enum(["pickup", "shipping", "digital", "onsite"]), delivery_address: z.string().trim().max(300).nullable().default(null), phone: z.string().trim().max(30).nullable().default(null), note: z.string().trim().max(1000).nullable().default(null) }));
+  const b = await readInput(req, z.object({ delivery_method: z.enum(["pickup", "shipping", "digital", "onsite"]), delivery_address: z.string().trim().max(300).nullable().default(null), phone: z.string().trim().max(30).nullable().default(null), note: z.string().trim().max(1000).nullable().default(null), codes: z.array(z.string().trim().max(24)).max(10).default([]) }));
   return ok({ orders: await checkout(u, b), payment: paymentStatus() }, 201);
 });

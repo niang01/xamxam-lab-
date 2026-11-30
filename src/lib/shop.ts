@@ -10,7 +10,7 @@ export const SHOP_SECTIONS = [
 export type ShopSection = (typeof SHOP_SECTIONS)[number][0];
 export const SECTION_KEYS = SHOP_SECTIONS.map(([k]) => k) as [ShopSection, ...ShopSection[]];
 
-export type OrderStatus = "placed" | "confirmed" | "shipped" | "delivered" | "cancelled" | "refused" | "return_requested" | "returned" | "return_refused";
+export type OrderStatus = "placed" | "confirmed" | "shipped" | "delivered" | "cancelled" | "refused" | "return_requested" | "returned" | "return_refused" | "refunded";
 /** Qui peut faire passer une commande d'un état à un autre. */
 export const TRANSITIONS: Record<OrderStatus, { to: OrderStatus; by: "seller" | "buyer" }[]> = {
   placed: [{ to: "confirmed", by: "seller" }, { to: "refused", by: "seller" }, { to: "cancelled", by: "buyer" }],
@@ -18,7 +18,7 @@ export const TRANSITIONS: Record<OrderStatus, { to: OrderStatus; by: "seller" | 
   shipped: [{ to: "delivered", by: "buyer" }, { to: "delivered", by: "seller" }],
   delivered: [{ to: "return_requested", by: "buyer" }],
   return_requested: [{ to: "returned", by: "seller" }, { to: "return_refused", by: "seller" }],
-  returned: [], return_refused: [], cancelled: [], refused: [],
+  returned: [{ to: "refunded", by: "seller" }], refunded: [], return_refused: [], cancelled: [], refused: [],
 };
 export function canTransition(from: OrderStatus, to: OrderStatus, role: "seller" | "buyer"): boolean {
   return TRANSITIONS[from].some((t) => t.to === to && t.by === role);
