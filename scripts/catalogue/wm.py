@@ -20,7 +20,7 @@ def fetch(url, binary=False, pause=3.0):
             open(p, "wb").write(data)
             return data if binary else data.decode("utf-8", "replace")
         except urllib.error.HTTPError as e:
-            if e.code == 404: return None
+            if e.code in (400, 404): return None
             ra = e.headers.get("Retry-After") if e.headers else None
             wait = int(ra) if ra and ra.isdigit() else 20 * (attempt + 1)
             print(f"[wm] HTTP {e.code} — nouvelle tentative dans {wait} s : {url[:90]}", file=sys.stderr, flush=True)
@@ -38,9 +38,11 @@ def category(name):
     return [s.replace("_", " ") for s in subs], [f.replace("_", " ") for f in files]
 def raw(file):
     return fetch(f"https://commons.wikimedia.org/w/index.php?title={q('File:' + file)}&action=raw")
-def thumb_url(file, width=640):
-    """Miniature servie par le cache de Wikimedia (moins coûteuse pour leurs serveurs que l'original)."""
-    return f"https://commons.wikimedia.org/wiki/Special:FilePath/{urllib.parse.quote(file.replace(' ', '_'))}?width={width}"
+def thumb_url(file, width=500):
+    """Miniature de taille standard servie par upload.wikimedia.org (les tailles non standard et Special:FilePath sont
+    fortement limitées en débit). Une image plus petite que la largeur demandée n'a pas de miniature : prendre l'original."""
+    f = file.replace(" ", "_"); h = hashlib.md5(f.encode()).hexdigest(); e = urllib.parse.quote(f)
+    return f"https://upload.wikimedia.org/wikipedia/commons/thumb/{h[0]}/{h[:2]}/{e}/{width}px-{e}"
 def original_url(file):
     f = file.replace(" ", "_"); h = hashlib.md5(f.encode()).hexdigest()
     return f"https://upload.wikimedia.org/wikipedia/commons/{h[0]}/{h[:2]}/{urllib.parse.quote(f)}"

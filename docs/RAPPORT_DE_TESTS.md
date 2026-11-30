@@ -2,12 +2,12 @@
 
 Campagne exécutée le **18/11/2026** (dépôt `niang01/xamxam-lab-`) dans l'environnement de développement (Linux, Node 22.23, Python 3.13 + pvlib 0.16.1 + CoolProp 8.0.0, Chromium 1243). Aucun résultat n'est reporté sans avoir été exécuté.
 
-## Campagne du 30/11/2026 — ordre général de finalisation (lots 1, 2, 3, 5, 6-PCB)
+## Campagne du 30/11/2026 — ordre général de finalisation (lots 1, 2, 3, 5, 6 : PCB et BIM)
 | Contrôle | Résultat |
 |---|---|
 | Typage strict, lint | ✅ 0 erreur (4 avertissements anciens sur `<img>`) |
-| Tests unitaires + intégration | ✅ **422/422** (59 fichiers). Nouveaux : `electronique` (4 simulations ngspice réelles : ampli inverseur, NPN, MOSFET + Zener, générateur + RC à l’oscilloscope), `instruments`, `schemas-types`, `iot-cartes` (17 : compilation avr-gcc Uno/Nano/Mega, servo, HC-SR04, DHT22, LCD I2C, pas-à-pas, débogage pas à pas par lignes DWARF), `stk500` (4), `shading` (5), `pcb` (4 : DRC, connectivité, Gerber/Excellon relus par **gerbonara**, .kicad_pcb relu par **kiutils**) |
-| Parcours de bout en bout (local) | ✅ nouveaux parcours `electronique`, `iot-cartes`, `ombrage`, `pcb` réussis sur ordinateur et Pixel 7 |
+| Tests unitaires + intégration | ✅ **428/428** (60 fichiers). Nouveaux : `electronique` (4 simulations ngspice réelles : ampli inverseur, NPN, MOSFET + Zener, générateur + RC à l’oscilloscope), `instruments`, `schemas-types`, `iot-cartes` (17 : compilation avr-gcc Uno/Nano/Mega, servo, HC-SR04, DHT22, LCD I2C, pas-à-pas, débogage pas à pas par lignes DWARF), `stk500` (4), `shading` (5), `pcb` (4 : DRC, connectivité, Gerber/Excellon relus par **gerbonara**, .kicad_pcb relu par **kiutils**), `bim` (6 : métré, contrôles, escalier, toiture, GUID IFC ; IFC4 relu par **ifcopenshell** : schéma et règles EXPRESS sans erreur, volumes recalculés = métré ; DXF audité par **ezdxf**) |
+| Parcours de bout en bout (local) | ✅ nouveaux parcours `electronique`, `iot-cartes`, `ombrage`, `pcb`, `batiment` réussis sur ordinateur et Pixel 7 |
 | Types de tests | Automatisés et en émulation (avr8js, ngspice WASM). **Aucun essai physique** (téléversement STK500 sur carte réelle non réalisé : pas de carte raccordée). |
 
 ## Campagne du 27/11/2026 — rectification : Retour, reconnexion, symboles, automatisme, banques, boutique

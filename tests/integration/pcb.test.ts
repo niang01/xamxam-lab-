@@ -7,7 +7,7 @@ import { boardFromSchematic, connectivity, drc, footprint, padOf, ratsnest, type
 import { bomCsv, excellon, gerber, kicadPcb, type GerberLayer } from "@/lib/pcb/fab";
 import type { Graph, Part } from "@/lib/spice/netlist";
 
-const PY = path.resolve(".venv/bin/python");
+const PY = process.env.XX_PYTHON ? path.resolve(process.env.XX_PYTHON) : path.resolve(".venv/bin/python");
 const hasPy = existsSync(PY) && (() => { try { execFileSync(PY, ["-c", "import gerbonara, kiutils"]); return true; } catch { return false; } })();
 const P = (id: string, type: Part["type"], value = ""): Part => ({ id, type, x: 0, y: 0, rot: 0, value });
 const W = (a: string, ap: number, b: string, bp: number) => ({ a: { part: a, pin: ap }, b: { part: b, pin: bp } });

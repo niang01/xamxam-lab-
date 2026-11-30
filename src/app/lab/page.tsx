@@ -13,6 +13,8 @@ const LABS: [string, string, MsgKey, MsgKey][] = [
   ["/lab/mechanical", "nav.mechanical", "lab.mechanical.desc", "lab.engine.pure"],
   ["/lab/refrigeration", "nav.refrigeration", "lab.refrigeration.desc", "lab.engine.pure"],
   ["/lab/network", "nav.network", "lab.network.desc", "lab.engine.pure"],
+  ["/lab/batiment", "nav.building", "bim.desc", "lab.engine.pure"],
+  ["/lab/electronics/pcb", "nav.pcb", "pcb.desc", "lab.engine.pure"],
   ["/components", "nav.components", "lab.components.desc", "lab.engine.library"],
   ["/studio", "nav.studio", "lab.studio.desc", "lab.engine.studio"],
 ];

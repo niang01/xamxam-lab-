@@ -32,7 +32,11 @@ Lots (ordre imposé) et état :
   pompage, séchage, biomasse, compostage, solaire thermique : déjà complets (lots H et I), revus le 30/11.
 - Lot 6 — PCB : FAIT (src/lib/pcb/board.ts + fab.ts, PcbEditor.tsx, /lab/electronics/pcb, /api/pcb ; Gerber X2, Excellon,
   .kicad_pcb relus par gerbonara et kiutils dans tests/integration/pcb.test.ts ; e2e pcb.spec.ts). Pas de routeur automatique.
-  Reste du lot 6 : CAO bâtiment / BIM (IFC validé par ifcopenshell, DXF), espaces par filière ; STEP et DWG seulement si réels : À FAIRE
+- Lot 6 — BIM : FAIT (src/lib/bim/building.ts, BuildingEditor.tsx, /lab/batiment, /api/batiments ; niveaux, murs, portes,
+  fenêtres, escaliers (Blondel), dalles, toiture terrasse / deux versants, cotations, 3D, métré ; IFC4 validé par ifcopenshell
+  (schéma + règles EXPRESS, volumes recalculés = métré) et DXF par ezdxf dans tests/integration/bim.test.ts ; e2e batiment.spec.ts).
+  Outils de relecture installés en CI (scripts/validation/requirements.txt).
+  Reste du lot 6 : espaces spécialisés par filière ; STEP et DWG non proposés (aucune implémentation libre vérifiable ici) : À FAIRE
 - Lot 7 — banques de projets A à Z : À COMPLÉTER
 - Lot 8 — Aláji par discipline (outils), Marème boutique : À COMPLÉTER
 - Lot 9 — boutique : rôles (gérant, préparateur, stock), fournisseurs, prix ; paiement en attente de décision : À FAIRE

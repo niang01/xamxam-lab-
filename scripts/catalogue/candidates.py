@@ -6,7 +6,7 @@ plan.json : [{"key": clé de référence, "label": "nom affiché", "category": "
 """
 import io, json, os, re, sys
 sys.path.insert(0, os.path.dirname(__file__))
-from wm import category, raw, fetch, thumb_url  # noqa: E402
+from wm import category, raw, fetch, thumb_url, original_url  # noqa: E402
 from photos import EXCLUDE, license_of, author_of, description_of  # noqa: E402
 from PIL import Image, ImageDraw
 
@@ -27,7 +27,7 @@ def main(plan_path, outdir):
             if not text: continue
             lic = license_of(text)
             if not lic: continue
-            data = fetch(thumb_url(f), binary=True, pause=6.0)
+            data = fetch(thumb_url(f), binary=True, pause=2.0) or fetch(original_url(f), binary=True, pause=2.0)
             if not data or len(data) < 2000: continue
             try:
                 im = Image.open(io.BytesIO(data)).convert("RGB"); im.thumbnail((640, 640))

@@ -1,0 +1,6 @@
+# Outils de relecture indépendante des fichiers produits (tests d'intégration pcb et bim)
+gerbonara==1.6.3
+kiutils==1.4.8
+ifcopenshell==0.9.0.post1
+ezdxf==1.4.5
+pytest==9.2.0
