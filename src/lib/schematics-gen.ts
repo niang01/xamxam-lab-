@@ -237,6 +237,114 @@ export const GENERATORS: Generator[] = [
     },
   },
   {
+    kind: "eclairage_va_et_vient", title: "Éclairage domestique : va-et-vient (deux points de commande)", discipline: "electrique",
+    params: [{ key: "lamps", label: "Nombre de points lumineux", unit: "", type: "int", default: 1, min: 1, max: 6 }, { key: "inA", label: "Calibre du disjoncteur du circuit", unit: "A", type: "number", default: 10, min: 1, max: 63 }],
+    build: (p) => {
+      const g = new G(); const n = Math.round(num(p, "lamps"));
+      g.add({ id: "SRC", name: "Départ du tableau (phase, neutre)", symbol: "AL", label: "L-N", pins: ["L", "N"], x: -360, y: 0 });
+      g.add({ id: "QF", name: `Disjoncteur ${p.inA} A`, symbol: "QF", label: "Q1", pins: ["1", "2"], x: -180, y: 0, params: { in: `${p.inA} A` } });
+      g.add({ id: "S1", name: "Interrupteur va-et-vient", symbol: "S", label: "S1", pins: ["C", "1", "2"], x: 20, y: 0 });
+      g.add({ id: "S2", name: "Interrupteur va-et-vient", symbol: "S", label: "S2", pins: ["1", "2", "C"], x: 220, y: 0 });
+      g.w("SRC.L", "QF.1"); g.w("QF.2", "S1.C"); g.w("S1.1", "S2.1", "navette 1"); g.w("S1.2", "S2.2", "navette 2");
+      for (let i = 1; i <= n; i++) { g.add({ id: `E${i}`, name: "Point lumineux", symbol: "E", label: `E${i}`, pins: ["L", "N"], x: 440, y: (i - 1) * 110 }); g.w("S2.C", `E${i}.L`, "retour"); g.w(`E${i}.N`, "SRC.N"); }
+      const d = g.out("electrique");
+      const pos = (s: string, k: 1 | 2): [string, string] => [`${s}.C`, `${s}.${k}`];
+      const lit = (a: 1 | 2, b: 1 | 2) => conducts(d, "SRC.L", "E1.L", [["QF.1", "QF.2"], pos("S1", a), pos("S2", b)]);
+      const table = ([[1, 1], [1, 2], [2, 1], [2, 2]] as [1 | 2, 1 | 2][]).map(([a, b]) => lit(a, b));
+      return {
+        diagram: d, title: `Va-et-vient — ${n} point(s) lumineux`,
+        description: ["Commande d'un éclairage depuis deux endroits : phase → disjoncteur → S1 (commun) → navettes → S2 (commun) → lampes → neutre.", `Table de vérité calculée sur le schéma : S1/S2 = 1/1 ${table[0] ? "allumé" : "éteint"}, 1/2 ${table[1] ? "allumé" : "éteint"}, 2/1 ${table[2] ? "allumé" : "éteint"}, 2/2 ${table[3] ? "allumé" : "éteint"}.`],
+        checks: [
+          { ok: table[0] !== table[1] && table[2] !== table[3] && table[0] !== table[2], text: "Chaque interrupteur change l'état de l'éclairage quelle que soit la position de l'autre" },
+          { ok: !conducts(d, "SRC.N", "S1.C", [["QF.1", "QF.2"]]), text: "Les interrupteurs coupent la phase (jamais le neutre)" },
+          { ok: inSeries(d, "SRC.L", "S1.C", [["QF.1", "QF.2"]], "QF"), text: "Le circuit est protégé par son disjoncteur" },
+        ],
+        warnings: ["Section des conducteurs et nombre de points par circuit selon la norme applicable (à vérifier par l'installateur)."],
+      };
+    },
+  },
+  {
+    kind: "domotique_telerupteur", title: "Domotique : télérupteur commandé par boutons-poussoirs et par module connecté", discipline: "electrique",
+    params: [{ key: "buttons", label: "Nombre de boutons-poussoirs", unit: "", type: "int", default: 3, min: 1, max: 8 }, { key: "lamps", label: "Points lumineux", unit: "", type: "int", default: 2, min: 1, max: 8 }],
+    build: (p) => {
+      const g = new G(); const nb = Math.round(num(p, "buttons")), nl = Math.round(num(p, "lamps"));
+      g.add({ id: "SRC", name: "Départ du tableau", symbol: "AL", label: "L-N", pins: ["L", "N"], x: -380, y: 0 });
+      g.add({ id: "QF", name: "Disjoncteur du circuit", symbol: "QF", label: "Q1", pins: ["1", "2"], x: -200, y: 0 });
+      g.add({ id: "KA", name: "Bobine du télérupteur", symbol: "KA", label: "KA1 (A1-A2)", pins: ["A1", "A2"], x: 260, y: 0 });
+      g.add({ id: "KAC", name: "Contact du télérupteur", symbol: "KA", label: "KA1 (1-2)", pins: ["1", "2"], x: 260, y: 260 });
+      g.add({ id: "MOD", name: "Module domotique (contact sec, commande à distance)", symbol: "KA", label: "K-IoT", pins: ["NO", "COM"], x: 40, y: (nb) * 100 });
+      g.w("SRC.L", "QF.1");
+      for (let i = 1; i <= nb; i++) { g.add({ id: `S${i}`, name: "Bouton-poussoir (NO)", symbol: "S", label: `S${i}`, pins: ["3", "4"], x: 40, y: (i - 1) * 100 }); g.w("QF.2", `S${i}.3`); g.w(`S${i}.4`, "KA.A1"); }
+      g.w("QF.2", "MOD.COM"); g.w("MOD.NO", "KA.A1"); g.w("KA.A2", "SRC.N");
+      g.w("QF.2", "KAC.1");
+      for (let i = 1; i <= nl; i++) { g.add({ id: `E${i}`, name: "Point lumineux", symbol: "E", label: `E${i}`, pins: ["L", "N"], x: 480, y: 220 + (i - 1) * 100 }); g.w("KAC.2", `E${i}.L`); g.w(`E${i}.N`, "SRC.N"); }
+      const d = g.out("electrique"), q: [string, string][] = [["QF.1", "QF.2"]];
+      return {
+        diagram: d, title: `Télérupteur — ${nb} bouton(s), ${nl} point(s) lumineux, commande connectée`,
+        description: ["Chaque appui (bouton ou module domotique) envoie une impulsion à la bobine du télérupteur qui change d'état ; son contact alimente l'éclairage.", "Le module domotique (relais à contact sec) se programme dans l'atelier IoT ; son contact est placé en parallèle des boutons."],
+        checks: [
+          { ok: Array.from({ length: nb }, (_, i) => conducts(d, "SRC.L", "KA.A1", [...q, [`S${i + 1}.3`, `S${i + 1}.4`]])).every(Boolean), text: "Chaque bouton-poussoir commande seul la bobine" },
+          { ok: !conducts(d, "SRC.L", "KA.A1", q), text: "Bobine non alimentée au repos (aucun appui)" },
+          { ok: conducts(d, "SRC.L", "KA.A1", [...q, ["MOD.COM", "MOD.NO"]]), text: "Le module domotique commande la bobine comme un bouton" },
+          { ok: conducts(d, "SRC.L", "E1.L", [...q, ["KAC.1", "KAC.2"]]) && !conducts(d, "SRC.L", "E1.L", q), text: "L'éclairage n'est alimenté que par le contact du télérupteur" },
+        ],
+        warnings: ["Vérifier la tension de bobine du télérupteur et le pouvoir de coupure du contact du module domotique (fiches des appareils)."],
+      };
+    },
+  },
+  {
+    kind: "pv_reseau", title: "Unifilaire photovoltaïque raccordé au réseau (injection)", discipline: "solaire",
+    params: [{ key: "strings", label: "Nombre de chaînes PV", unit: "", type: "int", default: 2, min: 1, max: 12 }, { key: "modules", label: "Modules par chaîne", unit: "", type: "int", default: 10, min: 1, max: 40 },
+      { key: "voc", label: "Voc d'un module (fiche, STC)", unit: "V", type: "number", default: 0, min: 0, max: 200 }],
+    build: (p) => {
+      const g = new G(); const n = Math.round(num(p, "strings")), voc = num(p, "voc");
+      for (let i = 1; i <= n; i++) g.add({ id: `PV${i}`, name: `Chaîne PV ${i} (${p.modules} modules)`, symbol: "PV", label: `PV${i}`, pins: ["+", "−"], x: -320, y: (i - 1) * 140 });
+      g.add({ id: "CDC", name: "Coffret DC (protection des chaînes, sectionneur DC, parafoudre DC)", symbol: "CDC", label: "Q-DC", pins: [...Array.from({ length: n }, (_, i) => [`E${i + 1}+`, `E${i + 1}−`]).flat(), "S+", "S−"], x: 0, y: 70 });
+      g.add({ id: "INV", name: "Onduleur réseau (MPPT intégré, découplage)", symbol: "INV", label: "U1", pins: ["DC+", "DC−", "L", "N", "PE"], x: 260, y: 70 });
+      g.add({ id: "CAC", name: "Coffret AC (disjoncteur, différentiel, parafoudre AC)", symbol: "TD", label: "Q-AC", pins: ["L", "N", "L'", "N'"], x: 520, y: 70 });
+      g.add({ id: "CPT", name: "Compteur de production / bidirectionnel", symbol: "WH", label: "P1", pins: ["L", "N", "L'", "N'"], x: 760, y: 70 });
+      g.add({ id: "NET", name: "Réseau public (point de livraison)", symbol: "NET", label: "Réseau", pins: ["L", "N"], x: 1000, y: 70 });
+      g.add({ id: "PE", name: "Liaison équipotentielle des masses (cadres, structure)", symbol: "PE", label: "PE", pins: ["PE"], x: 260, y: 300 });
+      for (let i = 1; i <= n; i++) { g.w(`PV${i}.+`, `CDC.E${i}+`); g.w(`PV${i}.−`, `CDC.E${i}−`); }
+      g.w("CDC.S+", "INV.DC+"); g.w("CDC.S−", "INV.DC−"); g.w("INV.L", "CAC.L"); g.w("INV.N", "CAC.N"); g.w("CAC.L'", "CPT.L"); g.w("CAC.N'", "CPT.N"); g.w("CPT.L'", "NET.L"); g.w("CPT.N'", "NET.N"); g.w("INV.PE", "PE.PE", "PE");
+      const d = g.out("solaire");
+      const closed: [string, string][] = [...Array.from({ length: n }, (_, i) => [`CDC.E${i + 1}+`, "CDC.S+"] as [string, string]), ["INV.DC+", "INV.L"], ["CAC.L", "CAC.L'"], ["CPT.L", "CPT.L'"]];
+      return {
+        diagram: d, title: `PV raccordé au réseau — ${n} chaîne(s) de ${p.modules} module(s)`,
+        description: [`${n} chaîne(s) → coffret DC → onduleur réseau → coffret AC → compteur → réseau.`,
+          voc > 0 ? `Tension à vide d'une chaîne aux conditions STC : ${p.modules} × ${voc} V = ${(Math.round(num(p, "modules")) * voc).toFixed(1)} V (calcul) — la tension à froid, plus élevée, se calcule avec le coefficient de température de la fiche (Solar Energy Lab).` : "Voc du module non renseigné : tension de chaîne non calculée."],
+        checks: [
+          { ok: Array.from({ length: n }, (_, i) => conducts(d, `PV${i + 1}.+`, "NET.L", closed)).every(Boolean), text: "Chaque chaîne rejoint le réseau à travers le coffret DC, l'onduleur, le coffret AC et le compteur" },
+          { ok: inSeries(d, "INV.L", "NET.L", closed, "CAC"), text: "Protection AC entre onduleur et réseau" },
+          { ok: d.wires.some((w) => w.label === "PE"), text: "Masses reliées à la terre" },
+        ],
+        warnings: ["Protection des chaînes, parafoudres et dispositif de découplage selon la norme et les exigences du gestionnaire de réseau (à vérifier)."],
+      };
+    },
+  },
+  {
+    kind: "automate_cablage", title: "Automatisme : câblage d'un automate (entrées 24 V DC, sorties sur bobines)", discipline: "automatisme",
+    params: [{ key: "inputs", label: "Nombre d'entrées (boutons, capteurs)", unit: "", type: "int", default: 4, min: 1, max: 16 }, { key: "outputs", label: "Nombre de sorties (bobines de contacteurs)", unit: "", type: "int", default: 2, min: 1, max: 8 }],
+    build: (p) => {
+      const g = new G(); const ni = Math.round(num(p, "inputs")), no = Math.round(num(p, "outputs"));
+      g.add({ id: "PSU", name: "Alimentation 24 V DC", symbol: "G", label: "G1", pins: ["+24V", "0V"], x: -380, y: 0 });
+      g.add({ id: "API", name: "Automate programmable", symbol: "API", label: "A1", pins: ["L+", "M", ...Array.from({ length: ni }, (_, i) => `I${i}`), "1M", ...Array.from({ length: no }, (_, i) => `Q${i}`), "1L"], x: 120, y: 80 });
+      g.w("PSU.+24V", "API.L+"); g.w("PSU.0V", "API.M"); g.w("PSU.0V", "API.1M"); g.w("PSU.+24V", "API.1L");
+      for (let i = 0; i < ni; i++) { g.add({ id: `S${i}`, name: i === 0 ? "Arrêt (NF)" : "Bouton / capteur (NO)", symbol: "S", label: `S${i}`, pins: ["1", "2"], x: -150, y: i * 80 }); g.w("PSU.+24V", `S${i}.1`); g.w(`S${i}.2`, `API.I${i}`, `%I0.${i}`); }
+      for (let o = 0; o < no; o++) { g.add({ id: `KM${o + 1}`, name: "Bobine de contacteur 24 V DC", symbol: "KM", label: `KM${o + 1} (A1-A2)`, pins: ["A1", "A2"], x: 420, y: o * 100 }); g.w(`API.Q${o}`, `KM${o + 1}.A1`, `%Q0.${o}`); g.w(`KM${o + 1}.A2`, "PSU.0V"); }
+      const d = g.out("automatisme");
+      return {
+        diagram: d, title: `Câblage automate — ${ni} entrée(s), ${no} sortie(s)`,
+        description: ["Entrées en logique positive : +24 V → contact → entrée %I ; commun des entrées au 0 V.", "Sorties : %Q → bobine → 0 V. Le programme se réalise dans le laboratoire Automatisme (Ladder, Grafcet)."],
+        checks: [
+          { ok: Array.from({ length: ni }, (_, i) => conducts(d, "PSU.+24V", `API.I${i}`, [[`S${i}.1`, `S${i}.2`]]) && !conducts(d, "PSU.+24V", `API.I${i}`, [])).every(Boolean), text: "Chaque entrée n'est alimentée que par son contact" },
+          { ok: Array.from({ length: no }, (_, o) => conducts(d, `API.Q${o}`, "PSU.0V", [[`KM${o + 1}.A1`, `KM${o + 1}.A2`]])).every(Boolean), text: "Chaque sortie commande sa bobine, retour au 0 V" },
+        ],
+        warnings: ["Vérifier le courant admissible des sorties de l'automate (fiche) ; prévoir une diode de roue libre sur les bobines DC."],
+      };
+    },
+  },
+  {
     kind: "iot_capteurs", title: "Câblage IoT : carte ESP32, capteurs et relais", discipline: "iot",
     params: [{ key: "sensors", label: "Nombre de capteurs analogiques", unit: "", type: "int", default: 2, min: 1, max: 4 }, { key: "load", label: "Charge commandée par le relais", unit: "", type: "text", default: "Pompe" }],
     build: (p) => {
@@ -353,6 +461,10 @@ export function guessGenerator(text: string): string | null {
   if (/étoile[- ]triangle|etoile[- ]triangle|star[- ]delta/.test(t)) return "etoile_triangle";
   if (/inversion|deux sens|reversing/.test(t)) return "inversion_sens";
   if (/démarrage direct|demarrage direct|direct on line|marche[- ]arrêt|auto-?maintien/.test(t)) return "demarrage_direct";
+  if (/va[- ]et[- ]vient|deux points de commande/.test(t)) return "eclairage_va_et_vient";
+  if (/télérupteur|telerupteur|domotique/.test(t)) return "domotique_telerupteur";
+  if (/automate|api\b|plc/.test(t) && /câblage|cablage|entr[ée]e/.test(t)) return "automate_cablage";
+  if (/(photovolta|solaire|pv\b).*(réseau|reseau|injection|raccord)|(réseau|reseau|injection|raccord).*(photovolta|solaire)/.test(t)) return "pv_reseau";
   if (/unifilaire|photovolta|solaire|pv\b/.test(t)) return "unifilaire_pv";
   if (/pneumati|vérin|verin/.test(t)) return "pneumatique_verin";
   if (/hydrauli|pompage|irrigation|goutte/.test(t)) return "pompage_hydraulique";

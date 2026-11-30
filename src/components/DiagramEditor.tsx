@@ -8,7 +8,7 @@
  * versionné (et automatique sur option), import / exports SVG, PNG, JSON, PDF, DXF, impression, nomenclature.
  * Ce n'est pas un simulateur : la simulation électronique se fait dans l'Electronics Lab (ngspice).
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "./providers";
 import { Btn, Card, ErrorBox, Field, Input, Pill, Select } from "./ui";
 import { ProjectPicker } from "./ProjectPicker";
@@ -18,6 +18,7 @@ import { SymbolIcon } from "./SymbolIcon";
 import { BLOCK_W, blockGlyph, blockHeight, bomOf, checkDiagram, diagramSchema, diagramSvg, nextLabel, pinPoint, wirePoints, type Block, type Diagram, dimText, layerOf, layersOf } from "@/lib/diagram";
 import { addWaypoint, align, blocksInRect, copySelection, deleteBlocks, fitView, historyInit, historyPush, historyRedo, historyUndo, moveBlocks, moveWaypoint, normRect, paste, removeWaypoint, rotateBlocks, rulerTicks, snap, zoomAt, type Align, type Clip, type History, type View } from "@/lib/editor-ops";
 import { DISCIPLINE_LABEL, type Discipline } from "@/lib/library";
+import { Menu, ToolBtn, type MenuItem } from "./editor/Menu";
 import type { MsgKey } from "@/lib/i18n/messages";
 
 type Comp = { id: string; name: string; symbol2d: string | null; pins: string[]; params: { key: string; label: string; unit: string }[]; discipline: string | null; category: string };
@@ -28,24 +29,6 @@ const uid = () => Math.random().toString(36).slice(2, 10);
 
 function download(name: string, blob: Blob) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
 const isTyping = (e: KeyboardEvent) => { const el = e.target as HTMLElement | null; return !!el && (["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName) || el.isContentEditable); };
-
-type MenuItem = { label: string; key?: string; run: () => void; disabled?: boolean; testId?: string } | "-";
-function Menu({ label, items, testId }: { label: string; items: MenuItem[]; testId?: string }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="relative" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false); }}>
-      <button type="button" className={`rounded px-2 py-1 text-sm ${open ? "bg-[var(--panel-2)]" : "hover:bg-[var(--panel-2)]"}`} aria-haspopup="menu" aria-expanded={open} data-menu={testId} onClick={() => setOpen((o) => !o)}>{label}</button>
-      {open && (
-        <ul role="menu" className="absolute left-0 top-full z-30 min-w-56 rounded-lg border border-[var(--line)] bg-[var(--panel)] py-1 shadow-xl">
-          {items.map((it, i) => it === "-" ? <li key={i} role="separator" className="my-1 border-t border-[var(--line)]" /> : (
-            <li key={i}><button type="button" role="menuitem" disabled={it.disabled} data-testid={it.testId} className="flex w-full justify-between gap-6 px-3 py-1.5 text-left text-sm hover:bg-[var(--panel-2)] disabled:opacity-40" onClick={() => { setOpen(false); it.run(); }}>
-              <span>{it.label}</span>{it.key && <kbd className="text-xs text-[var(--fg-3)]">{it.key}</kbd>}</button></li>))}
-        </ul>)}
-    </div>);
-}
-function ToolBtn({ on, children, ...p }: { on?: boolean; children: ReactNode } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
-  return <button type="button" {...p} className={`rounded-md border px-2 py-1 text-xs ${on ? "border-[var(--cyan)] bg-[var(--cyan)]/15 text-[var(--cyan)]" : "border-[var(--line)] hover:bg-[var(--panel-2)]"} disabled:opacity-40 ${p.className ?? ""}`}>{children}</button>;
-}
 
 export function DiagramEditor() {
   const { t } = useApp();

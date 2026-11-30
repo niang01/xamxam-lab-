@@ -8,7 +8,7 @@ En ligne : https://xamxam-lab.onrender.com (Render, plan free, déploiement auto
 | Contrôle | Résultat |
 |---|---|
 | Typage strict, lint | ✅ 0 erreur |
-| Tests unitaires + intégration | ✅ 372/372 (52 fichiers, 30/11) |
+| Tests unitaires + intégration | ✅ 392/392 (55 fichiers, 30/11) |
 | Parcours de bout en bout (Playwright) | ✅ 26/26 en local (27/11) ; avant : 20/20 (ordinateur + Pixel 7) ; en production le 26/11 : laboratoire IoT, dimensionnement, téléphone, espaces, interface, marketplace, mots de passe, rubriques |
 | Production : inscription, profil, connexion, déconnexion, session, tableau de bord | ✅ téléphone, tablette, ordinateur (23/11) |
 | APK Android (debug, relié à l'adresse publique) | ✅ compilé ; ❌ non essayé sur un vrai téléphone |
@@ -18,11 +18,12 @@ Consigne : finaliser réellement toutes les exigences (cahier des charges initia
 tester, commiter, déployer ; statuts ABSENT / EN COURS / INCOMPLET / À TESTER / FONCTIONNEL / VALIDÉ dans le bilan final.
 Ne jamais inventer données, normes, résultats ; jamais SUUF ; aucune dépense sans accord.
 Lots (ordre imposé) et état :
-- Lot 1 — bloquants, base, comptes, navigation, déploiement : EN COURS
+- Lot 1 — bloquants, base, comptes, navigation, déploiement : FAIT (CI verte 55ec360, navigation stabilisée) ; production à revérifier au lot 11
   * CI en échec depuis 35377c3 : data/catalogue ignoré par .gitignore (règle « data ») → corrigé (/data/* + !/data/catalogue/),
     copié dans l'image (Dockerfile) ; workflow sauvegarde.yml invalide (YAML) → corrigé.
-  * à faire : vérifier CI verte, production (catalogue chargé), parcours navigation instable, diagnostic REA.
-- Lot 2 — éditeur électrique complet + Electronics Lab pro (ngspice, instruments) : À FAIRE
+  * REA : connecteur claude.ai non ajouté au compte (rien dans le dépôt à corriger) ; Neon (plugin) : hôte mcp.neon.tech bloqué par le proxy.
+- Lot 2 — éditeur électrique + Electronics Lab pro : FAIT (SchematicEditor pro, netlist Q/QP/M/MP/Z/OA/AM/LBL, instruments,
+  4 plans types ; tests e2e electronique.spec.ts). Reste : PCB et circuits intégrés complexes → lot 6.
 - Lot 3 — atelier IoT : cartes Mega/Nano/ESP32/ESP8266/Pico/RPi/XIAO/STM32, composants (servo, moteurs, LCD/OLED I2C, DHT22…),
   débogage pas à pas, transfert vers carte réelle (Web Serial + stk500 pour AVR), projets IoT par secteur : À FAIRE
 - Lot 4 — 605 références : photos validées, fiches, hors KiCad, bilan par filière : À FAIRE

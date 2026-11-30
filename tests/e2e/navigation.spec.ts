@@ -15,7 +15,7 @@ test("navigation : Retour sur chaque page, reconnexion automatique après une in
   await expect(page).toHaveURL(/\/dimensionnement$/);
   // Retour après une navigation par lien interne : page précédente
   await page.goto("/travaux-pratiques");
-  await page.waitForLoadState("networkidle");
+  await expect(page.locator("[data-tp=feux-tricolores] button")).toBeVisible({ timeout: 30_000 });
   await page.click("[data-tp=feux-tricolores] button");
   await page.click("[data-tp-tool]");
   await expect(page).toHaveURL(/ladder=feux/);
@@ -24,7 +24,7 @@ test("navigation : Retour sur chaque page, reconnexion automatique après une in
   // Page ouverte directement dans un nouvel onglet (lien partagé) : rubrique parente
   const tab = await page.context().newPage();
   await tab.goto("/lab/iot");
-  await tab.waitForLoadState("networkidle");
+  await expect(tab.locator("[data-testid=back]")).toBeVisible({ timeout: 30_000 });
   await tab.click("[data-testid=back]");
   await expect(tab).toHaveURL(/\/lab$/);
   await tab.close();

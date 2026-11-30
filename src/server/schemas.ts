@@ -22,11 +22,12 @@ export const projectSchema = z.object({
 
 const part = z.object({
   id: z.string().regex(/^[A-Za-z][A-Za-z0-9_]{0,15}$/),
-  type: z.enum(["R", "C", "L", "V", "I", "D", "GND"]),
+  type: z.enum(["R", "C", "L", "V", "I", "D", "GND", "Z", "Q", "QP", "M", "MP", "OA", "AM", "LBL"]),
   x: z.number().finite(), y: z.number().finite(), rot: z.number().int().min(0).max(270),
   value: z.string().max(200),
+  model: z.string().max(300).optional(),
 });
-const wireEnd = z.object({ part: z.string().max(16), pin: z.number().int().min(0).max(1) });
+const wireEnd = z.object({ part: z.string().max(16), pin: z.number().int().min(0).max(2) });
 export const graphSchema = z.object({ parts: z.array(part).max(200), wires: z.array(z.object({ a: wireEnd, b: wireEnd })).max(600) });
 
 export const analysisSchema = z.discriminatedUnion("kind", [
