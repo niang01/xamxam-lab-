@@ -12,6 +12,7 @@ import { useData } from "@/lib/client/hooks";
 import { post, put } from "@/lib/client/api";
 import type { DroneProfile, Verdict } from "@/lib/drone";
 import type { MsgKey } from "@/lib/i18n/messages";
+import { MavlinkSerial } from "@/components/drone/MavlinkSerial";
 
 type State = { armed?: boolean | null; mode?: string | null; lat?: number | null; lon?: number | null; alt_rel_m?: number | null; groundspeed_ms?: number | null; battery_pct?: number | null; battery_v?: number | null; gps_fix?: number | null; satellites?: number | null; autopilot?: string | null; vehicle?: string | null; last_text?: string[] };
 type DroneItem = { id: string; name: string; environment: "virtual" | "bench" | "real"; status: string; last_seen: string | null; state: State | null; state_at: string | null; has_profile: boolean };
@@ -229,6 +230,7 @@ export default function Drones() {
           );
         })}
       </div>
+      <div className="mt-4"><MavlinkSerial /></div>
     </Page>
   );
 }

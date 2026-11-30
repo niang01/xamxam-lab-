@@ -7,6 +7,7 @@ import { useData } from "@/lib/client/hooks";
 import { post } from "@/lib/client/api";
 import { parseSerialLine } from "@/lib/serial";
 import { ArduinoSim } from "@/components/ArduinoSim";
+import { ModbusPanel } from "@/components/iot/ModbusPanel";
 
 type SerialPortLike = { open: (o: { baudRate: number }) => Promise<void>; close: () => Promise<void>; readable: ReadableStream<Uint8Array> | null };
 
@@ -57,6 +58,7 @@ export default function IotLab() {
   return (
     <Page title={t("nav.iotlab")} subtitle={t("lab.iot.desc")}>
       <ArduinoSim />
+      <ModbusPanel />
       <Card title={t("iotlab.serial")}>
         {!supported ? <p className="text-sm text-[var(--warn)]" data-testid="serial-unsupported">{t("iotlab.unsupported")}</p> : (
           <div className="space-y-3">
