@@ -124,6 +124,8 @@ Campagne exécutée le **18/11/2026** (dépôt `niang01/xamxam-lab-`) dans l'env
 
 17. **Atelier IoT — lot 3 (30/11, ordinateur et Pixel 7)** : servo (angle affiché qui varie), station météo (DHT22 27,5 °C / 64 % → LCD « T=27.5 C », « HR=64.0 % » et liaison série), débogueur (pause, PC, ligne suivante, reprise), compilation Mega 2560, téléversement sans Web Serial → message explicite, carte ESP8266 → « simulation non disponible ». Intégration réelle avr-gcc + avr8js (`iot-cartes.test.ts`, 17) : Mega D13 clignote, Nano A7, table des lignes, bibliothèque inconnue refusée, servo 90° (±1°, latence d'interruption) et 0°, HC-SR04 42 cm, DHT22 −3,4 °C / 61,2 %, LCD 16×2, pas à pas 48 demi-pas, réception série, **chacun des 10 exemples compilé avec un montage sans erreur**, station météo de bout en bout. Unitaires : `workbench.test.ts`, `stk500.test.ts` (4 : HEX et somme de contrôle, trames, écriture + relecture contre un **modèle du protocole STK500v1**, erreurs explicites).
 
+18. **Ombrage 3D (30/11, ordinateur et Pixel 7)** : Dakar sans obstacle → 0 % ; mur de 6 m à 5 m au sud → pertes de décembre > juin, masque d'horizon, scène 3D (canvas WebGL). Unitaires (`shading.test.ts`, 5) : soleil au zénith à l'équinoxe sur l'équateur, symétrie matin/après-midi, hauteur à midi = 90 − |φ − δ|, intersections parallélépipède (tourné) et cylindre, absence de perte sans obstacle, masque ≈ atan(5/5) = 45° au sud, décembre ombré le matin et le soir (soleil de midi à 51,9° au-dessus du mur), diffus croissant avec la hauteur de l'obstacle.
+
 ## Non testé (et pourquoi)
 | Élément | Raison |
 |---|---|

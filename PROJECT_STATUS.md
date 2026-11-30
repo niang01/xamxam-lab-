@@ -28,7 +28,8 @@ Lots (ordre imposé) et état :
   arduino-libs/ Servo DHT LiquidCrystal_I2C, debug.ts, stk500.ts, 6 cartes au catalogue, e2e iot-cartes.spec.ts).
   Reste : OLED (pas de police libre intégrée), simulation ESP32/RP2040/STM32 (aucun émulateur libre), STK500v2 (Mega), essais sur carte réelle.
 - Lot 4 — 605 références : photos validées, fiches, hors KiCad, bilan par filière : À FAIRE
-- Lot 5 — PV (géocodage mondial, ombrage 3D réel), pompage, séchage, biomasse/compostage, solaire thermique : À COMPLÉTER
+- Lot 5 — logiciels de dimensionnement : FAIT pour l'ombrage 3D (shading.ts + ShadingStudy.tsx, e2e ombrage.spec.ts) ;
+  pompage, séchage, biomasse, compostage, solaire thermique : déjà complets (lots H et I), revus le 30/11.
 - Lot 6 — éditeurs spécialisés par filière, CAO 2D/3D, BIM (IFC), PCB (routage, DRC, Gerber), exports : À FAIRE
 - Lot 7 — banques de projets A à Z : À COMPLÉTER
 - Lot 8 — Aláji par discipline (outils), Marème boutique : À COMPLÉTER

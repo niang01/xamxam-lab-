@@ -4,6 +4,7 @@ import { use, useEffect, useState } from "react";
 import { useApp } from "@/components/providers";
 import { ErrorBox, Page } from "@/components/ui";
 import { StudyWorkbench, type SoftwareDef } from "@/components/StudyWorkbench";
+import { ShadingStudy } from "@/components/ShadingStudy";
 import { useData } from "@/lib/client/hooks";
 import { api } from "@/lib/client/api";
 import type { Input } from "@/lib/studies/types";
@@ -29,6 +30,7 @@ export default function SoftwarePage({ params }: { params: Promise<{ logiciel: s
       <ErrorBox error={err} />
       {!data || !ready ? <p className="text-sm">{t("c.loading")}</p> : !sw ? <p className="text-sm">{t("err.notFound")}</p>
         : <StudyWorkbench key={loaded?.id ?? "new"} sw={sw} tables={data.tables} studyId={loaded?.id ?? null} initial={loaded?.inputs} initialTable={loaded?.table_id ?? null} />}
+      {sw?.key === "photovoltaique" && ready && <ShadingStudy key={loaded?.id ?? "new"} lat={typeof loaded?.inputs?.lat === "number" ? loaded.inputs.lat : null} lon={typeof loaded?.inputs?.lon === "number" ? loaded.inputs.lon : null} />}
     </Page>
   );
 }

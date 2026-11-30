@@ -9,7 +9,7 @@ def fetch(url, binary=False, pause=3.0):
     p = os.path.join(CACHE, key + (".bin" if binary else ".txt"))
     if os.path.exists(p):
         return open(p, "rb").read() if binary else open(p, encoding="utf-8").read()
-    for attempt in range(8):
+    for attempt in range(3 if binary else 6):
         wait = _last[0] + pause - time.time()
         if wait > 0: time.sleep(wait)
         _last[0] = time.time()

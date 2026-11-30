@@ -2,7 +2,7 @@
 Étape 1 de la photothèque : candidats sous licence libre, pris UNIQUEMENT dans la catégorie Commons propre au modèle
 exact, puis planches de contrôle numérotées. Aucune photo n'est publiée sans validation visuelle (étape 2 : approve.py).
 Usage : python3 candidates.py <plan.json> <dossier candidats>
-plan.json : [{"key": clé de référence, "label": "nom affiché", "category": "Catégorie propre au modèle", "max": 6}]
+plan.json : [{"key": clé de référence, "label": "nom affiché", "category": "Catégorie propre au modèle" | null, "files": ["Fichier.jpg"] | null, "max": 6}]
 """
 import io, json, os, re, sys
 sys.path.insert(0, os.path.dirname(__file__))
@@ -16,16 +16,18 @@ def main(plan_path, outdir):
     meta = json.load(open(meta_path)) if os.path.exists(meta_path) else {}
     for item in json.load(open(plan_path)):
         if item["key"] in meta: continue
-        _, files = category(item["category"])
+        files = list(item.get("files") or [])
+        if item.get("category"):
+            _, fs = category(item["category"]); files += [f for f in fs if f not in files]
         got = []
         for f in files:
             if len(got) >= item.get("max", 6): break
-            if EXCLUDE.search(f) or not re.search(r"\.(jpe?g|png|webp)$", f, re.I): continue
+            if "!" in f or EXCLUDE.search(f) or not re.search(r"\.(jpe?g|png|webp)$", f, re.I): continue   # « ! » : ancienne révision
             text = raw(f)
             if not text: continue
             lic = license_of(text)
             if not lic: continue
-            data = fetch(thumb_url(f), binary=True, pause=4.0)
+            data = fetch(thumb_url(f), binary=True, pause=6.0)
             if not data or len(data) < 2000: continue
             try:
                 im = Image.open(io.BytesIO(data)).convert("RGB"); im.thumbnail((640, 640))
