@@ -50,7 +50,9 @@ Lots (ordre imposé) et état :
   tests boutique-equipe (intégration 5, e2e)). Rôles : administrateur (plateforme), vendeur (propriétaire), gérant, préparateur,
   gestionnaire de stock, client. Prix d'achat et fournisseurs saisis par l'équipe, datés, source obligatoire ; marge seulement si
   les deux prix existent. PAIEMENT : toujours en attente de la décision de l'exploitant (aucun encaissement, rien de simulé).
-- Lot 10 — fonctions générales (collaboration, données externes, IoT réel, drones…) : À FAIRE / documenter l'impossible
+- Lot 10 — fonctions générales : EN COURS. Passkeys FAIT (migration 0025, src/server/passkeys.ts, PasskeysCard, connexion ;
+  tests passkeys intégration + e2e). GIBS : hôte bloqué par le proxy de l'environnement de travail (non testable ici).
+  À suivre : Modbus, MAVLink (codecs vérifiés par pymodbus/pymavlink), puis documentation de l'impossible.
 - Lot 11 — tests complets, production, bilan final par exigence : À FAIRE
 
 ## EN COURS (30/11) — Exigences complémentaires (boutique type Shopify, éditeurs pro, IoT) — POINT DE REPRISE

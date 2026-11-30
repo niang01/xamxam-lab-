@@ -3,7 +3,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useApp } from "@/components/providers";
 import { Btn, Card, ErrorBox, Field, Input } from "@/components/ui";
-import { post } from "@/lib/client/api";
+import { api, post } from "@/lib/client/api";
+import { browserSupportsWebAuthn, startAuthentication } from "@simplewebauthn/browser";
 import { PasswordInput } from "@/components/PasswordInput";
 
 export default function Login() {
@@ -12,6 +13,9 @@ export default function Login() {
   const [err, setErr] = useState<unknown>(null); const [busy, setBusy] = useState(false);
   const [challenge, setChallenge] = useState<string | null>(null);
   const [code, setCode] = useState(""); const [useRecovery, setUseRecovery] = useState(false);
+  const [pkOk, setPkOk] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- capacité du navigateur connue seulement après le montage
+  useEffect(() => { setPkOk(browserSupportsWebAuthn()); }, []);
   async function done() {
     await refreshMe();
     const next = new URLSearchParams(window.location.search).get("suite");
@@ -28,6 +32,15 @@ export default function Login() {
     try {
       const r = await post<{ ok?: boolean; mfa_required?: boolean; challenge?: string }>("/api/auth/login", { email, password });
       if (r.mfa_required && r.challenge) { setChallenge(r.challenge); setPassword(""); return; }
+      await done();
+    } catch (x) { setErr(x); } finally { setBusy(false); }
+  }
+  async function passkey() {
+    setBusy(true); setErr(null);
+    try {
+      const o = await api<{ challenge_id: string; options: Parameters<typeof startAuthentication>[0]["optionsJSON"] }>("/api/auth/passkey/login");
+      const response = await startAuthentication({ optionsJSON: o.options });
+      await post("/api/auth/passkey/login", { challenge_id: o.challenge_id, response });
       await done();
     } catch (x) { setErr(x); } finally { setBusy(false); }
   }
@@ -63,6 +76,7 @@ export default function Login() {
           <ErrorBox error={err} />
           <Btn type="submit" disabled={busy} className="w-full">{t("auth.login")}</Btn>
         </form>
+        {pkOk && <Btn kind="ghost" className="mt-2 w-full" disabled={busy} onClick={passkey} data-testid="passkey-login">🔑 {t("pk.login")}</Btn>}
         <p className="mt-3 text-sm"><Link className="text-[var(--cyan)] underline" href="/mot-de-passe-oublie" data-testid="forgot-link">{t("pw.forgotLink")}</Link></p>
         <p className="mt-2 text-sm text-[var(--fg-2)]">{t("auth.noAccount")} <Link className="text-[var(--cyan)] underline" href="/inscription">{t("auth.register")}</Link></p>
       </Card>

@@ -26,6 +26,8 @@
     "@neon/config": "^1.14.3",
     "@neon/env": "^2.1.6",
     "@serialport/binding-mock": "^10.2.2",
+    "@simplewebauthn/browser": "14.0.0",
+    "@simplewebauthn/server": "14.0.3",
     "aedes": "^1.2.0",
     "avr8js": "^0.20.1",
     "codemirror": "^6.0.1",

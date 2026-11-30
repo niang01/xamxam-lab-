@@ -8,6 +8,7 @@ import { del, patch, post } from "@/lib/client/api";
 import { LANGS } from "@/lib/i18n/runtime";
 import type { MsgKey } from "@/lib/i18n/messages";
 import { MfaCard } from "@/components/MfaCard";
+import { PasskeysCard } from "@/components/PasskeysCard";
 import { ProfileCard } from "@/components/ProfileCard";
 import { PasswordInput, PasswordMatch } from "@/components/PasswordInput";
 
@@ -51,6 +52,7 @@ export default function Settings() {
         <p className="mt-2 text-xs text-[var(--fg-3)]">{t("set.pwInfo")}</p>
       </Card>
       <MfaCard />
+      <PasskeysCard />
       <Card title={t("set.data")}>
         <div className="flex flex-wrap gap-2">
           <a href="/api/me" className="rounded-lg border border-[var(--line)] px-3 py-1.5 text-sm">{t("set.export")}</a>
