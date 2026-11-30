@@ -21,7 +21,8 @@ test("double authentification : activation par QR code, connexion en deux étape
 
   // Déconnexion puis connexion : le mot de passe seul ne suffit pas
   await page.getByRole("button", { name: "Déconnexion" }).click();
-  await page.waitForURL("**/connexion**");
+  await expect(page).toHaveURL(/connexion/, { timeout: 30_000 });   // la déconnexion peut enchaîner deux navigations
+  await expect(page.locator("input[name=email]")).toBeVisible();
   await page.fill("input[name=email]", email);
   await page.fill("input[name=password]", "motdepasse-e2e-1");
   await page.click("button[type=submit]");
