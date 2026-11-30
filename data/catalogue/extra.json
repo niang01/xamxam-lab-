@@ -1,0 +1,10 @@
+[
+  {
+    "key": "upesy-esp32-wroom-devkit", "model": "ESP32 Wroom DevKit (USB-C)", "manufacturer": "uPesy", "manufacturer_source": "brochage fourni par l'exploitant",
+    "discipline": "cartes", "category": "Cartes de développement", "subcategory": "Cartes ESP32", "code": "MCU",
+    "description_en": "ESP32 development board based on the Espressif ESP32-WROOM-32 module, 2 x 16 pins, USB-C, EN and BOOT buttons.",
+    "keywords": "ESP32 Wi-Fi Bluetooth DevKit", "datasheet": "https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32_datasheet_en.pdf",
+    "footprint": null, "pins": [], "variants": [], "photos": [], "model3d": null, "board": "upesy-esp32-wroom-devkit",
+    "sources": [{"label": "Brochage uPesy ESP32 Wroom DevKit (visuel transmis par l'exploitant, redessiné par XAM-XAM LAB)", "url": null}, {"label": "Espressif — fiche technique du module ESP32-WROOM-32", "url": "https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32_datasheet_en.pdf"}]
+  }
+]

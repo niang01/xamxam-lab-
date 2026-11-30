@@ -13,6 +13,27 @@ En ligne : https://xamxam-lab.onrender.com (Render, plan free, déploiement auto
 | Production : inscription, profil, connexion, déconnexion, session, tableau de bord | ✅ téléphone, tablette, ordinateur (23/11) |
 | APK Android (debug, relié à l'adresse publique) | ✅ compilé ; ❌ non essayé sur un vrai téléphone |
 
+## ORDRE GÉNÉRAL DE FINALISATION (30/11) — PLAN DE TRAVAIL ET POINT DE REPRISE
+Consigne : finaliser réellement toutes les exigences (cahier des charges initial + tous les prompts), lot par lot,
+tester, commiter, déployer ; statuts ABSENT / EN COURS / INCOMPLET / À TESTER / FONCTIONNEL / VALIDÉ dans le bilan final.
+Ne jamais inventer données, normes, résultats ; jamais SUUF ; aucune dépense sans accord.
+Lots (ordre imposé) et état :
+- Lot 1 — bloquants, base, comptes, navigation, déploiement : EN COURS
+  * CI en échec depuis 35377c3 : data/catalogue ignoré par .gitignore (règle « data ») → corrigé (/data/* + !/data/catalogue/),
+    copié dans l'image (Dockerfile) ; workflow sauvegarde.yml invalide (YAML) → corrigé.
+  * à faire : vérifier CI verte, production (catalogue chargé), parcours navigation instable, diagnostic REA.
+- Lot 2 — éditeur électrique complet + Electronics Lab pro (ngspice, instruments) : À FAIRE
+- Lot 3 — atelier IoT : cartes Mega/Nano/ESP32/ESP8266/Pico/RPi/XIAO/STM32, composants (servo, moteurs, LCD/OLED I2C, DHT22…),
+  débogage pas à pas, transfert vers carte réelle (Web Serial + stk500 pour AVR), projets IoT par secteur : À FAIRE
+- Lot 4 — 605 références : photos validées, fiches, hors KiCad, bilan par filière : À FAIRE
+- Lot 5 — PV (géocodage mondial, ombrage 3D réel), pompage, séchage, biomasse/compostage, solaire thermique : À COMPLÉTER
+- Lot 6 — éditeurs spécialisés par filière, CAO 2D/3D, BIM (IFC), PCB (routage, DRC, Gerber), exports : À FAIRE
+- Lot 7 — banques de projets A à Z : À COMPLÉTER
+- Lot 8 — Aláji par discipline (outils), Marème boutique : À COMPLÉTER
+- Lot 9 — boutique : rôles (gérant, préparateur, stock), fournisseurs, prix ; paiement en attente de décision : À FAIRE
+- Lot 10 — fonctions générales (collaboration, données externes, IoT réel, drones…) : À FAIRE / documenter l'impossible
+- Lot 11 — tests complets, production, bilan final par exigence : À FAIRE
+
 ## EN COURS (30/11) — Exigences complémentaires (boutique type Shopify, éditeurs pro, IoT) — POINT DE REPRISE
 Fait (commité) — Lot Q-1 gestion des produits : migration 0022 ; src/lib/shop-product.ts (règles pures) ; src/server/shop-products.ts ;
 API /api/shop/products, /products/[id], /products/[id]/media, /images/[id] (PUT remplacement, DELETE), /files/[id] (vidéo, PDF) ;

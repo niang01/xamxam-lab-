@@ -36,6 +36,8 @@ COPY --from=build /app/services ./services
 COPY --from=build /app/next.config.ts /app/tsconfig.json ./
 COPY --from=build /app/scripts ./scripts
 COPY --from=build /app/src ./src
+# Données de référence du catalogue (605 références réelles) lues au démarrage par le chargement de la bibliothèque.
+COPY --from=build /app/data/catalogue ./data/catalogue
 RUN useradd --create-home --uid 10001 xamxam && mkdir -p /app/data /app/backups && chown -R xamxam /app/data /app/backups
 USER xamxam
 EXPOSE 10000 1883

@@ -22,7 +22,8 @@ jobs:
     steps:
       - name: Secret présent ?
         id: secret
-        run: if [ -n "$DATABASE_URL" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "PRODUCTION_DATABASE_URL absent : aucune sauvegarde."; fi
+        run: |
+          if [ -n "$DATABASE_URL" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "PRODUCTION_DATABASE_URL absent - aucune sauvegarde."; fi
       - uses: actions/checkout@v4
         if: steps.secret.outputs.ok == 'true'
       - uses: actions/setup-node@v4

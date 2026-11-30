@@ -1,6 +1,8 @@
 node_modules
 .next
-data
+# Base locale (PGlite) et données de travail ; les données de référence du catalogue sont versionnées.
+/data/*
+!/data/catalogue/
 next-env.d.ts
 *.tsbuildinfo
 test-results
