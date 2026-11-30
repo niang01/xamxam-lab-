@@ -89,7 +89,7 @@ export default function Electronics() {
   void simulate;
 
   return (
-    <Page title={t("nav.electronics")} subtitle={t("lab.electronics.desc")} actions={<ProjectPicker value={pid} onChange={setPid} />}>
+    <Page title={t("nav.electronics")} subtitle={t("lab.electronics.desc")} actions={<div className="flex flex-wrap items-center gap-2"><Link href="/lab/electronics/pcb" className="text-sm underline" data-testid="to-pcb">{t("nav.pcb")} →</Link><ProjectPicker value={pid} onChange={setPid} /></div>}>
       <Card title={t("sch.schematic")} actions={
         <div className="flex flex-wrap items-center gap-2">
           <Select aria-label={t("sch.examples")} defaultValue="" onChange={(e) => { const g = EXAMPLES[e.target.value]; if (g) { setGraph(structuredClone(g)); setRes(null); } e.target.value = ""; }} className="!w-auto">

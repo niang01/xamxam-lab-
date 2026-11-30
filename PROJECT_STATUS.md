@@ -30,7 +30,9 @@ Lots (ordre imposé) et état :
 - Lot 4 — 605 références : photos validées, fiches, hors KiCad, bilan par filière : À FAIRE
 - Lot 5 — logiciels de dimensionnement : FAIT pour l'ombrage 3D (shading.ts + ShadingStudy.tsx, e2e ombrage.spec.ts) ;
   pompage, séchage, biomasse, compostage, solaire thermique : déjà complets (lots H et I), revus le 30/11.
-- Lot 6 — éditeurs spécialisés par filière, CAO 2D/3D, BIM (IFC), PCB (routage, DRC, Gerber), exports : À FAIRE
+- Lot 6 — PCB : FAIT (src/lib/pcb/board.ts + fab.ts, PcbEditor.tsx, /lab/electronics/pcb, /api/pcb ; Gerber X2, Excellon,
+  .kicad_pcb relus par gerbonara et kiutils dans tests/integration/pcb.test.ts ; e2e pcb.spec.ts). Pas de routeur automatique.
+  Reste du lot 6 : CAO bâtiment / BIM (IFC validé par ifcopenshell, DXF), espaces par filière ; STEP et DWG seulement si réels : À FAIRE
 - Lot 7 — banques de projets A à Z : À COMPLÉTER
 - Lot 8 — Aláji par discipline (outils), Marème boutique : À COMPLÉTER
 - Lot 9 — boutique : rôles (gérant, préparateur, stock), fournisseurs, prix ; paiement en attente de décision : À FAIRE
