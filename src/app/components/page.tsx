@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SymbolIcon } from "@/components/SymbolIcon";
 import { ComponentSheet, type Photo } from "@/components/ComponentSheet";
 import { useApp } from "@/components/providers";
@@ -13,6 +13,8 @@ type Comp = { id: string; category: string; name: string; symbol_kind: string | 
 export default function Components() {
   const { t, me } = useApp();
   const [text, setText] = useState(""); const [cat, setCat] = useState(""); const [disc, setDisc] = useState(""); const [fil, setFil] = useState("");
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- filtre initial lu dans l'URL (lien depuis les espaces par filière)
+  useEffect(() => { const f = new URLSearchParams(window.location.search).get("filiere"); if (f) setFil(f); }, []);
   const [kind, setKind] = useState(""); const [maker, setMaker] = useState(""); const [photo, setPhoto] = useState(false); const [cmp, setCmp] = useState<string[]>([]);
   const { data, reload } = useData<{ items: Comp[]; categories: { category: string; n: number }[]; disciplines: { discipline: string; n: number }[]; manufacturers: { manufacturer: string; n: number }[]; totals: { all: number; catalogue: number; photos: number; generic: number }; filieres: { key: string; label: string }[] }>(`/api/components?q=${encodeURIComponent(text)}${cat ? `&category=${encodeURIComponent(cat)}` : ""}${disc ? `&discipline=${disc}` : ""}${fil ? `&filiere=${fil}` : ""}${kind ? `&kind=${kind}` : ""}${maker ? `&manufacturer=${encodeURIComponent(maker)}` : ""}${photo ? "&photo=1" : ""}`);
   const [open, setOpen] = useState<string | null>(null);

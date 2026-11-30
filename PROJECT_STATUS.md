@@ -36,7 +36,9 @@ Lots (ordre imposé) et état :
   fenêtres, escaliers (Blondel), dalles, toiture terrasse / deux versants, cotations, 3D, métré ; IFC4 validé par ifcopenshell
   (schéma + règles EXPRESS, volumes recalculés = métré) et DXF par ezdxf dans tests/integration/bim.test.ts ; e2e batiment.spec.ts).
   Outils de relecture installés en CI (scripts/validation/requirements.txt).
-  Reste du lot 6 : espaces spécialisés par filière ; STEP et DWG non proposés (aucune implémentation libre vérifiable ici) : À FAIRE
+- Lot 6 — espaces par filière : FAIT (/espaces, src/lib/workspaces.ts : 20 filières → éditeurs, laboratoires, logiciels de
+  dimensionnement, bibliothèque filtrée ; liens vérifiés par test ; « Développement web et mobile » : outil spécialisé non disponible, affiché).
+  STEP et DWG non proposés (aucune implémentation libre vérifiable ici).
 - Lot 7 — banques de projets A à Z : À COMPLÉTER
 - Lot 8 — Aláji par discipline (outils), Marème boutique : À COMPLÉTER
 - Lot 9 — boutique : rôles (gérant, préparateur, stock), fournisseurs, prix ; paiement en attente de décision : À FAIRE
