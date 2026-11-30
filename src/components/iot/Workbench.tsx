@@ -101,7 +101,7 @@ export function Workbench({ bench, setBench, running, pinLevel, state, setState 
   return (
     <div className="space-y-2" data-testid="workbench">
       <div className="flex flex-wrap items-end gap-2 text-xs">
-        <div className="w-full min-w-0 sm:w-auto sm:max-w-md"><Field label={t("wb.board")}><Select name="wb-board" value={board.key} onChange={(e) => setBench({ board: e.target.value, parts: bench.parts, wires: bench.wires.filter((w) => w.a.part !== BOARD_ID && w.b.part !== BOARD_ID) })} className="min-w-0 truncate">{BOARDS.map((b) => <option key={b.key} value={b.key}>{b.manufacturer} {b.name}</option>)}</Select></Field></div>
+        <div className="w-full min-w-0 sm:w-auto sm:max-w-md"><Field label={t("wb.board")}><Select name="wb-board" value={board.key} onChange={(e) => setBench({ board: e.target.value, parts: bench.parts, wires: bench.wires.filter((w) => w.a.part !== BOARD_ID && w.b.part !== BOARD_ID) })} className="min-w-0 truncate">{BOARDS.map((b) => <option key={b.key} value={b.key}>{b.name.startsWith(b.manufacturer) ? b.name : `${b.manufacturer} ${b.name}`}</option>)}</Select></Field></div>
         {simulated ? <Pill tone="ok">{t("wb.simulated")}</Pill> : <Pill tone="warn">{t("wb.notSimulated")}</Pill>}
         <span className="mx-1 h-5 border-l border-[var(--line)]" />
         {(Object.keys(PART_DEFS) as PartKind[]).map((k) => <Btn key={k} kind="ghost" data-wb-add={k} onClick={() => addPart(k)} title={PART_DEFS[k].description}>＋ {PART_DEFS[k].name}</Btn>)}
