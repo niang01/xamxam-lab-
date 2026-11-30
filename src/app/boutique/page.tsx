@@ -15,9 +15,9 @@ import { useData } from "@/lib/client/hooks";
 import { api, del, patch, post, put, RequestError } from "@/lib/client/api";
 import type { MsgKey } from "@/lib/i18n/messages";
 
-type Item = { id: string; component_name?: string | null; symbol2d?: string | null; title: string; description: string; price_xof: number | null; quantity: number | null; location: string | null; delivery: string[]; shop_section: string; datasheet_url: string | null; seller: string; seller_verified: boolean; image_id: string | null };
+type Item = { id: string; component_name?: string | null; symbol2d?: string | null; title: string; description: string; price_xof: number | null; promo_price_xof: number | null; unavailable: boolean; variant_count: number; short_description: string | null; quantity: number | null; location: string | null; delivery: string[]; shop_section: string; datasheet_url: string | null; seller: string; seller_verified: boolean; image_id: string | null };
 type Cat = { sections: { key: string; label: string }[]; payment: { online: boolean; message: string }; items: Item[] };
-type CartT = { items: { listing_id: string; qty: number; title: string; price_xof: number | null; seller: string; available: boolean }[]; total_xof: number; has_unpriced: boolean };
+type CartT = { items: { listing_id: string; variant: string; list_price_xof: number | null; qty: number; title: string; price_xof: number | null; seller: string; available: boolean }[]; total_xof: number; has_unpriced: boolean };
 type Order = { id: string; status: string; total_xof: number | null; has_unpriced: boolean; delivery_method: string; delivery_address: string | null; phone: string | null; created_at: string; buyer_name: string; seller_name: string; items: { title: string; qty: number; unit_price_xof: number | null }[]; events: { status: string; note: string | null; created_at: string }[] };
 type Offer = { lines: { name: string; qty: number; offers: { id: string; title: string; price_xof: number | null; quantity: number | null; seller: string; seller_verified: boolean }[] }[] };
 type Tab = "catalogue" | "references" | "panier" | "commandes" | "ventes" | "vendeur";
@@ -91,15 +91,17 @@ export default function Shop() {
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{cat.items.map((i) => (
               <li key={i.id} className="flex flex-col rounded-xl border border-[var(--line)] p-3 text-sm" data-product={i.title}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- image servie par la plateforme */}
-                {i.image_id ? <img src={`/api/shop/images/${i.image_id}`} alt={i.title} className="mb-2 h-32 w-full rounded-lg object-contain" />
+                {i.image_id ? <Link href={`/boutique/produit/${i.id}`}><img src={`/api/shop/images/${i.image_id}`} alt={i.title} className="mb-2 h-32 w-full rounded-lg bg-white object-contain" /></Link>
                   : glyphFor(i.component_name ?? i.title, i.symbol2d ?? "") ? <div className="mb-2 flex h-32 flex-col items-center justify-center gap-1 rounded-lg bg-[var(--bg-2)]" data-illustration><SymbolIcon name={i.component_name ?? i.title} code={i.symbol2d ?? null} size={96} /><span className="text-[10px] text-[var(--fg-3)]">{t("shop.symbolNotPhoto")}</span></div>
                   : <div className="mb-2 flex h-32 items-center justify-center rounded-lg bg-[var(--bg-2)] text-xs text-[var(--fg-3)]">{t("shop.noImage")}</div>}
-                <strong>{i.title}</strong><span className="text-xs text-[var(--fg-3)]">{label(i.shop_section)} · {i.seller}{i.seller_verified ? ` · ✓ ${t("shop.verified")}` : ""}</span>
-                <span className="mt-1">{fcfa(i.price_xof) ?? t("shop.onRequest")}</span>
+                <Link href={`/boutique/produit/${i.id}`} className="font-semibold underline" data-product-link={i.title}>{i.title}</Link><span className="text-xs text-[var(--fg-3)]">{label(i.shop_section)} · {i.seller}{i.seller_verified ? ` · ✓ ${t("shop.verified")}` : ""}</span>
+                <span className="mt-1">{i.promo_price_xof != null ? <><strong>{fcfa(i.promo_price_xof)}</strong> <s className="text-xs text-[var(--fg-3)]">{fcfa(i.price_xof)}</s></> : fcfa(i.price_xof) ?? t("shop.onRequest")}</span>
+                {i.unavailable && <Pill tone="danger">{t("prod.status.unavailable")}</Pill>}
                 <span className="text-xs">{i.quantity == null ? t("shop.stockNa") : t("shop.stock", { n: i.quantity })}</span>
                 {i.datasheet_url && <a href={i.datasheet_url} target="_blank" rel="noreferrer noopener" className="text-xs underline">{t("comp.datasheet")}</a>}
                 <p className="mt-1 line-clamp-3 text-xs text-[var(--fg-2)]">{i.description}</p>
-                <Btn className="mt-auto" data-testid="add-to-cart" onClick={() => run(() => post("/api/shop/cart", { items: [{ listing_id: i.id, qty: 1 }] }), t("shop.added"))}>{t("shop.addToCart")}</Btn>
+                {i.unavailable ? null : Number(i.variant_count) > 0 ? <Link className="mt-auto rounded-lg bg-[var(--tech)] px-3 py-1.5 text-center text-sm text-white" href={`/boutique/produit/${i.id}`}>{t("prod.chooseVariant")}</Link>
+                  : <Btn className="mt-auto" data-testid="add-to-cart" onClick={() => run(() => post("/api/shop/cart", { items: [{ listing_id: i.id, qty: 1 }] }), t("shop.added"))}>{t("shop.addToCart")}</Btn>}
               </li>))}</ul>}
           <p className="mt-3 text-xs text-[var(--fg-3)]">{t("shop.declared")}</p>
         </Card>
@@ -109,9 +111,9 @@ export default function Shop() {
         <Card title={t("shop.cart")} testId="shop-cart">
           {!cart?.items.length ? <p className="text-sm">{t("shop.cartEmpty")}</p> : (<>
             <ul className="divide-y divide-[var(--line)] text-sm">{cart.items.map((i) => (
-              <li key={i.listing_id} className="flex flex-wrap items-center justify-between gap-2 py-2"><span>{i.title} <span className="text-xs text-[var(--fg-3)]">· {i.seller}</span>{!i.available && <Pill tone="danger">{t("shop.unavailable")}</Pill>}</span>
-                <span className="flex items-center gap-2"><Input aria-label={t("proj.qty")} type="number" min={1} defaultValue={i.qty} className="!w-20" onBlur={(e) => { const n = Number(e.target.value); if (n >= 1 && n !== i.qty) void run(() => post("/api/shop/cart", { items: [{ listing_id: i.listing_id, qty: n }] })); }} />
-                  <span className="text-xs">{fcfa(i.price_xof) ?? t("shop.onRequest")}</span><button aria-label={t("c.delete")} onClick={() => run(() => del(`/api/shop/cart?listing=${i.listing_id}`))}>✕</button></span></li>))}</ul>
+              <li key={`${i.listing_id}|${i.variant}`} className="flex flex-wrap items-center justify-between gap-2 py-2"><span>{i.title}{i.variant ? ` — ${i.variant}` : ""} <span className="text-xs text-[var(--fg-3)]">· {i.seller}</span>{!i.available && <Pill tone="danger">{t("shop.unavailable")}</Pill>}</span>
+                <span className="flex items-center gap-2"><Input aria-label={t("proj.qty")} type="number" min={1} defaultValue={i.qty} className="!w-20" onBlur={(e) => { const n = Number(e.target.value); if (n >= 1 && n !== i.qty) void run(() => post("/api/shop/cart", { items: [{ listing_id: i.listing_id, qty: n, variant: i.variant }] })); }} />
+                  <span className="text-xs">{fcfa(i.price_xof) ?? t("shop.onRequest")}{i.list_price_xof != null && i.price_xof != null && i.price_xof < i.list_price_xof ? <> <s className="text-[var(--fg-3)]">{fcfa(i.list_price_xof)}</s></> : null}</span><button aria-label={t("c.delete")} onClick={() => run(() => del(`/api/shop/cart?listing=${i.listing_id}&variant=${encodeURIComponent(i.variant)}`))}>✕</button></span></li>))}</ul>
             <p className="mt-2 text-sm"><strong>{t("shop.total")} :</strong> {fcfa(cart.total_xof)}{cart.has_unpriced ? ` — ${t("shop.incomplete")}` : ""}</p>
             <div className="mt-3 grid gap-2 md:grid-cols-2">
               <Field label={t("shop.deliveryMethod")}><Select name="delivery_method" value={co.delivery_method} onChange={(e) => setCo({ ...co, delivery_method: e.target.value })}>{["pickup", "shipping", "digital", "onsite"].map((m) => <option key={m} value={m}>{t(`shop.dm.${m}` as MsgKey)}</option>)}</Select></Field>
@@ -139,6 +141,10 @@ export default function Shop() {
             <Btn className="mt-2" data-testid="vendor-save" onClick={() => run(() => put("/api/shop/vendor", { business_name: vf.business_name, phone: vf.phone || null, address: vf.address || null, description: vf.description || null }), t("c.saved"))}>{t("c.save")}</Btn>
           </Card>
           <Card title={t("shop.myProducts")}>
+            <div className="mb-3 flex flex-wrap gap-2">
+              <Link href="/boutique/produits/nouveau" className="rounded-lg bg-[var(--tech)] px-4 py-2 text-sm font-semibold text-white" data-testid="vendor-add-product">+ {t("prod.add")}</Link>
+              <Link href="/boutique/produits" className="rounded-lg border border-[var(--line)] px-4 py-2 text-sm" data-testid="vendor-manage-products">{t("prod.title")}</Link>
+            </div>
             <p className="mb-2 text-xs text-[var(--fg-3)]">{t("shop.howToSell")} <Link className="underline" href="/marketplace">{t("nav.market")}</Link></p>
             <details className="mb-3 rounded-lg border border-[var(--line)] p-2 text-sm" data-testid="shop-import">
               <summary className="cursor-pointer">{t("shop.import")}</summary>
@@ -149,7 +155,7 @@ export default function Shop() {
               {imp.result && <ul className="mt-1 max-h-40 overflow-y-auto text-xs" data-testid="import-result">{!imp.result.dry_run && <li>{t("shop.importCreated", { n: imp.result.created })}</li>}{imp.result.lines.map((l) => <li key={l.line} className={l.ok ? "" : "text-[var(--danger)]"}>{t("shop.importLine", { n: l.line })} : {l.ok ? "✓" : l.errors.join(" ; ")}</li>)}</ul>}
             </details>
             <ul className="divide-y divide-[var(--line)] text-sm">{vend?.listings.map((l) => (
-              <li key={l.id} className="flex flex-wrap items-center justify-between gap-2 py-2" data-mine={l.title}><span>{l.title} · {fcfa(l.price_xof) ?? t("shop.onRequest")} · {l.quantity ?? "—"}</span>
+              <li key={l.id} className="flex flex-wrap items-center justify-between gap-2 py-2" data-mine={l.title}><span><Link className="underline" href={`/boutique/produits/${l.id}`}>{l.title}</Link> · {fcfa(l.price_xof) ?? t("shop.onRequest")} · {l.quantity ?? "—"}</span>
                 <span className="flex flex-wrap items-center gap-2"><Select aria-label={t("shop.section")} name="listing-section" value={l.shop_section ?? ""} onChange={(e) => run(() => patch(`/api/shop/listings/${l.id}`, { shop_section: e.target.value || null }), t("c.saved"))} className="!w-auto"><option value="">{t("shop.notInShop")}</option>{cat?.sections.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}</Select>
                   <label className="cursor-pointer text-xs underline">{t("shop.addImage")}<input type="file" accept="image/png,image/jpeg,image/webp" capture="environment" className="hidden" onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; const fd = new FormData(); fd.append("image", f); const r = await fetch(`/api/shop/listings/${l.id}/image`, { method: "POST", body: fd }); const j = await r.json(); if (!r.ok) setErr(new RequestError(r.status, j.error, j.key)); else { setMsg(t("c.saved")); reloadCat(); } }} /></label></span></li>))}</ul>
           </Card>

@@ -8,32 +8,40 @@ import { getDb, sql, sqlOne } from "./db";
 import { audit } from "./audit";
 import { notify } from "./settings";
 import { canTransition, orderTotal, type OrderStatus } from "@/lib/shop";
+import { effectivePrice, type Variant } from "@/lib/shop-product";
+import { pickVariant } from "./shop-products";
 
 export const LISTING_VISIBLE = "l.status='published' AND l.moderation='visible' AND l.shop_section IS NOT NULL";
 
 export async function catalog(f: { q: string; section: string | null; maxPrice: number | null; sort?: "recent" | "price_asc" | "price_desc" }) {
-  return sql(`SELECT l.id, l.title, l.description, l.category, l.condition, l.price_xof, l.quantity, l.location, l.delivery, l.specs, l.shop_section, l.datasheet_url, l.component_id,
+  return sql(`SELECT l.id, l.title, l.description, l.short_description, l.category, l.condition, l.price_xof, l.promo_price_xof, l.quantity, l.brand, l.manufacturer, l.reference,
+      (l.shop_status='unavailable') AS unavailable, jsonb_array_length(l.variants) AS variant_count, l.location, l.delivery, l.specs, l.shop_section, l.datasheet_url, l.component_id,
       l.seller_id, COALESCE(v.business_name, u.display_name) AS seller, COALESCE(v.verified, false) AS seller_verified,
-      (SELECT id FROM listing_images i WHERE i.listing_id=l.id ORDER BY created_at LIMIT 1) AS image_id, c.name AS component_name, c.symbol2d
+      (SELECT id FROM listing_images i WHERE i.listing_id=l.id ORDER BY is_main DESC, position, created_at LIMIT 1) AS image_id, c.name AS component_name, c.symbol2d
     FROM market_listings l JOIN users u ON u.id=l.seller_id LEFT JOIN shop_vendors v ON v.user_id=l.seller_id LEFT JOIN components c ON c.id=l.component_id
-    WHERE ${LISTING_VISIBLE} AND ($1='' OR l.title ILIKE '%'||$1||'%' OR l.description ILIKE '%'||$1||'%') AND ($2::text IS NULL OR l.shop_section=$2) AND ($3::bigint IS NULL OR l.price_xof <= $3)
+    WHERE ${LISTING_VISIBLE} AND ($1='' OR l.title ILIKE '%'||$1||'%' OR l.description ILIKE '%'||$1||'%' OR l.reference ILIKE '%'||$1||'%' OR l.sku ILIKE '%'||$1||'%' OR l.brand ILIKE '%'||$1||'%' OR l.barcode=$1) AND ($2::text IS NULL OR l.shop_section=$2) AND ($3::bigint IS NULL OR l.price_xof <= $3)
     ORDER BY ${f.sort === "price_asc" ? "l.price_xof ASC NULLS LAST," : f.sort === "price_desc" ? "l.price_xof DESC NULLS LAST," : "l.sponsored DESC,"} l.created_at DESC LIMIT 300`, [f.q, f.section, f.maxPrice]);
 }
 
-export async function addToCart(u: User, listingId: string, qty: number) {
-  const l = await sqlOne<{ seller_id: string; quantity: number | null }>(`SELECT l.seller_id, l.quantity FROM market_listings l WHERE l.id=$1 AND ${LISTING_VISIBLE}`, [listingId]);
-  if (!l) throw new ApiFailure(404, "Article introuvable ou indisponible", "shop.err.unavailable");
+export async function addToCart(u: User, listingId: string, qty: number, variant = "") {
+  const l = await sqlOne<{ seller_id: string; quantity: number | null; shop_status: string | null; variants: Variant[] }>(`SELECT l.seller_id, l.quantity, l.shop_status, l.variants FROM market_listings l WHERE l.id=$1 AND ${LISTING_VISIBLE}`, [listingId]);
+  if (!l || l.shop_status === "unavailable") throw new ApiFailure(404, "Article introuvable ou indisponible", "shop.err.unavailable");
   if (l.seller_id === u.id) throw new ApiFailure(400, "Vous ne pouvez pas acheter votre propre article", "shop.err.own");
-  if (l.quantity != null && qty > l.quantity) throw new ApiFailure(409, `Stock déclaré insuffisant (${l.quantity} disponible(s))`, "shop.err.stock");
-  await sql("INSERT INTO shop_cart_items(user_id, listing_id, qty) VALUES ($1,$2,$3) ON CONFLICT (user_id, listing_id) DO UPDATE SET qty=EXCLUDED.qty", [u.id, listingId, qty]);
+  const v = pickVariant(l.variants ?? [], variant);
+  const stock = v && v.quantity != null ? v.quantity : l.quantity;
+  if (stock != null && qty > stock) throw new ApiFailure(409, `Stock déclaré insuffisant (${stock} disponible(s))`, "shop.err.stock");
+  await sql("INSERT INTO shop_cart_items(user_id, listing_id, qty, variant) VALUES ($1,$2,$3,$4) ON CONFLICT (user_id, listing_id, variant) DO UPDATE SET qty=EXCLUDED.qty", [u.id, listingId, qty, variant]);
 }
 
 export async function cart(u: User) {
-  const items = await sql<{ listing_id: string; qty: number; title: string; price_xof: number | null; quantity: number | null; seller_id: string; seller: string; delivery: string[]; available: boolean }>(
-    `SELECT c.listing_id, c.qty, l.title, l.price_xof, l.quantity, l.seller_id, COALESCE(v.business_name, us.display_name) AS seller, l.delivery,
-       (l.status='published' AND l.moderation='visible' AND l.shop_section IS NOT NULL) AS available
+  const rows = await sql<{ listing_id: string; qty: number; variant: string; title: string; price_xof: number | null; promo_price_xof: number | null; variants: Variant[]; quantity: number | null; seller_id: string; seller: string; delivery: string[]; available: boolean }>(
+    `SELECT c.listing_id, c.qty, c.variant, l.title, l.price_xof, l.promo_price_xof, l.variants, l.quantity, l.seller_id, COALESCE(v.business_name, us.display_name) AS seller, l.delivery,
+       (l.status='published' AND l.moderation='visible' AND l.shop_section IS NOT NULL AND l.shop_status IS DISTINCT FROM 'unavailable') AS available
      FROM shop_cart_items c JOIN market_listings l ON l.id=c.listing_id JOIN users us ON us.id=l.seller_id LEFT JOIN shop_vendors v ON v.user_id=l.seller_id
      WHERE c.user_id=$1 ORDER BY c.created_at`, [u.id]);
+  // Prix appliqué : variante, sinon promotion, sinon prix normal (déclarés par le vendeur).
+  const items = rows.map(({ promo_price_xof, variants, ...i }) => ({ ...i, list_price_xof: i.price_xof == null ? null : Number(i.price_xof),
+    price_xof: effectivePrice({ price_xof: i.price_xof == null ? null : Number(i.price_xof), promo_price_xof: promo_price_xof == null ? null : Number(promo_price_xof), variants: variants ?? [] }, i.variant) }));
   const t = orderTotal(items.map((i) => ({ qty: i.qty, unit_price_xof: i.price_xof == null ? null : Number(i.price_xof) })));
   return { items, total_xof: t.total, has_unpriced: t.hasUnpriced };
 }
@@ -56,7 +64,7 @@ export async function checkout(u: User, o: { delivery_method: "pickup" | "shippi
     const t = orderTotal(lines.map((l) => ({ qty: l.qty, unit_price_xof: l.price_xof == null ? null : Number(l.price_xof) })));
     const order = (await db.query<{ id: string }>(`INSERT INTO shop_orders(buyer_id, seller_id, delivery_method, delivery_address, phone, note, total_xof, has_unpriced) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
       [u.id, seller, o.delivery_method, o.delivery_address, o.phone, o.note, t.hasUnpriced && t.total === 0 ? null : t.total, t.hasUnpriced])).rows[0];
-    for (const l of lines) await sql("INSERT INTO shop_order_items(order_id, listing_id, title, qty, unit_price_xof) VALUES ($1,$2,$3,$4,$5)", [order.id, l.listing_id, l.title, l.qty, l.price_xof]);
+    for (const l of lines) await sql("INSERT INTO shop_order_items(order_id, listing_id, title, qty, unit_price_xof, variant) VALUES ($1,$2,$3,$4,$5,$6)", [order.id, l.listing_id, l.variant ? `${l.title} — ${l.variant}` : l.title, l.qty, l.price_xof, l.variant]);
     await sql("INSERT INTO shop_order_events(order_id, status, by_user, note) VALUES ($1,'placed',$2,'Commande passée')", [order.id, u.id]);
     await notify(seller, "market", "Nouvelle commande", `Commande de ${lines.length} article(s) à confirmer.`, "/boutique?onglet=ventes");
     await audit(u.id, "human", "shop.order.place", { kind: "shop_order", id: order.id }, { seller, lines: lines.length });
@@ -72,22 +80,35 @@ export async function transition(u: User, orderId: string, to: OrderStatus, note
   if (!o || (o.buyer_id !== u.id && o.seller_id !== u.id)) throw new ApiFailure(404, "Commande introuvable", "err.notFound");
   const role = o.seller_id === u.id ? "seller" : "buyer";
   if (!canTransition(o.status, to, role)) throw new ApiFailure(409, `Transition impossible : ${o.status} → ${to}`, "shop.err.transition");
-  const items = await sql<{ listing_id: string | null; qty: number; title: string }>("SELECT listing_id, qty, title FROM shop_order_items WHERE order_id=$1", [orderId]);
+  const items = await sql<{ listing_id: string | null; qty: number; title: string; variant: string }>("SELECT listing_id, qty, title, variant FROM shop_order_items WHERE order_id=$1", [orderId]);
   if (to === "confirmed") {
     for (const it of items) {
       if (!it.listing_id) continue;
+      if (it.variant && !(await variantStock(it.listing_id, it.variant, -it.qty))) throw new ApiFailure(409, `Stock insuffisant pour « ${it.title} » : mettez le stock à jour ou refusez la commande`, "shop.err.stock");
       const r = await sql("UPDATE market_listings SET quantity = quantity - $2, status = CASE WHEN quantity - $2 = 0 THEN 'sold' ELSE status END, updated_at=now() WHERE id=$1 AND (quantity IS NULL OR quantity >= $2) RETURNING id", [it.listing_id, it.qty]);
       if (!r.length) throw new ApiFailure(409, `Stock insuffisant pour « ${it.title} » : mettez le stock à jour ou refusez la commande`, "shop.err.stock");
     }
   }
   if (["return_requested", "return_refused"].includes(to) && !note?.trim()) throw new ApiFailure(400, "Motif obligatoire", "shop.err.reason");
   if (to === "cancelled" && o.status === "confirmed" || to === "returned") {
+    for (const it of items) if (it.listing_id && it.variant) await variantStock(it.listing_id, it.variant, it.qty);
     for (const it of items) if (it.listing_id) await sql("UPDATE market_listings SET quantity = quantity + $2, status = CASE WHEN status='sold' THEN 'published' ELSE status END WHERE id=$1 AND quantity IS NOT NULL", [it.listing_id, it.qty]);
   }
   await sql("UPDATE shop_orders SET status=$2, updated_at=now() WHERE id=$1", [orderId, to]);
   await sql("INSERT INTO shop_order_events(order_id, status, by_user, note) VALUES ($1,$2,$3,$4)", [orderId, to, u.id, note]);
   await notify(role === "seller" ? o.buyer_id : o.seller_id, "market", "Commande mise à jour", `Nouvel état : ${to}`, "/boutique?onglet=commandes");
   await audit(u.id, "human", `shop.order.${to}`, { kind: "shop_order", id: orderId });
+}
+
+/** Stock d'une variante suivie (quantité non nulle) : ajout ou retrait ; faux si le retrait dépasse le stock déclaré. */
+async function variantStock(listingId: string, label: string, delta: number): Promise<boolean> {
+  const l = await sqlOne<{ variants: Variant[] }>("SELECT variants FROM market_listings WHERE id=$1", [listingId]);
+  const vs = l?.variants ?? [], v = vs.find((x) => x.label === label);
+  if (!v || v.quantity == null) return true;
+  if (v.quantity + delta < 0) return false;
+  v.quantity += delta;
+  await sql("UPDATE market_listings SET variants=$2, updated_at=now() WHERE id=$1", [listingId, JSON.stringify(vs)]);
+  return true;
 }
 
 export async function orders(u: User, role: "buyer" | "seller") {

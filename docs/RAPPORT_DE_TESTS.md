@@ -110,6 +110,8 @@ Campagne exécutée le **18/11/2026** (dépôt `niang01/xamxam-lab-`) dans l'env
 10. **Double authentification** : activation par QR code (code calculé RFC 6238), déconnexion, mot de passe seul insuffisant, code faux refusé, connexion par code de secours, 9 codes restants.
 9. **Marketplace** (deux comptes) : publication avec caractéristiques, recherche, demande avec quantité, réponse, acceptation, vente déclarée, demande close côté acheteur.
 
+11. **Boutique — ajout d'un produit (30/11, ordinateur et Pixel 7)** : « Ajouter un produit », 3 photos envoyées depuis l'appareil (2400 × 1800 réduites à 1600 × 1200), **photo prise avec la caméra** (caméra de test de Chromium, autorisation accordée), image principale changée, photo supprimée, photo **recadrée** au glisser, fiche PDF jointe, publication, **rechargement** : ordre, image principale (couleur vérifiée au pixel) et recadrage conservés ; fiche publique (galerie, prix promotionnel, PDF) et catalogue. Intégration (`boutique-produits.test.ts`, 5 tests) : profil vendeur obligatoire, promotion/code-barres/variantes refusés si incohérents, SKU unique, brouillon invisible, formats reconnus par signature, ordre et image principale, remplacement, suppression, vidéo (lecture partielle 206), PDF, produits liés inexistants refusés, panier par variante et prix effectif, stock des variantes décrémenté, indisponible non commandable, archivage. Unitaires (`shop-product.test.ts`, 5 tests).
+
 ## Non testé (et pourquoi)
 | Élément | Raison |
 |---|---|
