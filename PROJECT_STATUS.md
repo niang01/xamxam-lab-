@@ -27,7 +27,9 @@ Lots (ordre imposé) et état :
 - Lot 3 — atelier IoT : FAIT (sim-boards.ts, avr-sim.ts AvrSim + périphériques, firmware.ts compileFor + bibliothèques + DWARF,
   arduino-libs/ Servo DHT LiquidCrystal_I2C, debug.ts, stk500.ts, 6 cartes au catalogue, e2e iot-cartes.spec.ts).
   Reste : OLED (pas de police libre intégrée), simulation ESP32/RP2040/STM32 (aucun émulateur libre), STK500v2 (Mega), essais sur carte réelle.
-- Lot 4 — 605 références : photos validées, fiches, hors KiCad, bilan par filière : À FAIRE
+- Lot 4 — 605 références : EN COURS. Photos : 20 références contrôlées une par une sur planches (30/11) → 14 photos publiées
+  (marquage lu ou titre exact + boîtier), 6 refusées avec motif (data/catalogue/photos-validation.json ; scripts/catalogue/approve.py).
+  Récolte des candidats en cours (Wikimedia limite fortement le débit : 429). Reste : autres références, équipements hors KiCad, bilan par filière.
 - Lot 5 — logiciels de dimensionnement : FAIT pour l'ombrage 3D (shading.ts + ShadingStudy.tsx, e2e ombrage.spec.ts) ;
   pompage, séchage, biomasse, compostage, solaire thermique : déjà complets (lots H et I), revus le 30/11.
 - Lot 6 — PCB : FAIT (src/lib/pcb/board.ts + fab.ts, PcbEditor.tsx, /lab/electronics/pcb, /api/pcb ; Gerber X2, Excellon,

@@ -1,0 +1,198 @@
+{
+ "kicad-transistor-bjt-2n3055": [
+  {
+   "file": "kicad-transistor-bjt-2n3055-1.webp",
+   "title": "2N3055-7 SGS.jpg",
+   "author": "Mister rf",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:2N3055-7_SGS.jpg",
+   "description": "en|1=2N3055-7 silicon NPN power transistor intended for general purpose applications.",
+   "w": 640,
+   "h": 512,
+   "validation": "Contrôle visuel 30/11/2026 : marquage « 2N3055 » lisible, boîtier TO-3"
+  }
+ ],
+ "kicad-transistor-bjt-2n3904": [
+  {
+   "file": "kicad-transistor-bjt-2n3904-1.webp",
+   "title": "2N3904.jpg",
+   "author": "Windell Oskay",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:2N3904.jpg",
+   "description": "A 2N3904 transistor, an NPN Bipolar junction transistor, and a good personal friend of mine. The pins, holding it so that you can read the text on the flat side are (left to right) Emitter, Base, and ",
+   "w": 500,
+   "h": 375,
+   "validation": "Contrôle visuel 30/11/2026 : marquage « 2N 3904 » lisible, boîtier TO-92"
+  }
+ ],
+ "kicad-transistor-bjt-2n3906": [
+  {
+   "file": "kicad-transistor-bjt-2n3906-1.webp",
+   "title": "2N3906 Transistors.png",
+   "author": "Wtshymanski",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:2N3906_Transistors.png",
+   "description": "1=Two 2N3906 transistors in TO 92 plastic packages. These are a low power discrete silicon switching transistor. These devices are so notable, they have their own article on the English Wikipedia. The",
+   "w": 500,
+   "h": 357,
+   "validation": "Contrôle visuel 30/11/2026 : marquage « 2N 3906 EBC » lisible, boîtier TO-92"
+  }
+ ],
+ "kicad-transistor-bjt-bc327": [
+  {
+   "file": "kicad-transistor-bjt-bc327-1.webp",
+   "title": "Philips N4422 - board 1 - sub board 2 - BC327-15-3287.jpg",
+   "author": "User:Raymond/author",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Philips_N4422_-_board_1_-_sub_board_2_-_BC327-15-3287.jpg",
+   "description": "1=Philips N4422 - board 1 - sub board 2 - BC327-15 - PNP Silicon AF Transistor",
+   "w": 500,
+   "h": 500,
+   "validation": "Contrôle visuel 30/11/2026 : marquage « BC327-15 » lisible, boîtier TO-92"
+  }
+ ],
+ "kicad-transistor-bjt-bc547": [
+  {
+   "file": "kicad-transistor-bjt-bc547-2.webp",
+   "title": "Philips N4422 - board 1 - sub board 2 - BC547-3289.jpg",
+   "author": "User:Raymond/author",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Philips_N4422_-_board_1_-_sub_board_2_-_BC547-3289.jpg",
+   "description": "1=Philips N4422 - board 1 - sub board 2 - BC547 - NPN Silicon Transisto",
+   "w": 500,
+   "h": 500,
+   "validation": "Contrôle visuel 30/11/2026 : marquage « BC547A » lisible, boîtier TO-92"
+  }
+ ],
+ "kicad-transistor-bjt-bd139": [
+  {
+   "file": "kicad-transistor-bjt-bd139-1.webp",
+   "title": "Philips N4422 - board 1 - BD139-3283.jpg",
+   "author": "User:Raymond/author",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Philips_N4422_-_board_1_-_BD139-3283.jpg",
+   "description": "1=Philips N4422 - board 1 - BD139 - NPN Silicon transistor",
+   "w": 500,
+   "h": 500,
+   "validation": "Contrôle visuel 30/11/2026 : marquage « BD139 » lisible, boîtier TO-126"
+  }
+ ],
+ "kicad-transistor-bjt-bd140": [
+  {
+   "file": "kicad-transistor-bjt-bd140-1.webp",
+   "title": "BD140K.jpg",
+   "author": "Mister rf",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:BD140K.jpg",
+   "description": "en|1=BD140 PNP silicon power transistor intended for general purpose applications.",
+   "w": 500,
+   "h": 556,
+   "validation": "Contrôle visuel 30/11/2026 : marquage « BD 140K » lisible, boîtier TO-126"
+  }
+ ],
+ "kicad-transistor-fet-irf3205": [
+  {
+   "file": "kicad-transistor-fet-irf3205-1.webp",
+   "title": "U2 Photon 2004 Moving Flash Light - power supply board - International Rectifier IRF3205-92559.jpg",
+   "author": "User:Raymond/author",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:U2_Photon_2004_Moving_Flash_Light_-_power_supply_board_-_International_Rectifier_IRF3205-92559.jpg",
+   "description": "1=U2 Photon 2004 Moving Flash Light - power supply board - International Rectifier IRF3205 - HEXFET Power MOSFET. Package: TO-220AB",
+   "w": 500,
+   "h": 500,
+   "validation": "Contrôle visuel 30/11/2026 : marquage « IRF3205 » lisible, boîtier TO-220"
+  }
+ ],
+ "kicad-diode-1n4148": [
+  {
+   "file": "kicad-diode-1n4148-1.webp",
+   "title": "1N4148-Diodes 43066-480x360 (4791854132).jpg",
+   "author": "Emilian Robert Vicol from Com. Balanesti, Romania",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:1N4148-Diodes_43066-480x360_(4791854132).jpg",
+   "description": "Free Photos – 1N4148 – Switching Signal Diode , Free Photos",
+   "w": 500,
+   "h": 375,
+   "validation": "Contrôle visuel 30/11/2026 : boîtier verre DO-35 ; fichier de la catégorie Commons propre au 1N4148, titre « 1N4148 »"
+  }
+ ],
+ "kicad-diode-ss14": [
+  {
+   "file": "kicad-diode-ss14-1.webp",
+   "title": "SS14 1A DO-214 Schottky diode.jpg",
+   "author": "oomlout",
+   "license": "CC BY-SA 2.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:SS14_1A_DO-214_Schottky_diode.jpg",
+   "description": "SS14 1A DO-214 Schottky diode.",
+   "w": 500,
+   "h": 333,
+   "validation": "Contrôle visuel 30/11/2026 : boîtier CMS DO-214AC (SMA) ; titre « SS14 1A DO-214 Schottky diode »"
+  }
+ ],
+ "kicad-regulator-linear-lm317-to-220": [
+  {
+   "file": "kicad-regulator-linear-lm317-to-220-3.webp",
+   "title": "Emerson Network Power 7001232-J200 - STMicroelectronis LM317T-92924.jpg",
+   "author": "User:Raymond/author",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Emerson_Network_Power_7001232-J200_-_STMicroelectronis_LM317T-92924.jpg",
+   "description": "1=Emerson Network Power 7001232-J200 - STMicroelectronis LM317T - 1.2 V to 37 V adjustable voltage regulator. Package: TO-220",
+   "w": 480,
+   "h": 640,
+   "validation": "Contrôle visuel 30/11/2026 : marquage « LM317T » lisible, boîtier TO-220"
+  }
+ ],
+ "kicad-regulator-linear-lm7805-to220": [
+  {
+   "file": "kicad-regulator-linear-lm7805-to220-1.webp",
+   "title": "LM7805C 5 Volt Regulator.jpg",
+   "author": "oomlout",
+   "license": "CC BY-SA 2.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:LM7805C_5_Volt_Regulator.jpg",
+   "description": "LM7805C 5 Volt Regulator.",
+   "w": 500,
+   "h": 333,
+   "validation": "Contrôle visuel 30/11/2026 : boîtier TO-220 ; titre « LM7805C 5 Volt Regulator »"
+  }
+ ],
+ "kicad-led-ws2812b": [
+  {
+   "file": "kicad-led-ws2812b-1.webp",
+   "title": "16346-SMD LED - RGB WS2812B Strip of 50 -01.jpg",
+   "author": "SparkFun Electronics",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:16346-SMD_LED_-_RGB_WS2812B_Strip_of_50_-01.jpg",
+   "description": "1=SMD LED - RGB WS2812B (Strip of 50)",
+   "w": 500,
+   "h": 500,
+   "validation": "Contrôle visuel 30/11/2026 : bande de LED CMS 5050 ; titre « SMD LED - RGB WS2812B Strip of 50 »"
+  }
+ ],
+ "kicad-sensor-temperature-ds18b20": [
+  {
+   "file": "kicad-sensor-temperature-ds18b20-4.webp",
+   "title": "SparkFun DS18B20 1.jpg",
+   "author": "SparkFun Electronics",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:SparkFun_DS18B20_1.jpg",
+   "description": "1=ONE WIRE DIGITAL TEMPERATURE SENSOR - DS18B20",
+   "w": 500,
+   "h": 500,
+   "validation": "Contrôle visuel 30/11/2026 : boîtier TO-92 ; titre « SparkFun DS18B20 »"
+  }
+ ]
+}

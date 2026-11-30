@@ -1,0 +1,22 @@
+{
+ "kicad-transistor-bjt-2n3055": {"accept": [1], "reason": "Contrôle visuel 30/11/2026 : marquage « 2N3055 » lisible, boîtier TO-3"},
+ "kicad-transistor-bjt-2n3904": {"accept": [1], "reason": "Contrôle visuel 30/11/2026 : marquage « 2N 3904 » lisible, boîtier TO-92"},
+ "kicad-transistor-bjt-2n3906": {"accept": [1], "reason": "Contrôle visuel 30/11/2026 : marquage « 2N 3906 EBC » lisible, boîtier TO-92"},
+ "kicad-transistor-bjt-bc327": {"accept": [1], "reason": "Contrôle visuel 30/11/2026 : marquage « BC327-15 » lisible, boîtier TO-92"},
+ "kicad-transistor-bjt-bc547": {"accept": [2], "reason": "Contrôle visuel 30/11/2026 : marquage « BC547A » lisible, boîtier TO-92", "reject": "1 et 3 : marquage illisible ; 4 : plusieurs boîtiers différents"},
+ "kicad-transistor-bjt-bc557": {"accept": [], "reject": "Seul candidat : tableau de caractéristiques, pas une photographie du composant"},
+ "kicad-transistor-bjt-bd139": {"accept": [1], "reason": "Contrôle visuel 30/11/2026 : marquage « BD139 » lisible, boîtier TO-126"},
+ "kicad-transistor-bjt-bd140": {"accept": [1], "reason": "Contrôle visuel 30/11/2026 : marquage « BD 140K » lisible, boîtier TO-126"},
+ "kicad-transistor-bjt-mj2955": {"accept": [], "reject": "Aucun candidat sous licence libre dans la catégorie du modèle"},
+ "kicad-transistor-fet-irf3205": {"accept": [1], "reason": "Contrôle visuel 30/11/2026 : marquage « IRF3205 » lisible, boîtier TO-220"},
+ "kicad-diode-1n4148": {"accept": [1], "reason": "Contrôle visuel 30/11/2026 : boîtier verre DO-35 ; fichier de la catégorie Commons propre au 1N4148, titre « 1N4148 »", "reject": "3, 4, 5 : courbes et schémas"},
+ "kicad-diode-ss14": {"accept": [1], "reason": "Contrôle visuel 30/11/2026 : boîtier CMS DO-214AC (SMA) ; titre « SS14 1A DO-214 Schottky diode »"},
+ "kicad-regulator-linear-lm317-to-220": {"accept": [3], "reason": "Contrôle visuel 30/11/2026 : marquage « LM317T » lisible, boîtier TO-220", "reject": "1 : boîtier TO-220 isolé (LM317P) ; 2 : boîtier SO-8 ; 4 et 5 : marquage illisible"},
+ "kicad-regulator-linear-lm7805-to220": {"accept": [1], "reason": "Contrôle visuel 30/11/2026 : boîtier TO-220 ; titre « LM7805C 5 Volt Regulator »"},
+ "kicad-led-sk6812": {"accept": [], "reject": "Seul candidat titré « Mini NeoPixel » : la référence exacte de la LED (SK6812 ou autre) n'est pas lisible"},
+ "kicad-led-ws2812b": {"accept": [1], "reason": "Contrôle visuel 30/11/2026 : bande de LED CMS 5050 ; titre « SMD LED - RGB WS2812B Strip of 50 »", "reject": "2 à 5 : vues au microscope de la puce"},
+ "kicad-sensor-temperature-ds18b20": {"accept": [4], "reason": "Contrôle visuel 30/11/2026 : boîtier TO-92 ; titre « SparkFun DS18B20 »", "reject": "1 : dessin Fritzing ; 2 : montage ; 3 : sonde étanche (autre produit) ; 5 : composant trop petit"},
+ "kicad-sensor-temperature-lm35-lp": {"accept": [], "reject": "Candidats : montages, photo avec schéma superposé, schéma — aucune photographie seule du composant"},
+ "kicad-sensor-motion-mpu-6050": {"accept": [], "reject": "1 : carte dont le circuit n'est pas identifiable ; 2 à 5 : montages et vues de la puce au microscope"},
+ "kicad-mcu-espressif-esp32-c3": {"accept": [], "reject": "Seul candidat : carte de développement, pas la puce ESP32-C3 de la référence"}
+}

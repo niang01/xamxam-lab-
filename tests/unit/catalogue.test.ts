@@ -32,6 +32,14 @@ describe("Catalogue de références réelles", () => {
       if (r.model3d) expect(existsSync(`public/catalogue/3d/${r.model3d}`), r.model3d).toBe(true);
     }
   });
+  it("photos : chacune validée visuellement une par une (motif consigné : marquage lu ou titre exact + boîtier)", async () => {
+    const val = JSON.parse((await import("node:fs")).readFileSync("data/catalogue/photos-validation.json", "utf8")) as Record<string, { accept: number[]; reason?: string; reject?: string }>;
+    for (const r of refs) if (r.photos.length) {
+      expect(val[r.key]?.accept.length, r.key).toBe(r.photos.length);
+      expect(val[r.key].reason, r.key).toMatch(/^Contrôle visuel \d{2}\/\d{2}\/\d{4} : /);
+    }
+    for (const [k, v] of Object.entries(val)) if (!v.accept.length) expect(v.reject, k).toBeTruthy();
+  });
   it("brochage KiCad repris tel quel (ex. RP2040 de la Raspberry Pi Pico : 40 broches, VBUS en 40)", () => {
     const pico = refs.find((r) => r.key === "kicad-mcu-module-raspberrypi-pico")!;
     expect(pico.pins).toHaveLength(40);
