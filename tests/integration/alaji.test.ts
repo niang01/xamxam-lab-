@@ -162,3 +162,23 @@ describe("Aláji IA et logiciels de dimensionnement", () => {
     expect(miss.ok).toBe(false); expect(miss.missing.join()).toContain("poussée");
   });
 });
+
+import * as pcbRoute from "@/app/api/pcb/route";
+import * as bimRoute from "@/app/api/batiments/route";
+import { boardFromSchematic } from "@/lib/pcb/board";
+import { sampleBuilding } from "@/lib/bim/building";
+describe("Aláji IA : outils circuit imprimé, bâtiment et ombrage (moteurs testés)", () => {
+  it("pcb_check, building_quantities, shading_analysis : résultats du moteur ; document d'autrui refusé", async () => {
+    const P = (id: string, type: string, value = "") => ({ id, type, x: 0, y: 0, rot: 0, value });
+    const board = boardFromSchematic({ parts: [P("V1", "V", "DC 5"), P("R1", "R", "1k"), P("R2", "R", "2k"), P("G1", "GND")] as never, wires: [{ a: { part: "V1", pin: 0 }, b: { part: "R1", pin: 0 } }, { a: { part: "R1", pin: 1 }, b: { part: "R2", pin: 0 } }, { a: { part: "R2", pin: 1 }, b: { part: "G1", pin: 0 } }, { a: { part: "V1", pin: 1 }, b: { part: "G1", pin: 0 } }] });
+    const bid = (await call(pcbRoute.POST as never, "POST", "/x", { session: s, body: { title: "Diviseur", board } })).json.id as string;
+    const r = await executeStepForTest("pcb_check", { board_id: bid }) as { components: number; complete: boolean; unrouted: unknown[] };
+    expect(r.components).toBe(3); expect(r.complete).toBe(false); expect(r.unrouted).toHaveLength(3);
+    const hid = (await call(bimRoute.POST as never, "POST", "/x", { session: s, body: { title: "Maison", building: sampleBuilding() } })).json.id as string;
+    const q = await executeStepForTest("building_quantities", { building_id: hid }) as { quantities: { totals: { wallLength: number; doors: number } }; checks: unknown[] };
+    expect(q.quantities.totals).toMatchObject({ wallLength: 36, doors: 1 }); expect(q.checks).toEqual([]);
+    const sh = await executeStepForTest("shading_analysis", { lat: 14.7, field: { cx: 0, cy: 0, z: 1, width: 10, length: 4, tilt: 15, azimuth: 0 }, obstacles: [{ kind: "box", name: "Mur", x: 0, y: -6, w: 12, d: 0.3, h: 4 }] }) as { months: { beamLoss: number }[] };
+    expect(sh.months).toHaveLength(12); expect(Math.max(...sh.months.map((m) => m.beamLoss))).toBeGreaterThan(0);
+    await expect(executeStepForTest("pcb_check", { board_id: "00000000-0000-4000-8000-000000000000" })).rejects.toThrow("Document introuvable");
+  });
+});

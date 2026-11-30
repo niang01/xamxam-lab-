@@ -41,8 +41,10 @@ Lots (ordre imposé) et état :
 - Lot 6 — espaces par filière : FAIT (/espaces, src/lib/workspaces.ts : 20 filières → éditeurs, laboratoires, logiciels de
   dimensionnement, bibliothèque filtrée ; liens vérifiés par test ; « Développement web et mobile » : outil spécialisé non disponible, affiché).
   STEP et DWG non proposés (aucune implémentation libre vérifiable ici).
-- Lot 7 — banques de projets A à Z : À COMPLÉTER
-- Lot 8 — Aláji par discipline (outils), Marème boutique : À COMPLÉTER
+- Lot 7 — banques de projets A à Z : FAIT (dossier en 35 rubriques déjà complet ; plan 2D et modèle 3D renvoient désormais aux éditeurs
+  spécialisés de la filière : circuit imprimé, bâtiment BIM ; test banque).
+- Lot 8 — Aláji par discipline : outils pcb_check (agent électronique), building_quantities (agent génie civil), shading_analysis
+  (agent solaire), moteurs testés, documents d'autrui refusés (test alaji). Marème : déjà en boutique (lot K–M).
 - Lot 9 — boutique : FAIT pour les rôles et l'approvisionnement (migration 0024 ; src/lib/shop-team.ts, src/server/shop-team.ts ;
   /api/shop/team|suppliers|stock|supplier-prices ; onglets Stock, Fournisseurs, Équipe dans /boutique/gestion ; /boutique/equipe ;
   tests boutique-equipe (intégration 5, e2e)). Rôles : administrateur (plateforme), vendeur (propriétaire), gérant, préparateur,

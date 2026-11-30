@@ -24,6 +24,16 @@ import { SOFTWARE } from "@/lib/studies";
 import { runStudy } from "../studies";
 import { GENERATORS, generatorByKind, resolveParams } from "@/lib/schematics-gen";
 import { projectReportData } from "../projects";
+import { connectivity, drc, type Board } from "@/lib/pcb/board";
+import { check as buildingCheck, quantities, stairCheck, type Building } from "@/lib/bim/building";
+import { shadingStudy } from "@/lib/studies/shading";
+
+/** Document enregistré (schematics : carte PCB ou maquette de bâtiment) lisible par l'utilisateur. */
+async function readableDoc(id: string, lab: "pcb" | "building", u: User) {
+  const d = await sqlOne<{ owner_id: string; project_id: string | null; title: string; graph: unknown }>("SELECT owner_id, project_id, title, graph FROM schematics WHERE id=$1 AND lab=$2", [id, lab]);
+  if (!d || (d.owner_id !== u.id && !(d.project_id && (await projectRole(d.project_id, u))))) throw new Error("Document introuvable");
+  return d;
+}
 
 export interface ToolCtx { user: User; projectId: string | null; conversationId: string }
 
@@ -226,6 +236,37 @@ export const TOOLS = {
     run: async (i) => {
       const r = await runStudy(i.software, i.input, i.table_id);
       return { ok: r.ok, summary: r.summary, missing: r.missing, warnings: r.warnings, steps: r.steps.map((s) => ({ title: s.title, ok: s.ok, lines: s.lines.slice(0, 12) })), bom: r.bom, diagram: r.diagram, url: `/dimensionnement/${i.software}` };
+    },
+  }),
+  pcb_check: tool({
+    description: "Contrôle une carte de circuit imprimé enregistrée (/lab/electronics/pcb) : règles de conception (DRC : isolements, largeurs, perçages, bord, courts-circuits) et connexions restant à router. Calcul par le moteur testé.",
+    effect: "read", schema: z.object({ board_id: z.string().uuid() }),
+    run: async (i, c) => {
+      const d = await readableDoc(i.board_id, "pcb", c.user), b = d.graph as Board, issues = drc(b), con = connectivity(b);
+      return { title: d.title, components: b.components.length, tracks: b.tracks.length, vias: b.vias.length, rules: b.rules, errors: issues.filter((x) => x.level === "error").map((x) => x.text), warnings: issues.filter((x) => x.level === "warning").map((x) => x.text), unrouted: con.unrouted, complete: con.complete, url: "/lab/electronics/pcb" };
+    },
+  }),
+  building_quantities: tool({
+    description: "Métré et contrôles d'une maquette de bâtiment enregistrée (/lab/batiment) : longueurs, surfaces nettes et volumes de murs, dalles, couverture, portes et fenêtres, contrôles géométriques, escaliers (relation de Blondel).",
+    effect: "read", schema: z.object({ building_id: z.string().uuid() }),
+    run: async (i, c) => {
+      const d = await readableDoc(i.building_id, "building", c.user), b = d.graph as Building;
+      return { title: d.title, levels: b.levels, quantities: quantities(b), checks: buildingCheck(b), stairs: b.stairs.map((s) => ({ id: s.id, ...stairCheck(b, s) })), url: "/lab/batiment" };
+    },
+  }),
+  shading_analysis: tool({
+    description: "Étude d'ombrage géométrique d'un champ photovoltaïque : pertes mensuelles sur le direct et le diffus et masque d'horizon, pour une latitude, un champ (dimensions, inclinaison, orientation : 0 = sud) et des obstacles saisis (parallélépipèdes, cylindres ; mètres, x = est, y = nord). Ne pas inventer d'obstacle : utiliser uniquement les mesures fournies.",
+    effect: "compute", schema: z.object({
+      lat: z.number().min(-90).max(90),
+      field: z.object({ cx: z.number(), cy: z.number(), z: z.number(), width: z.number().positive(), length: z.number().positive(), tilt: z.number().min(0).max(90), azimuth: z.number().min(-180).max(180) }),
+      obstacles: z.array(z.union([
+        z.object({ kind: z.literal("box"), name: z.string().max(60), x: z.number(), y: z.number(), w: z.number().positive(), d: z.number().positive(), h: z.number().positive(), z0: z.number().optional(), rot: z.number().optional() }),
+        z.object({ kind: z.literal("cyl"), name: z.string().max(60), x: z.number(), y: z.number(), r: z.number().positive(), h: z.number().positive(), z0: z.number().optional() }),
+      ])).max(50),
+    }),
+    run: async (i) => {
+      const r = shadingStudy(i.lat, i.field, i.obstacles);
+      return { months: r.months.map((m) => ({ month: m.month, beamLoss: Math.round(m.beamLoss * 1000) / 1000, diffuseLoss: Math.round(m.diffuseLoss * 1000) / 1000 })), mask: r.mask.filter((m) => m.elevation > 0), assumptions: r.assumptions, note: "Pertes annuelles pondérées : ouvrir l'étude dans le logiciel photovoltaïque (irradiation NASA POWER).", url: "/dimensionnement/photovoltaique" };
     },
   }),
   propose_device_command: tool({

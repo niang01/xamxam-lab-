@@ -95,6 +95,11 @@ describe("Dossier complet en 35 rubriques", () => {
       for (const s of d) expect(s.body.length, `${p.id} ${s.title}`).toBeGreaterThan(0);
       if (p.iot) expect(d[30].body.join(" ")).toContain("jeton");
     }
+    // Éditeurs spécialisés de la filière cités dans le plan : circuit imprimé (électronique), bâtiment (génie civil)
+    const el = ALL.find((p) => p.filiere === "electronique"), gc = ALL.find((p) => p.filiere === "genie_civil");
+    if (el) expect(bankDossier(el)[18].body.join(" ")).toContain("/lab/electronics/pcb");
+    if (gc) expect(bankDossier(gc)[18].body.join(" ")).toContain("/lab/batiment");
+    expect(el ?? gc).toBeTruthy();
     const md = dossierMarkdown(ALL[0]);
     expect(md).toContain("## 35. Documentation et références"); expect(md).toContain("## 25. Explication du code");
   });

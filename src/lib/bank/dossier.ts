@@ -10,6 +10,7 @@ import { generatorByKind } from "@/lib/schematics-gen";
 import { CODES } from "./codes";
 import { BANK_LEVELS, type BankProject } from "./types";
 import { IOT_SECURITY, SECTORS } from "./sectors";
+import { workspaces } from "@/lib/workspaces";
 
 const AUDIENCE: Record<string, string> = {
   debutant: "Élèves et apprenants débutants (initiation), clubs scientifiques", intermediaire: "Apprenants de l'enseignement technique (CAP, BEP, bac professionnel)", avance: "Apprenants confirmés, fin de cycle technique",
@@ -25,6 +26,9 @@ export function bankDossier(p: BankProject): DossierSection[] {
   const code = p.code ? CODES[p.code] : null;
   const codeNotes = code ? code.source.split("\n").filter((l) => /^\s*\/\//.test(l)).map((l) => l.replace(/^\s*\/\/\s?/, "")).filter((l) => l.length > 3).slice(0, 14) : [];
   const sector = SECTORS.find((s) => s.key === p.sector);
+  // Éditeurs spécialisés existants pour la filière du projet (circuit imprimé, bâtiment BIM, automate…)
+  const ws = workspaces().find((w) => w.key === p.filiere);
+  const pcb = ws?.tools.some((x) => x.href === "/lab/electronics/pcb"), bim = ws?.tools.some((x) => x.href === "/lab/batiment");
   const S = (n: number, title: string, body: string[]): DossierSection => ({ n, title, body: body.length ? body : ["Non applicable à ce projet."] });
   return [
     S(1, "Titre", [p.title]),
@@ -45,8 +49,11 @@ export function bankDossier(p: BankProject): DossierSection[] {
     S(16, "Estimation du coût", ["Aucun prix n'est inventé : offres réelles de la boutique (« Voir les offres de la boutique ») ou devis des fournisseurs, reportés dans le budget du projet réalisé."]),
     S(17, "Schéma de principe", [`Chaîne fonctionnelle : ${p.principle}`]),
     S(18, "Schéma électrique ou technique", gen ? [`Généré et vérifié : « ${gen.title} » — /schemas?generer=${gen.kind}`] : ["À dessiner dans l'éditeur Schémas 2D (aucun modèle automatique pour ce projet)."]),
-    S(19, "Plan 2D", ["Éditeur Schémas 2D : implantation et câblage ; impression A4–A1 avec cartouche, export PDF, SVG, DXF."]),
-    S(20, "Modèle 3D", ["Maquette 3D paramétrique dans le Studio (/studio) : blocs cotés, masse, centre de gravité, export STL — à construire pour ce projet."]),
+    S(19, "Plan 2D", ["Éditeur Schémas 2D : implantation et câblage ; impression A4–A1 avec cartouche, export PDF, SVG, DXF.",
+      ...(pcb ? ["Circuit imprimé (/lab/electronics/pcb) : carte créée depuis le schéma électronique enregistré, routage, contrôle DRC, fichiers Gerber, perçage et KiCad — à router pour ce projet."] : []),
+      ...(bim ? ["Bâtiment (/lab/batiment) : plans par niveau cotés, export DXF et IFC4 — à dessiner pour ce projet."] : [])]),
+    S(20, "Modèle 3D", ["Maquette 3D paramétrique dans le Studio (/studio) : blocs cotés, masse, centre de gravité, export STL — à construire pour ce projet.",
+      ...(bim ? ["Maquette du bâtiment en 3D (/lab/batiment, vue 3D) et métré — à construire pour ce projet."] : [])]),
     S(21, "Simulation", p.simulation ? [`${p.simulation.label} : ${p.simulation.href}`] : ["Pas de simulation spécifique ; essais sur maquette."]),
     S(22, "Étapes de réalisation", p.steps.map((s, i) => `${i + 1}. ${s}`)),
     S(23, "Procédure de montage", ["Travailler hors tension ; vérifier chaque raccordement avant la mise sous tension.", ...lib.filter((c) => c.precautions).map((c) => `${c.name} : ${c.precautions}`)]),
