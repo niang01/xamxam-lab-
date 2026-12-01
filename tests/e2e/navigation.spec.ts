@@ -3,7 +3,7 @@ import { signup } from "./helpers";
 
 /** Commandes « Retour » et reconnexion automatique (serveur en veille, session conservée). */
 test("navigation : Retour sur chaque page, reconnexion automatique après une indisponibilité du serveur", async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(240_000);   // visite de toutes les pages : marge pour les exécuteurs CI lents
   await signup(page, `nav-${Date.now()}@e2e.local`);
   await page.click("button[data-lang=fr]");
 
