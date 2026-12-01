@@ -23,7 +23,8 @@ function Video({ stream, muted, label, testId }: { stream: MediaStream | null; m
   );
 }
 
-export function MeetingRoom({ projectId }: { projectId: string }) {
+export function MeetingRoom({ projectId, base }: { projectId: string; base?: string }) {
+  const room = base ?? `/api/rooms/${projectId}`;
   const t = useT();
   const [joined, setJoined] = useState(false);
   const [local, setLocal] = useState<MediaStream | null>(null);
@@ -34,7 +35,7 @@ export function MeetingRoom({ projectId }: { projectId: string }) {
   const S = useRef<{ peer: string | null; pcs: Map<string, RTCPeerConnection>; pendingIce: Map<string, RTCIceCandidateInit[]>; after: number; ice: RTCIceServer[]; stream: MediaStream | null; timer: ReturnType<typeof setInterval> | null; names: Map<string, string> }>(
     { peer: null, pcs: new Map(), pendingIce: new Map(), after: 0, ice: [], stream: null, timer: null, names: new Map() });
 
-  const send = (to: string, kind: Signal["kind"], payload: unknown) => post(`/api/rooms/${projectId}/signal`, { from: S.current.peer, to, kind, payload }).catch(() => undefined);
+  const send = (to: string, kind: Signal["kind"], payload: unknown) => post(`${room}/signal`, { from: S.current.peer, to, kind, payload }).catch(() => undefined);
 
   function connection(id: string) {
     const s = S.current;
@@ -70,7 +71,7 @@ export function MeetingRoom({ projectId }: { projectId: string }) {
       try { stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true }); }
       catch { try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); setCam(false); } catch { setNote(t("meet.noMedia")); } }
       S.current.stream = stream; setLocal(stream);
-      const r = await post<{ peer_id: string; peers: Peer[] }>(`/api/rooms/${projectId}/join`, {});
+      const r = await post<{ peer_id: string; peers: Peer[] }>(`${room}/join`, {});
       S.current.peer = r.peer_id;
       setJoined(true);
       // Le nouvel arrivant appelle les participants déjà présents.
@@ -88,7 +89,7 @@ export function MeetingRoom({ projectId }: { projectId: string }) {
     const s = S.current;
     if (!s.peer) return;
     try {
-      const r = await api<{ peers: Peer[]; signals: Signal[] }>(`/api/rooms/${projectId}/signal?peer=${s.peer}&after=${s.after}`);
+      const r = await api<{ peers: Peer[]; signals: Signal[] }>(`${room}/signal?peer=${s.peer}&after=${s.after}`);
       for (const p of r.peers) s.names.set(p.id, p.display_name);
       for (const id of [...s.pcs.keys()]) if (!r.peers.some((p) => p.id === id)) drop(id);
       for (const sig of r.signals) {
@@ -117,7 +118,7 @@ export function MeetingRoom({ projectId }: { projectId: string }) {
     if (s.timer) clearInterval(s.timer);
     for (const id of [...s.pcs.keys()]) drop(id);
     s.stream?.getTracks().forEach((tr) => tr.stop());
-    if (s.peer) await post(`/api/rooms/${projectId}/leave`, { peer: s.peer }).catch(() => undefined);
+    if (s.peer) await post(`${room}/leave`, { peer: s.peer }).catch(() => undefined);
     s.peer = null; s.after = 0; s.stream = null;
     setLocal(null); setJoined(false); setSharing(false);
   }

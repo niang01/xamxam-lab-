@@ -5,6 +5,7 @@ import { useApp } from "@/components/providers";
 import { Card, Page, Pill } from "@/components/ui";
 import { useData } from "@/lib/client/hooks";
 import type { MsgKey } from "@/lib/i18n/messages";
+import { VirtualClasses } from "@/components/fad/VirtualClasses";
 
 type D = {
   courses: { id: string; title: string; domain: string; level: string; lessons: number; done: number; best_score: number | null; pass_mark: number; certificate_id: string | null }[];
@@ -27,6 +28,7 @@ export default function Fad() {
               <div className="mt-1 h-2 w-full rounded-full bg-[var(--bg-2)]" aria-label={`${pct} %`}><div className="h-2 rounded-full bg-[var(--ok)]" style={{ width: `${pct}%` }} /></div>
               <p className="text-xs">{t("fad.progress", { d: c.done, n: c.lessons })}{c.best_score != null ? ` · ${t("fad.quizBest", { s: c.best_score })}` : ""}{c.certificate_id ? <> · <Link className="underline" href={`/p/certificat/${c.certificate_id}`}>🎓 {t("acad.viewCert")}</Link></> : null}</p></li>); })}</ul>)}
       </Card>
+      <VirtualClasses />
       <div className="grid gap-4 md:grid-cols-2">
         <Card title={t("fad.todo")} testId="fad-todo">{!data?.todo.length ? <p className="text-sm text-[var(--fg-3)]">{t("c.none")}</p> : <ul className="space-y-1 text-sm">{data.todo.map((a) => <li key={a.id}><Link className="underline" href={`/academy/${a.course_id}`}>{a.title}</Link> <Pill>{t(`fad.kind.${a.kind}` as MsgKey)}</Pill> <span className="text-xs text-[var(--fg-3)]">{a.course}{a.due_at ? ` · ${new Date(a.due_at).toLocaleDateString()}` : ""}</span></li>)}</ul>}</Card>
         <Card title={t("fad.results")} testId="fad-grades">{!data?.grades.length ? <p className="text-sm text-[var(--fg-3)]">{t("c.none")}</p> : <ul className="space-y-1 text-sm">{data.grades.map((x, i) => <li key={i}>{x.title} <span className="text-xs text-[var(--fg-3)]">({x.course})</span> — {x.grade == null ? t("fad.pending") : `${x.grade} / ${x.max_points}`}</li>)}</ul>}

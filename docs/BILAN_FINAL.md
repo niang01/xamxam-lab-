@@ -90,6 +90,7 @@ CI GitHub : verte au commit `733bb65`, échecs intermittents corrigés depuis (a
 | Collaboration : visioconférence | INCOMPLET | fonctionne en réseau local ; serveur TURN requis entre réseaux |
 | Édition simultanée (CRDT), tableau blanc | FONCTIONNEL | Yjs : convergence de modifications concurrentes (auto), droits, compactage ; parcours à deux navigateurs (e2e) — 01/12 |
 | NASA GIBS, SMAP, NDVI Sentinel-2 | ABSENT | GIBS : hôte bloqué par le proxy de l'environnement de travail (non testable ici) ; SMAP : compte NASA Earthdata ; Sentinel-2 : accès Copernicus / Planetary Computer |
+| Classes virtuelles planifiées | FONCTIONNEL | planification, notification, salle ouverte pendant la séance, .ics (auto) ; vidéo formateur–apprenant (e2e) ; entre réseaux : TURN requis — 01/12 |
 | Notifications push (Web Push) | FONCTIONNEL | chiffrement RFC 8291 et signature VAPID vérifiés indépendamment (auto) ; carte des Paramètres (e2e) ; réception sur un appareil réel : À TESTER — 01/12 |
 | BLE (Web Bluetooth), LoRa | ABSENT | matériel requis |
 | Abonnements | ABSENT — décision attendue | lié au choix du paiement |
