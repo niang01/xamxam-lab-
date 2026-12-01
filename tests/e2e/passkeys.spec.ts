@@ -11,6 +11,9 @@ test("clé d'accès : création, déconnexion, connexion sans mot de passe", asy
   await signup(page, email, "student");
   await page.click("button[data-lang=fr]");
   await page.goto("/settings");
+  // Notifications push : carte présente ; essai impossible tant qu'aucun appareil n'est abonné
+  await expect(page.getByTestId("push-card")).toBeVisible();
+  await expect(page.getByTestId("push-test")).toBeDisabled();
   await page.fill("input[name=passkey-name]", "Authentificateur de test");
   await page.getByTestId("passkey-add").click();
   await expect(page.locator('[data-passkey="Authentificateur de test"]')).toBeVisible({ timeout: 30_000 });

@@ -8,4 +8,6 @@ export async function setSetting(key: string, value: unknown, by: string | null)
 }
 export async function notify(userId: string, kind: string, title: string, body: string | null, link: string | null) {
   await sql("INSERT INTO notifications(user_id, kind, title, body, link) VALUES ($1,$2,$3,$4,$5)", [userId, kind, title, body, link]);
+  // Notification push vers les navigateurs abonnés : sans attente, un échec n'empêche pas la notification interne.
+  void import("./push").then((m) => m.sendPush(userId, { title, body, link })).catch(() => undefined);
 }

@@ -17,3 +17,14 @@ self.addEventListener("fetch", (e) => {
     return new Response(await hit.blob(), { status: hit.status, headers: h });
   }));
 });
+// Notifications push (Web Push) : affichage et ouverture du lien associé.
+self.addEventListener("push", (e) => {
+  let d = { title: "XAM-XAM LAB", body: "", link: "/notifications" };
+  try { d = { ...d, ...e.data.json() }; } catch { /* charge utile absente ou illisible */ }
+  e.waitUntil(self.registration.showNotification(d.title, { body: d.body || "", icon: "/icon-192.png", badge: "/icon-192.png", data: { link: d.link || "/notifications" } }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const link = (e.notification.data && e.notification.data.link) || "/";
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) => { for (const c of cs) if ("focus" in c) { c.navigate(link); return c.focus(); } return self.clients.openWindow(link); }));
+});
