@@ -1,10 +1,129 @@
 [
-  {
-    "key": "upesy-esp32-wroom-devkit", "model": "ESP32 Wroom DevKit (USB-C)", "manufacturer": "uPesy", "manufacturer_source": "brochage fourni par l'exploitant",
-    "discipline": "cartes", "category": "Cartes de développement", "subcategory": "Cartes ESP32", "code": "MCU",
-    "description_en": "ESP32 development board based on the Espressif ESP32-WROOM-32 module, 2 x 16 pins, USB-C, EN and BOOT buttons.",
-    "keywords": "ESP32 Wi-Fi Bluetooth DevKit", "datasheet": "https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32_datasheet_en.pdf",
-    "footprint": null, "pins": [], "variants": [], "photos": [], "model3d": null, "board": "upesy-esp32-wroom-devkit",
-    "sources": [{"label": "Brochage uPesy ESP32 Wroom DevKit (visuel transmis par l'exploitant, redessiné par XAM-XAM LAB)", "url": null}, {"label": "Espressif — fiche technique du module ESP32-WROOM-32", "url": "https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32_datasheet_en.pdf"}]
-  }
+ {
+  "key": "upesy-esp32-wroom-devkit",
+  "model": "ESP32 Wroom DevKit (USB-C)",
+  "manufacturer": "uPesy",
+  "manufacturer_source": "brochage fourni par l'exploitant",
+  "discipline": "cartes",
+  "category": "Cartes de développement",
+  "subcategory": "Cartes ESP32",
+  "code": "MCU",
+  "description_en": "ESP32 development board based on the Espressif ESP32-WROOM-32 module, 2 x 16 pins, USB-C, EN and BOOT buttons.",
+  "keywords": "ESP32 Wi-Fi Bluetooth DevKit",
+  "datasheet": "https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32_datasheet_en.pdf",
+  "footprint": null,
+  "pins": [],
+  "variants": [],
+  "photos": [],
+  "model3d": null,
+  "board": "upesy-esp32-wroom-devkit",
+  "sources": [
+   {
+    "label": "Brochage uPesy ESP32 Wroom DevKit (visuel transmis par l'exploitant, redessiné par XAM-XAM LAB)",
+    "url": null
+   },
+   {
+    "label": "Espressif — fiche technique du module ESP32-WROOM-32",
+    "url": "https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32_datasheet_en.pdf"
+   }
+  ]
+ },
+ {
+  "key": "eq-rpi5",
+  "model": "Raspberry Pi 5",
+  "manufacturer": "Raspberry Pi",
+  "manufacturer_source": "fiche officielle du fabricant",
+  "discipline": "cartes",
+  "category": "Cartes de développement",
+  "subcategory": "Raspberry Pi (ordinateurs monocartes)",
+  "code": "MCU",
+  "description_en": "Single-board computer: Broadcom BCM2712 quad-core 64-bit Arm Cortex-A76 at 2.4 GHz, VideoCore VII GPU, dual 4Kp60 HDMI, single-lane PCIe 2.0, 5 V / 5 A USB-C power (product brief).",
+  "keywords": "Raspberry Pi 5",
+  "datasheet": "https://datasheets.raspberrypi.com/rpi5/raspberry-pi-5-product-brief.pdf",
+  "footprint": null,
+  "pins": [],
+  "variants": [],
+  "photos": [],
+  "model3d": null,
+  "sources": [
+   {
+    "label": "Raspberry Pi Ltd — Raspberry Pi 5 product brief",
+    "url": "https://datasheets.raspberrypi.com/rpi5/raspberry-pi-5-product-brief.pdf"
+   }
+  ],
+  "board": "raspberrypi-gpio40"
+ },
+ {
+  "key": "eq-rpi3bp",
+  "model": "Raspberry Pi 3 Model B+",
+  "manufacturer": "Raspberry Pi",
+  "manufacturer_source": "fiche officielle du fabricant",
+  "discipline": "cartes",
+  "category": "Cartes de développement",
+  "subcategory": "Raspberry Pi (ordinateurs monocartes)",
+  "code": "MCU",
+  "description_en": "Single-board computer: Broadcom BCM2837B0 Cortex-A53 64-bit at 1.4 GHz, 1 GB, 2.4/5 GHz Wi-Fi, Bluetooth 4.2, Gigabit Ethernet over USB 2.0, 5 V / 2.5 A micro USB (product brief).",
+  "keywords": "Raspberry Pi 3 Model B+",
+  "datasheet": "https://datasheets.raspberrypi.com/rpi3/raspberry-pi-3-b-plus-product-brief.pdf",
+  "footprint": null,
+  "pins": [],
+  "variants": [],
+  "photos": [],
+  "model3d": null,
+  "sources": [
+   {
+    "label": "Raspberry Pi Ltd — Raspberry Pi 3 Model B+ product brief",
+    "url": "https://datasheets.raspberrypi.com/rpi3/raspberry-pi-3-b-plus-product-brief.pdf"
+   }
+  ],
+  "board": "raspberrypi-gpio40"
+ },
+ {
+  "key": "eq-rpizero2w",
+  "model": "Raspberry Pi Zero 2 W",
+  "manufacturer": "Raspberry Pi",
+  "manufacturer_source": "fiche officielle du fabricant",
+  "discipline": "cartes",
+  "category": "Cartes de développement",
+  "subcategory": "Raspberry Pi (ordinateurs monocartes)",
+  "code": "MCU",
+  "description_en": "Single-board computer 65 x 30 mm: Broadcom BCM2710A1 quad-core Cortex-A53 at 1 GHz, 512 MB LPDDR2, 2.4 GHz Wi-Fi, Bluetooth 4.2, mini HDMI, unpopulated 40-pin header footprint (product brief).",
+  "keywords": "Raspberry Pi Zero 2 W",
+  "datasheet": "https://datasheets.raspberrypi.com/rpizero2/raspberry-pi-zero-2-w-product-brief.pdf",
+  "footprint": null,
+  "pins": [],
+  "variants": [],
+  "photos": [],
+  "model3d": null,
+  "sources": [
+   {
+    "label": "Raspberry Pi Ltd — Raspberry Pi Zero 2 W product brief",
+    "url": "https://datasheets.raspberrypi.com/rpizero2/raspberry-pi-zero-2-w-product-brief.pdf"
+   }
+  ]
+ },
+ {
+  "key": "eq-pico2",
+  "model": "Raspberry Pi Pico 2",
+  "manufacturer": "Raspberry Pi",
+  "manufacturer_source": "fiche officielle du fabricant",
+  "discipline": "cartes",
+  "category": "Cartes de développement",
+  "subcategory": "Raspberry Pi (RP2040/RP2350)",
+  "code": "MCU",
+  "description_en": "Microcontroller board based on the Raspberry Pi RP2350 chip (datasheet).",
+  "keywords": "Raspberry Pi Pico 2",
+  "datasheet": "https://datasheets.raspberrypi.com/pico/pico-2-datasheet.pdf",
+  "footprint": null,
+  "pins": [],
+  "variants": [],
+  "photos": [],
+  "model3d": null,
+  "sources": [
+   {
+    "label": "Raspberry Pi Ltd — Raspberry Pi Pico 2 datasheet",
+    "url": "https://datasheets.raspberrypi.com/pico/pico-2-datasheet.pdf"
+   }
+  ]
+ }
 ]

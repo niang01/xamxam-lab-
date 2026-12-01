@@ -39,9 +39,9 @@ CI GitHub : verte au commit `733bb65`, échecs intermittents corrigés depuis (a
 ## Lot 4 — Les 605 références
 | Exigence | Statut | Preuve |
 |---|---|---|
-| Photos validées une par une | EN COURS | 42 références contrôlées sur planches : 28 photos publiées (marquage lu ou titre exact + boîtier), 14 refusées avec motif (`data/catalogue/photos-validation.json`, test) ; récolte freinée par Wikimedia (HTTP 429) |
+| Photos validées une par une | EN COURS | 42 composants et 5 équipements contrôlés sur planches : 32 photos publiées (marquage lu ou titre exact + boîtier), 15 refusés avec motif (`data/catalogue/photos-validation.json`, test) ; récolte freinée par Wikimedia (HTTP 429) |
 | Fiches techniques | FONCTIONNEL | 605/605 avec lien fourni par KiCad (disponibilité des liens non vérifiée) |
-| Références hors KiCad (équipements) | INCOMPLET | cartes documentées à la main existantes ; équipements de filière en attente de la récolte de photos |
+| Références hors KiCad (équipements) | INCOMPLET | 4 cartes Raspberry Pi ajoutées le 01/12 (Pi 5, 3 B+, Zero 2 W, Pico 2 : fiches officielles vérifiées, photos validées) ; 29 catégories d'équipements encore en récolte |
 | Bilan par filière | FONCTIONNEL | `docs/CATALOGUE_BILAN.md` (généré) : 6 filières sans référence (mécanique, génie civil, froid, plomberie, santé, développement web) |
 
 ## Lot 5 — Logiciels de dimensionnement

@@ -237,5 +237,35 @@
   ],
   "reason": "Contrôle visuel 01/12/2026 : marquage « MAX232N » (Texas Instruments) lisible, boîtier DIP-16",
   "reject": "1 : MAX232E (variante) ; 2, 3, 5 : vues de la puce"
+ },
+ "eq-rpi5": {
+  "accept": [
+   3
+  ],
+  "reason": "Contrôle visuel 01/12/2026 : carte portant la sérigraphie « Raspberry Pi 5 » ; titre « Raspberry-Pi-5-8G »",
+  "reject": "1 : face inférieure ; 5 et 6 : détails"
+ },
+ "eq-rpi3bp": {
+  "accept": [
+   2
+  ],
+  "reason": "Contrôle visuel 01/12/2026 : vue de dessus d'une carte Raspberry Pi 3 Model B+ ; titre « Raspberry Pi 3 B+ »"
+ },
+ "eq-rpizero2w": {
+  "accept": [
+   3
+  ],
+  "reason": "Contrôle visuel 01/12/2026 : carte Raspberry Pi Zero 2 W (logo, format 65 × 30 mm) ; titre « Raspberry Pi Zero 2 W »",
+  "reject": "5 et 6 : comparaisons avec d'autres cartes"
+ },
+ "eq-pico2": {
+  "accept": [
+   6
+  ],
+  "reason": "Contrôle visuel 01/12/2026 : sérigraphie « Pico 2 » lisible"
+ },
+ "eq-rpi4": {
+  "accept": [],
+  "reject": "1 à 4 : carte coiffée d'un accessoire (ventilateur, PoE HAT) ; 5 et 6 : puce BCM2711 seule — pas de photo de la carte nue"
  }
 }

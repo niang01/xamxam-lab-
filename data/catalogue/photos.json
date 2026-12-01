@@ -390,5 +390,61 @@
    "h": 375,
    "validation": "Contrôle visuel 01/12/2026 : marquage « MAX232N » (Texas Instruments) lisible, boîtier DIP-16"
   }
+ ],
+ "eq-rpi5": [
+  {
+   "file": "eq-rpi5-3.webp",
+   "title": "23551-Raspberry-Pi-5-8G.jpg",
+   "author": "SparkFun Electronics",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:23551-Raspberry-Pi-5-8G.jpg",
+   "description": "1=Raspberry Pi 5",
+   "w": 500,
+   "h": 500,
+   "validation": "Contrôle visuel 01/12/2026 : carte portant la sérigraphie « Raspberry Pi 5 » ; titre « Raspberry-Pi-5-8G »"
+  }
+ ],
+ "eq-rpi3bp": [
+  {
+   "file": "eq-rpi3bp-2.webp",
+   "title": "Raspberry Pi 3 B+.jpg",
+   "author": "Apefred",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Raspberry_Pi_3_B+.jpg",
+   "description": "1=Top side of the Raspberry Pi 3 B+ mainboard. UK model with micro SD-card plugged in",
+   "w": 500,
+   "h": 334,
+   "validation": "Contrôle visuel 01/12/2026 : vue de dessus d'une carte Raspberry Pi 3 Model B+ ; titre « Raspberry Pi 3 B+ »"
+  }
+ ],
+ "eq-rpizero2w": [
+  {
+   "file": "eq-rpizero2w-3.webp",
+   "title": "18713-Raspberry Pi Zero 2 W-04.jpg",
+   "author": "SparkFun Electronics",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:18713-Raspberry_Pi_Zero_2_W-04.jpg",
+   "description": "1=Raspberry Pi Zero 2 W",
+   "w": 500,
+   "h": 500,
+   "validation": "Contrôle visuel 01/12/2026 : carte Raspberry Pi Zero 2 W (logo, format 65 × 30 mm) ; titre « Raspberry Pi Zero 2 W »"
+  }
+ ],
+ "eq-pico2": [
+  {
+   "file": "eq-pico2-6.webp",
+   "title": "DEV-26124-PICO-2-top (cropped).jpg",
+   "author": "SparkFun Electronics",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:DEV-26124-PICO-2-top_(cropped).jpg",
+   "description": "1=Raspberry Pi Pico 2",
+   "w": 500,
+   "h": 227,
+   "validation": "Contrôle visuel 01/12/2026 : sérigraphie « Pico 2 » lisible"
+  }
  ]
 }
