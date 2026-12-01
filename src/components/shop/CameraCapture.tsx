@@ -5,6 +5,7 @@
  * système (sélecteur de fichier « capture ») reste proposé.
  */
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useT } from "@/components/providers";
 import { Btn } from "@/components/ui";
 
@@ -38,7 +39,8 @@ export function CameraCapture({ onShot, onClose }: { onShot: (b: Blob) => void; 
     c.getContext("2d")!.drawImage(v, 0, 0);
     c.toBlob((b) => { if (b) { onShot(b); setCount((n) => n + 1); } }, "image/jpeg", 0.92);
   };
-  return (
+  // Portail vers <body> : la fenêtre plein écran n'est jamais rognée par un conteneur parent (liste, carte défilante).
+  return createPortal(
     <div role="dialog" aria-modal="true" aria-label={t("prod.cam.title")} className="fixed inset-0 z-50 flex flex-col bg-black/90 p-3" data-testid="camera-dialog">
       <div className="flex items-center justify-between text-white"><strong>{t("prod.cam.title")}</strong><button className="rounded px-3 py-1 text-lg" aria-label={t("c.close")} onClick={onClose}>✕</button></div>
       <div className="relative my-2 flex min-h-0 flex-1 items-center justify-center">
@@ -50,6 +52,7 @@ export function CameraCapture({ onShot, onClose }: { onShot: (b: Blob) => void; 
         {!err && <Btn kind="ghost" className="!text-white" onClick={() => setFacing(facing === "environment" ? "user" : "environment")}>{t("prod.cam.switch")}</Btn>}
         <Btn kind="ghost" className="!text-white" data-testid="camera-done" onClick={onClose}>{count ? t("prod.cam.done", { n: count }) : t("c.cancel")}</Btn>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

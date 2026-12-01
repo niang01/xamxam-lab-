@@ -10,7 +10,7 @@ Types d'essais : *auto* = tests unitaires et d'intégration (Vitest, base PGlite
 *réf.* = relecture par un outil libre indépendant ; *prod.* = parcours rejoué en production ; *physique* = sur matériel réel.
 Aucun essai physique n'a été réalisé (aucun matériel raccordé).
 
-État des tests au moment du bilan : **443 tests automatisés réussis** (64 fichiers) ; parcours e2e locaux tous réussis ;
+État des tests au moment du bilan : **460 tests automatisés réussis** (69 fichiers, 01/12) ; parcours e2e locaux tous réussis ;
 CI GitHub : verte au commit `733bb65`, échecs intermittents corrigés depuis (attentes explicites) — voir RAPPORT_DE_TESTS.md.
 
 ## Lot 1 — Bloquants, base, comptes, navigation, déploiement
@@ -42,6 +42,7 @@ CI GitHub : verte au commit `733bb65`, échecs intermittents corrigés depuis (a
 | Photos validées une par une | EN COURS | 42 composants et 23 catégories d'équipements contrôlés sur planches : 40 photos publiées (marquage lu ou titre exact), refus motivés consignés (`data/catalogue/photos-validation.json`, test) ; récolte freinée par Wikimedia (HTTP 429) |
 | Fiches techniques | FONCTIONNEL | 605/605 avec lien fourni par KiCad (disponibilité des liens non vérifiée) |
 | Références hors KiCad (équipements) | INCOMPLET | 12 équipements ajoutés le 01/12 (cartes Raspberry Pi, Arduino, BeagleBone, NodeMCU ; disjoncteur et contacteur ABB ; multimètres HP et Keithley) : fiches officielles vérifiées, photos validées ; 11 catégories d'équipements encore en récolte |
+| Photos proposées par les membres (bibliothèque) et photos d'annonces (marketplace), fichier ou caméra | FONCTIONNEL | auto (4) + e2e ordinateur et Pixel 7 (caméra simulée) — 01/12 ; publication après modération |
 | Bilan par filière | FONCTIONNEL | `docs/CATALOGUE_BILAN.md` (généré) : 6 filières sans référence (mécanique, génie civil, froid, plomberie, santé, développement web) |
 
 ## Lot 5 — Logiciels de dimensionnement
@@ -60,6 +61,7 @@ CI GitHub : verte au commit `733bb65`, échecs intermittents corrigés depuis (a
 | Export IFC4 | VALIDÉ | réf. ifcopenshell : schéma et règles EXPRESS sans erreur, volumes recalculés = métré ; e2e + prod. |
 | Export DXF | VALIDÉ | réf. ezdxf (audit sans erreur) ; e2e + prod. |
 | DWG, STEP | ABSENT | non proposés : aucune implémentation libre vérifiable |
+| Schémas développés (puissance + commande, conventions du cours) : démarrage direct, inverseur, étoile-triangle, monte-charge, va-et-vient, télérupteur | FONCTIONNEL | simulateur de commande : scénarios vérifiés (auto) ; planche dans les TP et l'éditeur, export SVG (e2e) — 01/12. Autres filières (unifilaires PV, pneumatique ISO 1219) : conventions à revoir, INCOMPLET |
 | Espaces par filière | VALIDÉ | `/espaces`, liens vérifiés (auto) + e2e + prod. ; « Développement web et mobile » : outil spécialisé non disponible (affiché) |
 
 ## Lot 7 — Projets de A à Z

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { SymbolIcon } from "@/components/SymbolIcon";
 import { ComponentSheet, type Photo } from "@/components/ComponentSheet";
+import { ComponentPhotos } from "@/components/ComponentPhotos";
 import { useApp } from "@/components/providers";
 import { Btn, Card, ErrorBox, Field, Input, Page, Pill, Select, Textarea } from "@/components/ui";
 import { useData } from "@/lib/client/hooks";
@@ -46,13 +47,13 @@ export default function Components() {
       )}
       <Card>
         <div className="mb-3 flex flex-wrap gap-2">
-          <Select value={fil} onChange={(e) => setFil(e.target.value)} className="!w-auto" aria-label={t("comp.filiere")} name="filiere"><option value="">{t("comp.allFilieres")}</option>{data?.filieres.map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}</Select>
-          <Select value={disc} onChange={(e) => setDisc(e.target.value)} className="!w-auto" aria-label={t("comp.discipline")} name="discipline"><option value="">{t("comp.allDisciplines")}</option>{data?.disciplines.map((d) => <option key={d.discipline} value={d.discipline}>{DISCIPLINE_LABEL[d.discipline as Discipline] ?? d.discipline} ({d.n})</option>)}</Select>
+          <Select value={fil} onChange={(e) => setFil(e.target.value)} className="!w-auto max-w-full" aria-label={t("comp.filiere")} name="filiere"><option value="">{t("comp.allFilieres")}</option>{data?.filieres.map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}</Select>
+          <Select value={disc} onChange={(e) => setDisc(e.target.value)} className="!w-auto max-w-full" aria-label={t("comp.discipline")} name="discipline"><option value="">{t("comp.allDisciplines")}</option>{data?.disciplines.map((d) => <option key={d.discipline} value={d.discipline}>{DISCIPLINE_LABEL[d.discipline as Discipline] ?? d.discipline} ({d.n})</option>)}</Select>
           <Input placeholder={t("c.search")} value={text} onChange={(e) => setText(e.target.value)} className="!w-64" aria-label={t("c.search")} />
-          <Select value={cat} onChange={(e) => setCat(e.target.value)} className="!w-auto" aria-label={t("comp.category")}><option value="">{t("c.all")}</option>{data?.categories.map((c) => <option key={c.category} value={c.category}>{c.category} ({c.n})</option>)}</Select>
+          <Select value={cat} onChange={(e) => setCat(e.target.value)} className="!w-auto max-w-full" aria-label={t("comp.category")}><option value="">{t("c.all")}</option>{data?.categories.map((c) => <option key={c.category} value={c.category}>{c.category} ({c.n})</option>)}</Select>
         </div>
         <div className="mb-3 flex flex-wrap items-center gap-2" data-testid="catalogue-filters">
-          <Select aria-label={t("ref.kind")} name="kind" value={kind} onChange={(e) => setKind(e.target.value)} className="!w-auto"><option value="">{t("ref.kindAll")}</option><option value="catalogue">{t("ref.kindCatalogue")}</option><option value="generic">{t("ref.kindGeneric")}</option><option value="user">{t("ref.kindUser")}</option></Select>
+          <Select aria-label={t("ref.kind")} name="kind" value={kind} onChange={(e) => setKind(e.target.value)} className="!w-auto max-w-full"><option value="">{t("ref.kindAll")}</option><option value="catalogue">{t("ref.kindCatalogue")}</option><option value="generic">{t("ref.kindGeneric")}</option><option value="user">{t("ref.kindUser")}</option></Select>
           <Select aria-label={t("comp.f.manufacturer")} name="manufacturer" value={maker} onChange={(e) => setMaker(e.target.value)} className="!w-auto max-w-full"><option value="">{t("ref.allMakers")}</option>{data?.manufacturers.map((m) => <option key={m.manufacturer} value={m.manufacturer}>{m.manufacturer} ({m.n})</option>)}</Select>
           <label className="inline-flex items-center gap-1 text-sm"><input type="checkbox" name="photo" checked={photo} onChange={(e) => setPhoto(e.target.checked)} />{t("ref.withPhoto")}</label>
           {data?.totals && <span className="text-xs text-[var(--fg-3)]" data-testid="catalogue-totals">{t("ref.totals", { all: data.totals.all, cat: data.totals.catalogue, ph: data.totals.photos, gen: data.totals.generic })}</span>}
@@ -66,7 +67,7 @@ export default function Components() {
                 <span className="flex gap-1"><Pill>{c.category}</Pill><Pill tone={c.status === "verified" ? "ok" : c.status === "generic" ? "info" : "warn"}>{t(`comp.status.${c.status}` as "comp.status.generic")}</Pill>{c.symbol_kind && <Pill tone="info">SPICE</Pill>}</span>
               </button>
               {c.status === "catalogue" && <label className="mt-1 inline-flex items-center gap-1 text-xs text-[var(--fg-3)]"><input type="checkbox" data-compare={c.name} checked={cmp.includes(c.id)} disabled={!cmp.includes(c.id) && cmp.length >= 3} onChange={(e) => setCmp((x) => e.target.checked ? [...x, c.id] : x.filter((y) => y !== c.id))} />{t("ref.compare")}</label>}
-              {open === c.id && c.status === "catalogue" && <div className="mt-2"><ComponentSheet id={c.id} /></div>}
+              {open === c.id && c.status === "catalogue" && <div className="mt-2 space-y-2"><ComponentSheet id={c.id} /><ComponentPhotos id={c.id} /></div>}
               {open === c.id && c.status !== "catalogue" && (
                 <div className="mt-2 space-y-1 rounded-lg bg-[var(--bg-2)] p-3 text-[var(--fg-2)]">
                   <p>{c.description}</p>
@@ -78,6 +79,7 @@ export default function Components() {
                   {c.doc && <p className="text-xs">📘 {c.doc}</p>}
                   {c.datasheet_url && <a href={c.datasheet_url} target="_blank" rel="noreferrer noopener" className="text-[var(--cyan)] underline">{t("comp.datasheet")}</a>}
                   <p className="text-xs text-[var(--fg-3)]">{c.source}</p>
+                  <ComponentPhotos id={c.id} />
                   <div className="flex gap-2">
                     <a href={`/schemas?ajout=${encodeURIComponent(c.id)}`} className="text-xs text-[var(--cyan)] underline">{t("comp.useInDiagram")}</a>
                     {c.symbol_kind && <a href="/lab/electronics" className="text-xs text-[var(--cyan)] underline">{t("comp.useInEditor")}</a>}

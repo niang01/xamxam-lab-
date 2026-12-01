@@ -8,6 +8,7 @@ import { UsersAdmin } from "@/components/admin/UsersAdmin";
 import { LicencesAdmin } from "@/components/admin/LicencesAdmin";
 import { ShopAdmin } from "@/components/admin/ShopAdmin";
 import { TestAccountsAdmin } from "@/components/admin/TestAccountsAdmin";
+import { PhotoModeration } from "@/components/admin/PhotoModeration";
 
 type Draft = { key: string; text: string; status: string };
 
@@ -26,6 +27,7 @@ export default function Admin() {
   return (
     <Page title={t("set.admin")}>
       <ErrorBox error={err} />
+      {isAdmin && tab === "other" && <PhotoModeration />}
       {isAdmin && tab === "other" && <TestAccountsAdmin />}
       {isAdmin && tab === "other" && (
         <Card title={t("adm.backup")}>

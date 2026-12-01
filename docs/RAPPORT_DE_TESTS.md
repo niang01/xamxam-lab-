@@ -2,6 +2,14 @@
 
 Campagne exécutée le **18/11/2026** (dépôt `niang01/xamxam-lab-`) dans l'environnement de développement (Linux, Node 22.23, Python 3.13 + pvlib 0.16.1 + CoolProp 8.0.0, Chromium 1243). Aucun résultat n'est reporté sans avoir été exécuté.
 
+## Campagne du 01/12/2026 — schémas développés, photos dans les rubriques, comptes de test
+| Contrôle | Résultat |
+|---|---|
+| Typage strict, lint | ✅ 0 erreur (4 avertissements anciens sur `<img>`) |
+| Tests unitaires + intégration | ✅ **460/460** (69 fichiers). Nouveaux : `photos-contributions` (4 : règles d'origine et de licence, référence exacte, attente puis publication par l'administrateur, refus motivé, photos d'annonce exposées dans la liste et le détail) ; `comptes-test` (2) ; `schematics-gen` et `symboles` mis à jour (commande générée depuis le schéma développé, scénarios simulés tous vérifiés, symboles CEI des contacts). |
+| Parcours de bout en bout (local) | Nouveaux : `photos` (ordinateur + Pixel 7 : import, prise de vue avec caméra simulée, modération, publication, photo d'annonce ; contrôle d'absence de débordement horizontal), `editeur` (planche du monte-charge, contrôles par simulation sans échec, export SVG), `rubriques` (15 schémas, 6 planches développées). Suite complète : voir ci-dessous. |
+| Défauts trouvés et corrigés | (1) Bibliothèque sur téléphone : une liste déroulante débordait de l'écran (page plus large que l'écran, fenêtre caméra rognée) → largeur bornée. (2) Fenêtre caméra rendue dans un portail (jamais rognée par un conteneur). (3) Articles de parcours automatisés visibles en production → masqués. |
+
 ## Campagne du 30/11/2026 — ordre général de finalisation (lots 1 à 11)
 | Contrôle | Résultat |
 |---|---|

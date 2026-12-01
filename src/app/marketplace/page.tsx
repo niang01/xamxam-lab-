@@ -4,19 +4,20 @@
  * signalements et modération. Aucun paiement en ligne : la plateforme met en relation, rien de plus.
  */
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useApp } from "@/components/providers";
 import { Btn, Card, ErrorBox, Field, Input, Page, Pill, Select, Textarea } from "@/components/ui";
 import { useData } from "@/lib/client/hooks";
 import { del, patch, post } from "@/lib/client/api";
 import { MARKET_CATEGORIES, MARKET_CONDITIONS, MARKET_DELIVERY, REPORT_REASONS, canMoveInquiry, canMoveListing, formatXof, isIntangible, type Category, type InquiryStatus, type ListingStatus } from "@/lib/market";
 import type { MsgKey } from "@/lib/i18n/messages";
+import { MediaManager, useMedia } from "@/components/shop/MediaManager";
 
 type Listing = {
   id: string; seller_id: string; title: string; description: string; category: Category; condition: string; price_xof: number | null; quantity: number | null;
   location: string | null; delivery: string[]; specs: { name: string; value: string }[]; component_id: string | null; component_name: string | null;
   status: ListingStatus; moderation: "visible" | "hidden"; moderation_note: string | null; sponsored: boolean; favorite: boolean;
-  seller_name: string; seller_since: string; seller_active: number; seller_sold: number; created_at: string;
+  seller_name: string; seller_since: string; seller_active: number; seller_sold: number; created_at: string; images: string[];
 };
 type Inquiry = { id: string; status: InquiryStatus; quantity: number | null; created_at: string; buyer_name?: string; last_message?: string | null };
 type Detail = { listing: Listing; isSeller: boolean; inquiries: Inquiry[]; reported: boolean };
@@ -59,6 +60,8 @@ function ListingCard({ l, onOpen }: { l: Listing; onOpen: () => void }) {
   const { t } = useApp();
   return (
     <button data-testid="listing-card" onClick={onOpen} className="flex h-full flex-col gap-2 rounded-xl border border-[var(--line)] bg-[var(--panel)] p-4 text-left hover:border-[var(--cyan)]">
+      {/* eslint-disable-next-line @next/next/no-img-element -- photo servie par l'API (contrôle d'accès) */}
+      {!!l.images?.length && <img src={`/api/shop/images/${l.images[0]}`} alt={l.title} loading="lazy" className="h-36 w-full rounded-lg bg-white object-contain" data-testid="listing-photo" />}
       <div className="flex flex-wrap items-center gap-1.5">
         <Pill tone="info">{t(`market.cat.${l.category}` as MsgKey)}</Pill>
         {l.condition !== "na" && <Pill>{t(`market.cond.${l.condition}` as MsgKey)}</Pill>}
@@ -104,6 +107,30 @@ function Browse({ scope, onOpen }: { scope: "all" | "mine" | "favorites"; onOpen
   );
 }
 
+/** Photos d'une annonce : image principale et vignettes. */
+function Gallery({ ids, title }: { ids: string[]; title: string }) {
+  const [cur, setCur] = useState(0);
+  const main = ids[Math.min(cur, ids.length - 1)];
+  return (
+    <div data-testid="listing-gallery">
+      {/* eslint-disable-next-line @next/next/no-img-element -- photo servie par l'API (contrôle d'accès) */}
+      <img src={`/api/shop/images/${main}`} alt={title} className="h-64 w-full rounded-lg bg-white object-contain" />
+      {ids.length > 1 && <div className="mt-2 flex flex-wrap gap-2">{ids.map((id, i) => (
+        // eslint-disable-next-line @next/next/no-img-element -- vignette servie par l'API
+        <button key={id} type="button" onClick={() => setCur(i)} className={`h-14 w-14 overflow-hidden rounded border ${i === cur ? "border-[var(--cyan)]" : "border-[var(--line)]"}`}><img src={`/api/shop/images/${id}`} alt="" className="h-full w-full bg-white object-contain" /></button>))}</div>}
+    </div>
+  );
+}
+
+/** Gestion des photos par le vendeur : fichiers du téléphone ou de l'ordinateur, caméra, recadrage, ordre, suppression. */
+function ListingMedia({ id, onChange }: { id: string; onChange: () => void }) {
+  const m = useMedia(id);
+  const n = m.photos.filter((p) => p.id).length;
+  const last = useRef(n);
+  useEffect(() => { if (last.current !== n) { last.current = n; onChange(); } }, [n, onChange]);
+  return <MediaManager m={m} />;
+}
+
 function ListingDetail({ id, onClose, onInquiry }: { id: string; onClose: () => void; onInquiry: (id: string) => void }) {
   const { t, me, lang } = useApp();
   const { data, error, reload } = useData<Detail>(`/api/market/listings/${id}`);
@@ -127,6 +154,7 @@ function ListingDetail({ id, onClose, onInquiry }: { id: string; onClose: () => 
             {l.sponsored && <Pill tone="warn">{t("market.sponsored")}</Pill>}
             {l.moderation === "hidden" && <Pill tone="danger">{t("market.hidden")}{l.moderation_note ? ` : ${l.moderation_note}` : ""}</Pill>}
           </div>
+          {!!l.images.length && <Gallery ids={l.images} title={l.title} />}
           <div className="text-2xl"><Price value={l.price_xof} /></div>
           <p className="whitespace-pre-wrap text-[var(--fg-2)]">{l.description}</p>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
@@ -189,6 +217,7 @@ function ListingDetail({ id, onClose, onInquiry }: { id: string; onClose: () => 
                   <Btn kind="ghost" className="col-span-2" onClick={() => act(() => patch(`/api/market/listings/${l.id}`, { ...(price !== null ? { price_xof: price === "" ? null : Number(price) } : {}), ...(stock !== null ? { quantity: stock === "" ? null : Number(stock) } : {}) }))}>{t("market.save")}</Btn>
                 </div>
               )}
+              <div data-testid="listing-media"><h3 className="mb-1 font-semibold">{t("market.photos")}</h3><ListingMedia id={l.id} onChange={reload} /></div>
               {!data.inquiries.length && <Btn kind="danger" onClick={() => act(async () => { await del(`/api/market/listings/${l.id}`); onClose(); })}>{t("market.delete")}</Btn>}
               <h3 className="font-semibold">{t("market.received")}</h3>
               {!data.inquiries.length && <p className="text-sm text-[var(--fg-3)]">{t("market.noInquiries")}</p>}

@@ -21,7 +21,8 @@ export const listingSelect = (viewer: string) => `SELECT EXISTS (SELECT 1 FROM m
     s.display_name AS seller_name, s.created_at AS seller_since,
     (SELECT COUNT(*)::int FROM market_listings x WHERE x.seller_id=l.seller_id AND x.status IN ('published','reserved') AND x.moderation='visible') AS seller_active,
     (SELECT COUNT(*)::int FROM market_listings x WHERE x.seller_id=l.seller_id AND x.status='sold') AS seller_sold,
-    c.name AS component_name
+    c.name AS component_name,
+    COALESCE((SELECT json_agg(i.id ORDER BY i.is_main DESC, i.position, i.created_at) FROM listing_images i WHERE i.listing_id=l.id), '[]'::json) AS images
   FROM market_listings l JOIN users s ON s.id=l.seller_id LEFT JOIN components c ON c.id=l.component_id`;
 
 /** Annonce lisible par `user` : publique, ou propre au vendeur, ou administrateur. Sinon 404 (pas de fuite d'existence). */

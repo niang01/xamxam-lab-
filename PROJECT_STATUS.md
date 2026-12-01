@@ -8,10 +8,17 @@ En ligne : https://xamxam-lab.onrender.com (Render, plan free, déploiement auto
 | Contrôle | Résultat |
 |---|---|
 | Typage strict, lint | ✅ 0 erreur |
-| Tests unitaires + intégration | ✅ 413/413 (57 fichiers, 30/11) |
+| Tests unitaires + intégration | ✅ 460/460 (69 fichiers, 01/12) |
 | Parcours de bout en bout (Playwright) | ✅ 26/26 en local (27/11) ; avant : 20/20 (ordinateur + Pixel 7) ; en production le 26/11 : laboratoire IoT, dimensionnement, téléphone, espaces, interface, marketplace, mots de passe, rubriques |
 | Production : inscription, profil, connexion, déconnexion, session, tableau de bord | ✅ téléphone, tablette, ordinateur (23/11) |
 | APK Android (debug, relié à l'adresse publique) | ✅ compilé ; ❌ non essayé sur un vrai téléphone |
+
+## 01/12 — demande « comparaison avec les schémas du cours, photos dans toutes les rubriques »
+- FAIT : schémas développés (src/lib/schematics/developpe.ts + industriels.ts), générateurs reliés (planche + scénarios), monte-charge,
+  planche dans TP et éditeur (SheetView) ; photos marketplace (MediaManager sur l'annonce) ; photos proposées sur la bibliothèque
+  (migration 0029, src/server/component-photos.ts, modération admin) ; comptes de test masqués + purge admin.
+- RESTE : conventions des autres filières (unifilaires PV/tableau, ISO 1219 pneumatique/hydraulique) ; récolte des photos libres
+  d'équipements (Wikimedia limite le débit, 11 catégories restantes) ; purge en production à lancer par l'administrateur.
 
 ## ORDRE GÉNÉRAL DE FINALISATION (30/11) — PLAN DE TRAVAIL ET POINT DE REPRISE
 Consigne : finaliser réellement toutes les exigences (cahier des charges initial + tous les prompts), lot par lot,
