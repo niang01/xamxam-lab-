@@ -47,7 +47,7 @@ export default function Settings() {
           <Field label={t("set.currentPw")}><PasswordInput name="current-password" autoComplete="current-password" value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} /></Field>
           <Field label={t("set.newPw")} hint={t("auth.passwordHint")}><PasswordInput name="new-password" autoComplete="new-password" minLength={10} maxLength={200} strength value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} /></Field>
           <Field label={t("pw.confirm")}><PasswordInput name="new-password2" autoComplete="new-password" minLength={10} maxLength={200} value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} /><PasswordMatch a={pw.next} b={pw.confirm} /></Field>
-          <Btn className="sm:col-span-3 sm:justify-self-start" data-testid="change-password" disabled={!pw.current || pw.next.length < 10 || pw.next !== pw.confirm} onClick={() => run(async () => { await patch("/api/me", { password: { current: pw.current, next: pw.next } }); setPw({ current: "", next: "", confirm: "" }); router.replace("/connexion"); })}>{t("set.changePw")}</Btn>
+          <Btn className="sm:col-span-3 sm:justify-self-start" data-testid="change-password" disabled={!pw.current || pw.next.length < 10 || pw.next !== pw.confirm} onClick={() => run(async () => { await patch("/api/me", { password: { current: pw.current, next: pw.next } }); setPw({ current: "", next: "", confirm: "" }); router.replace(`/connexion?suite=${encodeURIComponent("/settings")}`); })}>{t("set.changePw")}</Btn>
         </div>
         <p className="mt-2 text-xs text-[var(--fg-3)]">{t("set.pwInfo")}</p>
       </Card>

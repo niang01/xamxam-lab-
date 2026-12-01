@@ -78,14 +78,15 @@ test("mots de passe : œil, robustesse, concordance ; profil professionnel (ordi
   await page.fill("input[name=new-password2]", "Nouveau-Mdp-2026!x");
   await expect(page.locator("[data-testid=password-card] [data-testid=pw-match]")).toHaveAttribute("data-match", "true");
   await page.click("[data-testid=change-password]");
-  await expect(page).toHaveURL(/connexion/);
+  await expect(page).toHaveURL(/connexion\?suite=%2Fsettings/);
+  await expect(page.locator("input[name=email]")).toBeVisible();
 
   // Connexion : œil
   await page.fill("input[name=email]", email);
   await page.fill("input[name=password]", "Nouveau-Mdp-2026!x");
   await checkEye(box(page, "password"), page);
   await page.click("button[type=submit]");
-  await expect(page).not.toHaveURL(/connexion/, { timeout: 30_000 }); // retour à la page d'origine (Paramètres)
+  await expect(page).toHaveURL(/\/settings/, { timeout: 30_000 }); // retour à la page d'origine (Paramètres)
   await expect(page.locator("[data-testid=profile-view]")).toContainText("Awa Ndiaye", { timeout: 30_000 });   // profil chargé par l'API après la redirection
 
   // Réinitialisation : œil et concordance (jeton fictif : refus serveur explicite)

@@ -44,8 +44,9 @@ test("drones : enregistrement, télémétrie du pont, profil, mission validée, 
   await expect(page.locator("[data-testid=drone-missions]")).toContainText("Validée", { timeout: 30_000 });   // CI plus lente
   await page.fill("input[name=mission-name]", "Trop loin");
   await page.fill("textarea[name=waypoints]", "14.75, -17.4467, 30");
+  await expect(page.locator("[data-testid=create-mission]")).toBeEnabled();
   await page.click("[data-testid=create-mission]");
-  await expect(page.locator("[data-testid=drone-missions]")).toContainText("géorepérage");
+  await expect(page.locator("[data-testid=drone-missions]")).toContainText("géorepérage", { timeout: 30_000 });
 
   // Commande confirmée : transmise au pont, qui la récupère
   await page.check("input[name=confirm]");
