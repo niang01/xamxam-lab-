@@ -30,7 +30,7 @@ describe("Mise à jour de la bibliothèque sur une base existante (cas de la pro
     await sql("INSERT INTO project_components(project_id, component_id, name, qty) VALUES ($1,$2,'Arduino Mega 2560',1)", [p, old]);
     await sql("DELETE FROM server_keys WHERE name='library_version'");
     await seed(db);
-    expect(await sql("SELECT 1 FROM components WHERE name='Arduino Mega 2560'")).toEqual([]);
+    expect(await sql("SELECT 1 FROM components WHERE name='Arduino Mega 2560' AND mpn='generic'")).toEqual([]);   // la fiche du catalogue (référence réelle) peut porter ce nom
     const keep = (await sql<{ id: string }>("SELECT id FROM components WHERE name='Carte Arduino Mega' AND mpn='generic'"))[0].id;
     expect((await sql<{ component_id: string }>("SELECT component_id FROM project_components WHERE project_id=$1", [p]))[0].component_id).toBe(keep);
   });
