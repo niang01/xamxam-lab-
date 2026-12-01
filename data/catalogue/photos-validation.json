@@ -167,5 +167,75 @@
   ],
   "reason": "Contrôle visuel 30/11/2026 : tube EL34 (fabricant JJ), titre « EL34 JJ »",
   "reject": "1 : tubes allumés non identifiables ; 4 : schéma ; 2 et 5 : groupes de tubes"
+ },
+ "kicad-valve-el84": {
+  "accept": [
+   4
+  ],
+  "reason": "Contrôle visuel 01/12/2026 : marquage « EL84/6BQ5 » lisible sur le tube, culot noval",
+  "reject": "1 à 3 : tubes 6P14P (équivalent soviétique, autre désignation) ; 5 : doublon"
+ },
+ "kicad-mcu-module-arduino-nano-v3-x": {
+  "accept": [
+   1
+  ],
+  "reason": "Contrôle visuel 01/12/2026 : sérigraphie « ARDUINO NANO V3 » lisible",
+  "reject": "2 : montage ; 3 : copie sans marquage d'origine ; 4 et 5 : Nano Every et Nano IoT (autres produits)"
+ },
+ "kicad-rf-module-esp32-wroom-32": {
+  "accept": [
+   1
+  ],
+  "reason": "Contrôle visuel 01/12/2026 : module Espressif à antenne imprimée ; titre « ESP-WROOM-32 » (première désignation du module renommé ESP32-WROOM-32 par Espressif)"
+ },
+ "kicad-diode-1n4007": {
+  "accept": [
+   1
+  ],
+  "reason": "Contrôle visuel 01/12/2026 : boîtier DO-41 ; titre « Diode 1N4007 »"
+ },
+ "kicad-regulator-linear-l7805": {
+  "accept": [],
+  "reject": "Seul candidat titré « LM7805C » : autre désignation que L7805 (déjà associé à la référence LM7805)"
+ },
+ "kicad-mcu-module-raspberrypi-pico-w": {
+  "accept": [
+   3
+  ],
+  "reason": "Contrôle visuel 01/12/2026 : sérigraphie « Raspberry Pi Pico W » lisible",
+  "reject": "5 : plusieurs produits ; 1, 2, 4 : vues secondaires"
+ },
+ "kicad-mcu-module-raspberrypi-pico": {
+  "accept": [
+   4
+  ],
+  "reason": "Contrôle visuel 01/12/2026 : carte Raspberry Pi Pico (logo, format) ; titre « Raspberry Pi Pico »",
+  "reject": "1 : boîtier d'un autre produit ; 2 : puce RP2040 seule ; 3 : plusieurs produits ; 5 : Pico WH"
+ },
+ "kicad-timer-ne555p": {
+  "accept": [],
+  "reject": "Aucun candidat sous licence libre dans la catégorie du modèle"
+ },
+ "kicad-amplifier-operational-lm358": {
+  "accept": [],
+  "reject": "Aucun candidat sous licence libre dans la catégorie du modèle"
+ },
+ "kicad-amplifier-operational-lm741": {
+  "accept": [],
+  "reject": "Aucun candidat sous licence libre dans la catégorie du modèle"
+ },
+ "kicad-mcu-microchip-atmega-atmega328p-p": {
+  "accept": [
+   1
+  ],
+  "reason": "Contrôle visuel 01/12/2026 : boîtier DIP-28 ; titre « ATMEGA328P-PU »",
+  "reject": "4 et 5 : vues de la puce au microscope"
+ },
+ "kicad-interface-uart-max232": {
+  "accept": [
+   4
+  ],
+  "reason": "Contrôle visuel 01/12/2026 : marquage « MAX232N » (Texas Instruments) lisible, boîtier DIP-16",
+  "reject": "1 : MAX232E (variante) ; 2, 3, 5 : vues de la puce"
  }
 }

@@ -278,5 +278,117 @@
    "h": 640,
    "validation": "Contrôle visuel 30/11/2026 : tube EL34 (fabricant JJ), titre « EL34 JJ »"
   }
+ ],
+ "kicad-valve-el84": [
+  {
+   "file": "kicad-valve-el84-4.webp",
+   "title": "EL84, Reflector-Saratov 2000 01.jpg",
+   "author": "Retired electrician",
+   "license": "CC0 1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:EL84,_Reflector-Saratov_2000_01.jpg",
+   "description": "1=EL84 pentode, Reflector-Saratov 2000 (purchased directly from the factory rep)",
+   "w": 500,
+   "h": 333,
+   "validation": "Contrôle visuel 01/12/2026 : marquage « EL84/6BQ5 » lisible sur le tube, culot noval"
+  }
+ ],
+ "kicad-mcu-module-arduino-nano-v3-x": [
+  {
+   "file": "kicad-mcu-module-arduino-nano-v3-x-1.webp",
+   "title": "ArduinoNanoTop.jpg",
+   "author": "Prikol666",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:ArduinoNanoTop.jpg",
+   "description": "1=ArduinoNanoTop",
+   "w": 480,
+   "h": 640,
+   "validation": "Contrôle visuel 01/12/2026 : sérigraphie « ARDUINO NANO V3 » lisible"
+  }
+ ],
+ "kicad-rf-module-esp32-wroom-32": [
+  {
+   "file": "kicad-rf-module-esp32-wroom-32-1.webp",
+   "title": "Espressif ESP-WROOM-32 Wi-Fi & Bluetooth Module.jpg",
+   "author": "Brian Krent",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Espressif_ESP-WROOM-32_Wi-Fi_&_Bluetooth_Module.jpg",
+   "description": "1=A photo of an Espressif ESP-WROOM-32 SMT Wi-Fi/Bluetooth module (PCB with black solder mask) seen soldered onto the end of an Espressif ESP32-DevKitC V1 development board (PCB with dark blue solder ",
+   "w": 500,
+   "h": 500,
+   "validation": "Contrôle visuel 01/12/2026 : module Espressif à antenne imprimée ; titre « ESP-WROOM-32 » (première désignation du module renommé ESP32-WROOM-32 par Espressif)"
+  }
+ ],
+ "kicad-diode-1n4007": [
+  {
+   "file": "kicad-diode-1n4007-1.webp",
+   "title": "Diode 1N4007.jpg",
+   "author": "Zxelt",
+   "license": "CC0 1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Diode_1N4007.jpg",
+   "description": "1=Diode 1N4007",
+   "w": 500,
+   "h": 281,
+   "validation": "Contrôle visuel 01/12/2026 : boîtier DO-41 ; titre « Diode 1N4007 »"
+  }
+ ],
+ "kicad-mcu-module-raspberrypi-pico-w": [
+  {
+   "file": "kicad-mcu-module-raspberrypi-pico-w-3.webp",
+   "title": "PXL 20220703 104511558.PORTRAIT (cropped).jpg",
+   "author": "Thomas Amberg",
+   "license": "CC BY-SA 2.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:PXL_20220703_104511558.PORTRAIT_(cropped).jpg",
+   "description": "1=www.pi-shop.ch/raspberry-pi-pico-w",
+   "w": 500,
+   "h": 219,
+   "validation": "Contrôle visuel 01/12/2026 : sérigraphie « Raspberry Pi Pico W » lisible"
+  }
+ ],
+ "kicad-mcu-module-raspberrypi-pico": [
+  {
+   "file": "kicad-mcu-module-raspberrypi-pico-4.webp",
+   "title": "Raspberry Pi Pico.jpg",
+   "author": "Misael Reséndiz",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Raspberry_Pi_Pico.jpg",
+   "description": "1=Es una placa pequeña, rápida y versátil construida con RP2040, un nuevo chip microcontrolador diseñado por Raspberry Pi en el Reino Unido. Este modelo está gobernada por un pequeño SoC que ha sido d",
+   "w": 500,
+   "h": 310,
+   "validation": "Contrôle visuel 01/12/2026 : carte Raspberry Pi Pico (logo, format) ; titre « Raspberry Pi Pico »"
+  }
+ ],
+ "kicad-mcu-microchip-atmega-atmega328p-p": [
+  {
+   "file": "kicad-mcu-microchip-atmega-atmega328p-p-1.webp",
+   "title": "ATMEGA328P-PU.jpg",
+   "author": "oomlout",
+   "license": "CC BY-SA 2.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:ATMEGA328P-PU.jpg",
+   "description": "ATmega328P-PU.",
+   "w": 500,
+   "h": 333,
+   "validation": "Contrôle visuel 01/12/2026 : boîtier DIP-28 ; titre « ATMEGA328P-PU »"
+  }
+ ],
+ "kicad-interface-uart-max232": [
+  {
+   "file": "kicad-interface-uart-max232-4.webp",
+   "title": "TI MAX232N.JPG",
+   "author": "Epop",
+   "license": "CC0 1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:TI_MAX232N.JPG",
+   "description": "1=TI MAX232N",
+   "w": 500,
+   "h": 375,
+   "validation": "Contrôle visuel 01/12/2026 : marquage « MAX232N » (Texas Instruments) lisible, boîtier DIP-16"
+  }
  ]
 }
