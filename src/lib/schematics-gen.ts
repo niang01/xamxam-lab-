@@ -7,9 +7,11 @@
  * à la place de l'ingénieur : le courant d'emploi est calculé et la gamme normalisée est indiquée à titre de suggestion.
  */
 import type { Block, Diagram } from "./diagram";
+import { runScenario, type Control, type El, type Sheet } from "./schematics/developpe";
+import { INDUSTRIAL } from "./schematics/industriels";
 
 export interface GenParam { key: string; label: string; unit: string; type: "number" | "int" | "text"; default: number | string; min?: number; max?: number }
-export interface Generated { diagram: Diagram; title: string; description: string[]; checks: { ok: boolean; text: string }[]; warnings: string[] }
+export interface Generated { diagram: Diagram; title: string; description: string[]; checks: { ok: boolean; text: string }[]; warnings: string[]; sheet?: Sheet }
 export interface Generator { kind: string; title: string; discipline: string; params: GenParam[]; build: (p: Record<string, number | string>) => Generated }
 
 type B = Omit<Block, "rot" | "params"> & { rot?: Block["rot"]; params?: Record<string, string> };
@@ -59,33 +61,85 @@ const MOTOR_PARAMS: GenParam[] = [
 
 function dolPower(g: G, x0 = -300) {
   g.add({ id: "NET", name: "Réseau triphasé", symbol: "NET", label: "L1-L2-L3", pins: ["L1", "L2", "L3", "PE"], x: x0, y: 0 });
-  g.add({ id: "QF1", name: "Disjoncteur moteur", symbol: "QF", label: "QF1", pins: ["1", "3", "5", "2", "4", "6"], x: x0 + 220, y: 0 });
+  g.add({ id: "Q1", name: "Sectionneur porte-fusibles", symbol: "QF", label: "Q1", pins: ["1", "3", "5", "2", "4", "6"], x: x0 + 220, y: 0 });
   g.add({ id: "KM1", name: "Contacteur", symbol: "KM", label: "KM1", pins: ["1", "3", "5", "2", "4", "6"], x: x0 + 440, y: 0 });
   g.add({ id: "F1", name: "Relais thermique", symbol: "F", label: "F1", pins: ["1", "3", "5", "2", "4", "6"], x: x0 + 660, y: 0 });
   g.add({ id: "M1", name: "Moteur asynchrone triphasé", symbol: "M3", label: "M1", pins: ["U", "V", "W", "PE"], x: x0 + 880, y: 0 });
-  g.w("NET.L1", "QF1.1"); g.w("NET.L2", "QF1.3"); g.w("NET.L3", "QF1.5");
-  g.w("QF1.2", "KM1.1"); g.w("QF1.4", "KM1.3"); g.w("QF1.6", "KM1.5");
+  g.w("NET.L1", "Q1.1"); g.w("NET.L2", "Q1.3"); g.w("NET.L3", "Q1.5");
+  g.w("Q1.2", "KM1.1"); g.w("Q1.4", "KM1.3"); g.w("Q1.6", "KM1.5");
   g.w("KM1.2", "F1.1"); g.w("KM1.4", "F1.3"); g.w("KM1.6", "F1.5");
   g.w("F1.2", "M1.U"); g.w("F1.4", "M1.V"); g.w("F1.6", "M1.W"); g.w("NET.PE", "M1.PE", "PE");
 }
 const POWER_CLOSED = (km: string[]): [string, string][] => [
-  ["QF1.1", "QF1.2"], ["QF1.3", "QF1.4"], ["QF1.5", "QF1.6"], ["F1.1", "F1.2"], ["F1.3", "F1.4"], ["F1.5", "F1.6"],
+  ["Q1.1", "Q1.2"], ["Q1.3", "Q1.4"], ["Q1.5", "Q1.6"], ["F1.1", "F1.2"], ["F1.3", "F1.4"], ["F1.5", "F1.6"],
   ...km.flatMap((k) => [[`${k}.1`, `${k}.2`], [`${k}.3`, `${k}.4`], [`${k}.5`, `${k}.6`]] as [string, string][]),
 ];
 
-function dolControl(g: G, y0 = 300) {
-  g.add({ id: "PH", name: "Alimentation de commande", symbol: "AL", label: "L-N", pins: ["L", "N"], x: -300, y: y0 });
-  g.add({ id: "FU1", name: "Fusible", symbol: "FU", label: "FU1", pins: ["1", "2"], x: -120, y: y0 });
-  g.add({ id: "F1C", name: "Contact du relais thermique", symbol: "F", label: "F1 (95-96)", pins: ["95", "96"], x: 40, y: y0 });
-  g.add({ id: "S0", name: "Bouton arrêt (NF)", symbol: "S", label: "S0", pins: ["1", "2"], x: 200, y: y0 });
-  g.add({ id: "S1", name: "Bouton marche (NO)", symbol: "S", label: "S1", pins: ["3", "4"], x: 360, y: y0 });
-  g.add({ id: "KM1A", name: "Contact d'auto-maintien KM1", symbol: "KM", label: "KM1 (13-14)", pins: ["13", "14"], x: 360, y: y0 + 120 });
-  g.add({ id: "KM1B", name: "Bobine du contacteur", symbol: "KM", label: "KM1 (A1-A2)", pins: ["A1", "A2"], x: 540, y: y0 });
-  g.add({ id: "H1", name: "Voyant de marche", symbol: "H", label: "H1", pins: ["X1", "X2"], x: 540, y: y0 + 160 });
-  g.add({ id: "KM1C", name: "Contact de signalisation KM1", symbol: "KM", label: "KM1 (23-24)", pins: ["23", "24"], x: 360, y: y0 + 240 });
-  g.w("PH.L", "FU1.1"); g.w("FU1.2", "F1C.95"); g.w("F1C.96", "S0.1"); g.w("S0.2", "S1.3"); g.w("S1.4", "KM1B.A1");
-  g.w("S0.2", "KM1A.13"); g.w("KM1A.14", "KM1B.A1"); g.w("KM1B.A2", "PH.N");
-  g.w("S0.2", "KM1C.23"); g.w("KM1C.24", "H1.X1"); g.w("H1.X2", "PH.N");
+
+// ------------------------------------------------------------ Schémas développés (conventions des cours d'électricité industrielle)
+/** Contrôles issus du simulateur de commande : chaque scénario de référence est rejoué sur le schéma développé. */
+function sheetChecks(kind: string, p: Record<string, number | string>): { sheet: Sheet; checks: Generated["checks"] } | null {
+  const f = INDUSTRIAL[kind]; if (!f) return null;
+  const ref = f(p);
+  if (!ref.sheet.control) return { sheet: ref.sheet, checks: [] };
+  const checks = ref.scenarios.map((sc) => {
+    const got = runScenario(ref.sheet.control!, sc.actions);
+    const ok = sc.expect.every((e) => { const g = got.find((x) => x.at === e.at); return !!g && [...g.on].sort().join(",") === [...e.on].sort().join(","); });
+    return { ok, text: `Simulation de la commande — ${sc.name}` };
+  });
+  return { sheet: ref.sheet, checks };
+}
+function withSheet(kind: string, p: Record<string, number | string>, r: Generated): Generated {
+  const s = sheetChecks(kind, p); if (!s) return r;
+  return { ...r, sheet: s.sheet, checks: [...r.checks, ...s.checks] };
+}
+const BLOCK_SYMBOL: Record<string, string> = { push: "S", limit: "S", switch: "QF", thermal: "F", aux: "KM", timer: "KA", estop: "S" };
+/** Circuit de commande développé → blocs et liaisons éditables (une ligne par branche, branches parallèles empilées). */
+function controlBlocks(g: G, c: Control, x0: number, y0: number) {
+  g.add({ id: "CMD", name: "Alimentation de commande", symbol: "AL", label: `${c.supply[0]} / ${c.supply[1]}`, pins: ["L", "N"], x: x0, y: y0 });
+  const used = new Set<string>();
+  const uid = (base: string) => { let id = base.slice(0, 36), i = 2; while (used.has(id)) id = `${base.slice(0, 33)}_${i++}`; used.add(id); return id; };
+  const depth = (els: El[]): number => Math.max(1, ...els.map((e) => e.k === "par" ? e.lanes.reduce((a, l) => a + depth(l), 0) : 1));
+  const series = (els: El[], ins: string[], x: number, y: number): { outs: string[]; x: number } => {
+    let cur = ins;
+    for (const e of els) {
+      if (e.k === "par") {
+        const outs: string[] = []; let yy = y, xm = x;
+        for (const lane of e.lanes) { const r = series(lane, cur, x, yy); outs.push(...r.outs); xm = Math.max(xm, r.x); yy += depth(lane) * 90; }
+        cur = outs; x = xm; continue;
+      }
+      let id: string, pins: [string, string], name: string, symbol: string, label: string;
+      if (e.k === "coil") { pins = e.t ?? ["A1", "A2"]; id = uid(`${e.tag}_bob`); symbol = e.kind === "timer" || e.kind === "relay" || e.kind === "impulse" ? "KA" : "KM"; label = `${e.tag} (${pins.join("-")})`; name = e.kind === "timer" ? `Relais temporisé au travail (bobine${e.delay != null ? `, ${e.delay} s` : ""})` : e.kind === "impulse" ? "Télérupteur (bobine)" : e.kind === "relay" ? "Bobine du relais" : "Bobine du contacteur"; }
+      else if (e.k === "lamp") { pins = e.t ?? ["X1", "X2"]; id = uid(e.tag); symbol = "H"; label = e.tag; name = "Voyant / lampe"; }
+      else if (e.k === "fuse") { pins = e.t; id = uid(`${e.tag}_${pins.join("")}`); symbol = "FU"; label = `${e.tag} (${pins.join("-")})`; name = "Fusible de commande"; }
+      else { pins = e.t; id = uid(`${e.tag}_${pins.join("")}`); symbol = BLOCK_SYMBOL[e.act] ?? "S"; label = `${e.tag} (${pins.join("-")})`; const nf = e.k === "nc", pol = nf ? "(NF)" : "(NO)";
+        name = e.act === "push" ? `Bouton-poussoir ${pol}` : e.act === "estop" ? "Arrêt d'urgence à accrochage" : e.act === "limit" ? `Fin de course ${pol}`
+          : e.act === "thermal" ? "Contact du relais thermique (NF)" : e.act === "timer" ? `Contact temporisé ${nf ? "à ouverture" : "à fermeture"} ${pol}`
+          : e.act === "switch" ? `Contact ${e.dev ? "auxiliaire du sectionneur" : "de l'interrupteur"} ${pol}` : `Contact auxiliaire ${nf ? "à ouverture" : "à fermeture"} ${pol}`; }
+      g.add({ id, name, symbol, label, pins: [...pins], x, y });
+      for (const i of cur) g.w(i, `${id}.${pins[0]}`);
+      cur = [`${id}.${pins[1]}`]; x += 170;
+    }
+    return { outs: cur, x };
+  };
+  const top = series(c.top, ["CMD.L"], x0 + 180, y0);
+  let y = y0;
+  for (const rung of c.rungs) { const r = series(rung, top.outs, top.x, y); for (const o of r.outs) g.w(o, "CMD.N"); y += depth(rung) * 90 + 40; }
+}
+/** Puissance d'un inverseur de sens (KM1 / KM2, L1 ↔ L3). */
+function reversingPower(g: G) {
+  g.add({ id: "NET", name: "Réseau triphasé", symbol: "NET", label: "L1-L2-L3", pins: ["L1", "L2", "L3", "PE"], x: -300, y: 0 });
+  g.add({ id: "Q1", name: "Sectionneur porte-fusibles", symbol: "QF", label: "Q1", pins: ["1", "3", "5", "2", "4", "6"], x: -80, y: 0 });
+  g.add({ id: "KM1", name: "Contacteur sens 1", symbol: "KM", label: "KM1", pins: ["1", "3", "5", "2", "4", "6"], x: 160, y: -140 });
+  g.add({ id: "KM2", name: "Contacteur sens 2", symbol: "KM", label: "KM2", pins: ["1", "3", "5", "2", "4", "6"], x: 160, y: 140 });
+  g.add({ id: "F1", name: "Relais thermique", symbol: "F", label: "F1", pins: ["1", "3", "5", "2", "4", "6"], x: 400, y: 0 });
+  g.add({ id: "M1", name: "Moteur asynchrone triphasé", symbol: "M3", label: "M1", pins: ["U", "V", "W", "PE"], x: 640, y: 0 });
+  g.w("NET.L1", "Q1.1"); g.w("NET.L2", "Q1.3"); g.w("NET.L3", "Q1.5");
+  g.w("Q1.2", "KM1.1"); g.w("Q1.4", "KM1.3"); g.w("Q1.6", "KM1.5");
+  g.w("Q1.2", "KM2.5"); g.w("Q1.4", "KM2.3"); g.w("Q1.6", "KM2.1");
+  g.w("KM1.2", "F1.1"); g.w("KM1.4", "F1.3"); g.w("KM1.6", "F1.5");
+  g.w("KM2.2", "F1.1"); g.w("KM2.4", "F1.3"); g.w("KM2.6", "F1.5");
+  g.w("F1.2", "M1.U"); g.w("F1.4", "M1.V"); g.w("F1.6", "M1.W"); g.w("NET.PE", "M1.PE", "PE");
 }
 
 export const GENERATORS: Generator[] = [
@@ -132,45 +186,45 @@ export const GENERATORS: Generator[] = [
   {
     kind: "demarrage_direct", title: "Démarrage direct d'un moteur triphasé (puissance et commande)", discipline: "electrique", params: MOTOR_PARAMS,
     build: (p) => {
-      const g = new G(); dolPower(g); dolControl(g);
+      const g = new G(); dolPower(g); controlBlocks(g, INDUSTRIAL.demarrage_direct(p).sheet.control!, -300, 300);
       const d = g.out("electrique"); const h = motorHeader(p);
-      // Contrôles : alimentation de la bobine quand S1 est appuyé ; F1 95-96 et S0 en série ; auto-maintien en parallèle de S1.
-      const rest: [string, string][] = [["FU1.1", "FU1.2"], ["F1C.95", "F1C.96"], ["S0.1", "S0.2"]];
-      const pressed: [string, string][] = [...rest, ["S1.3", "S1.4"]];
-      const held: [string, string][] = [...rest, ["KM1A.13", "KM1A.14"]];
+      // Contrôles sur le graphe : Q1 (13-14) fermé ; F1 95-96 et S1 (arrêt, NF) en série ; S2 (marche) // KM1 13-14.
+      const rest: [string, string][] = [["Q1_1314.13", "Q1_1314.14"], ["F1_9596.95", "F1_9596.96"], ["S1_1112.11", "S1_1112.12"]];
+      const pressed: [string, string][] = [...rest, ["S2_1314.13", "S2_1314.14"]];
+      const held: [string, string][] = [...rest, ["KM1_1314.13", "KM1_1314.14"]];
       const checks = [
-        { ok: !conducts(d, "PH.L", "KM1B.A1", rest), text: "Au repos (S1 relâché, KM1 retombé), la bobine KM1 n'est pas alimentée" },
-        { ok: conducts(d, "PH.L", "KM1B.A1", pressed), text: "Appui sur S1 : la bobine KM1 est alimentée" },
-        { ok: conducts(d, "PH.L", "KM1B.A1", held), text: "Auto-maintien : KM1 (13-14) maintient la bobine après relâchement de S1" },
-        { ok: inSeries(d, "PH.L", "KM1B.A1", held, "S0"), text: "Le bouton d'arrêt S0 (NF) est en série : son ouverture coupe la bobine" },
-        { ok: inSeries(d, "PH.L", "KM1B.A1", held, "F1C"), text: "Le contact F1 (95-96) du relais thermique est en série avec la bobine" },
+        { ok: !conducts(d, "CMD.L", "KM1_bob.A1", rest), text: "Au repos (S2 relâché, KM1 retombé), la bobine KM1 n'est pas alimentée" },
+        { ok: conducts(d, "CMD.L", "KM1_bob.A1", pressed), text: "Appui sur S2 : la bobine KM1 est alimentée" },
+        { ok: conducts(d, "CMD.L", "KM1_bob.A1", held), text: "Auto-maintien : KM1 (13-14) maintient la bobine après relâchement de S2" },
+        { ok: inSeries(d, "CMD.L", "KM1_bob.A1", held, "S1_1112"), text: "Le bouton d'arrêt S1 (NF) est en série : son ouverture coupe la bobine" },
+        { ok: inSeries(d, "CMD.L", "KM1_bob.A1", held, "F1_9596"), text: "Le contact F1 (95-96) du relais thermique est en série avec la bobine" },
         { ok: conducts(d, "NET.L1", "M1.U", POWER_CLOSED(["KM1"])) && !conducts(d, "NET.L1", "M1.U", POWER_CLOSED([])), text: "Puissance : le moteur n'est alimenté que lorsque KM1 est fermé" },
       ];
-      return { diagram: d, title: `Démarrage direct — moteur ${p.pkW} kW`, description: [h.text, "Circuit de puissance : QF1 → KM1 → F1 → M1 ; circuit de commande : FU1 → F1 (95-96) → S0 → S1 // KM1 (13-14) → KM1 (A1-A2)."], checks, warnings: h.ib > 30 ? ["Courant élevé : un démarrage direct peut provoquer une chute de tension importante au démarrage ; étudier un démarreur progressif ou étoile-triangle."] : [] };
+      return { diagram: d, title: `Démarrage direct — moteur ${p.pkW} kW`, description: [h.text, "Circuit de puissance : Q1 (sectionneur porte-fusibles) → KM1 → F1 → M1 ; circuit de commande : Q1 (13-14) → F1 (95-96) → S1 arrêt (NF) → S2 marche // KM1 (13-14) → KM1 (A1-A2) ; voyant H1 par KM1 (23-24)."], checks, warnings: h.ib > 30 ? ["Courant élevé : un démarrage direct peut provoquer une chute de tension importante au démarrage ; étudier un démarreur progressif ou étoile-triangle."] : [] };
     },
   },
   {
-    kind: "etoile_triangle", title: "Démarrage étoile-triangle (puissance)", discipline: "electrique", params: [...MOTOR_PARAMS, { key: "t", label: "Temporisation étoile → triangle", unit: "s", type: "number", default: 5, min: 1, max: 60 }],
+    kind: "etoile_triangle", title: "Démarrage étoile-triangle (puissance et commande)", discipline: "electrique", params: [...MOTOR_PARAMS, { key: "t", label: "Temporisation étoile → triangle", unit: "s", type: "number", default: 5, min: 1, max: 60 }],
     build: (p) => {
       const g = new G();
       g.add({ id: "NET", name: "Réseau triphasé", symbol: "NET", label: "L1-L2-L3", pins: ["L1", "L2", "L3", "PE"], x: -300, y: 0 });
-      g.add({ id: "QF1", name: "Disjoncteur moteur", symbol: "QF", label: "QF1", pins: ["1", "3", "5", "2", "4", "6"], x: -80, y: 0 });
+      g.add({ id: "Q1", name: "Sectionneur porte-fusibles", symbol: "QF", label: "Q1", pins: ["1", "3", "5", "2", "4", "6"], x: -80, y: 0 });
       g.add({ id: "KM1", name: "Contacteur de ligne", symbol: "KM", label: "KM1", pins: ["1", "3", "5", "2", "4", "6"], x: 140, y: 0 });
       g.add({ id: "F1", name: "Relais thermique", symbol: "F", label: "F1", pins: ["1", "3", "5", "2", "4", "6"], x: 360, y: 0 });
       g.add({ id: "M1", name: "Moteur 6 bornes", symbol: "M3", label: "M1", pins: ["U1", "V1", "W1", "W2", "U2", "V2"], x: 600, y: 0 });
       g.add({ id: "KM3", name: "Contacteur triangle", symbol: "KM", label: "KM3", pins: ["1", "3", "5", "2", "4", "6"], x: 600, y: 260 });
       g.add({ id: "KM2", name: "Contacteur étoile", symbol: "KM", label: "KM2", pins: ["1", "3", "5", "2", "4", "6"], x: 860, y: 0 });
-      g.add({ id: "KA1", name: "Relais temporisé", symbol: "KA", label: "KA1", pins: ["A1", "A2", "15", "16", "18"], x: 140, y: 260, params: { t: String(p.t) } });
-      g.w("NET.L1", "QF1.1"); g.w("NET.L2", "QF1.3"); g.w("NET.L3", "QF1.5");
-      g.w("QF1.2", "KM1.1"); g.w("QF1.4", "KM1.3"); g.w("QF1.6", "KM1.5");
+      g.w("NET.L1", "Q1.1"); g.w("NET.L2", "Q1.3"); g.w("NET.L3", "Q1.5");
+      g.w("Q1.2", "KM1.1"); g.w("Q1.4", "KM1.3"); g.w("Q1.6", "KM1.5");
       g.w("KM1.2", "F1.1"); g.w("KM1.4", "F1.3"); g.w("KM1.6", "F1.5");
       g.w("F1.2", "M1.U1"); g.w("F1.4", "M1.V1"); g.w("F1.6", "M1.W1");
       // Triangle : U2-W1... par KM3 (alimente W2, U2, V2 depuis L1, L2, L3 après F1) ; étoile : KM2 court-circuite U2-V2-W2.
       g.w("F1.2", "KM3.1"); g.w("F1.4", "KM3.3"); g.w("F1.6", "KM3.5");
       g.w("KM3.2", "M1.W2"); g.w("KM3.4", "M1.U2"); g.w("KM3.6", "M1.V2");
       g.w("M1.U2", "KM2.1"); g.w("M1.V2", "KM2.3"); g.w("M1.W2", "KM2.5"); g.w("KM2.2", "KM2.4"); g.w("KM2.4", "KM2.6");
+      controlBlocks(g, INDUSTRIAL.etoile_triangle(p).sheet.control!, -300, 480);
       const d = g.out("electrique"); const h = motorHeader(p);
-      const base: [string, string][] = [["QF1.1", "QF1.2"], ["QF1.3", "QF1.4"], ["QF1.5", "QF1.6"], ["KM1.1", "KM1.2"], ["KM1.3", "KM1.4"], ["KM1.5", "KM1.6"], ["F1.1", "F1.2"], ["F1.3", "F1.4"], ["F1.5", "F1.6"]];
+      const base: [string, string][] = [["Q1.1", "Q1.2"], ["Q1.3", "Q1.4"], ["Q1.5", "Q1.6"], ["KM1.1", "KM1.2"], ["KM1.3", "KM1.4"], ["KM1.5", "KM1.6"], ["F1.1", "F1.2"], ["F1.3", "F1.4"], ["F1.5", "F1.6"]];
       const km3: [string, string][] = [["KM3.1", "KM3.2"], ["KM3.3", "KM3.4"], ["KM3.5", "KM3.6"]];
       const km2: [string, string][] = [["KM2.1", "KM2.2"], ["KM2.3", "KM2.4"], ["KM2.5", "KM2.6"]];
       const checks = [
@@ -178,34 +232,40 @@ export const GENERATORS: Generator[] = [
         { ok: conducts(d, "M1.U1", "M1.W2", km3) && conducts(d, "M1.V1", "M1.U2", km3) && conducts(d, "M1.W1", "M1.V2", km3) && !conducts(d, "M1.U1", "M1.W2", []), text: "Triangle : KM3 fermé couple U1-W2, V1-U2, W1-V2" },
         { ok: conducts(d, "NET.L1", "NET.L2", [...base, ...km2, ...km3]), text: "KM2 et KM3 fermés ensemble = court-circuit entre phases : verrouillage électrique et mécanique KM2/KM3 OBLIGATOIRE (contacts NF croisés)" },
       ];
-      return { diagram: d, title: `Démarrage étoile-triangle — moteur ${p.pkW} kW`, description: [h.text, `Séquence : KM1 + KM2 (étoile) pendant ${p.t} s (KA1), puis KM2 s'ouvre et KM3 se ferme (triangle). Le moteur doit être prévu pour fonctionner en triangle sous la tension du réseau.`], checks, warnings: ["Le circuit de commande (temporisation, verrouillages KM2/KM3) est à compléter dans l'éditeur ; le contrôle ci-dessus montre pourquoi le verrouillage est indispensable."] };
+      return { diagram: d, title: `Démarrage étoile-triangle — moteur ${p.pkW} kW`, description: [h.text, `Séquence : KM1 + KM2 (étoile) pendant ${p.t} s (KA1), puis KM2 s'ouvre et KM3 se ferme (triangle). Le moteur doit être prévu pour fonctionner en triangle sous la tension du réseau.`], checks, warnings: ["Le verrouillage électrique KM2/KM3 (contacts 21-22) est dessiné ; ajouter le verrouillage mécanique des contacteurs."] };
     },
   },
   {
-    kind: "inversion_sens", title: "Inversion du sens de marche (puissance)", discipline: "electrique", params: MOTOR_PARAMS,
+    kind: "inversion_sens", title: "Inversion du sens de marche (puissance et commande)", discipline: "electrique", params: MOTOR_PARAMS,
     build: (p) => {
-      const g = new G();
-      g.add({ id: "NET", name: "Réseau triphasé", symbol: "NET", label: "L1-L2-L3", pins: ["L1", "L2", "L3", "PE"], x: -300, y: 0 });
-      g.add({ id: "QF1", name: "Disjoncteur moteur", symbol: "QF", label: "QF1", pins: ["1", "3", "5", "2", "4", "6"], x: -80, y: 0 });
-      g.add({ id: "KM1", name: "Contacteur avant", symbol: "KM", label: "KM1", pins: ["1", "3", "5", "2", "4", "6"], x: 160, y: -140 });
-      g.add({ id: "KM2", name: "Contacteur arrière", symbol: "KM", label: "KM2", pins: ["1", "3", "5", "2", "4", "6"], x: 160, y: 140 });
-      g.add({ id: "F1", name: "Relais thermique", symbol: "F", label: "F1", pins: ["1", "3", "5", "2", "4", "6"], x: 400, y: 0 });
-      g.add({ id: "M1", name: "Moteur asynchrone triphasé", symbol: "M3", label: "M1", pins: ["U", "V", "W", "PE"], x: 640, y: 0 });
-      g.w("NET.L1", "QF1.1"); g.w("NET.L2", "QF1.3"); g.w("NET.L3", "QF1.5");
-      g.w("QF1.2", "KM1.1"); g.w("QF1.4", "KM1.3"); g.w("QF1.6", "KM1.5");
-      g.w("QF1.2", "KM2.5"); g.w("QF1.4", "KM2.3"); g.w("QF1.6", "KM2.1"); // permutation L1 ↔ L3
-      g.w("KM1.2", "F1.1"); g.w("KM1.4", "F1.3"); g.w("KM1.6", "F1.5");
-      g.w("KM2.2", "F1.1"); g.w("KM2.4", "F1.3"); g.w("KM2.6", "F1.5");
-      g.w("F1.2", "M1.U"); g.w("F1.4", "M1.V"); g.w("F1.6", "M1.W"); g.w("NET.PE", "M1.PE", "PE");
+      const g = new G(); reversingPower(g); controlBlocks(g, INDUSTRIAL.inversion_sens(p).sheet.control!, -300, 420);
       const d = g.out("electrique"); const h = motorHeader(p);
-      const base: [string, string][] = [["QF1.1", "QF1.2"], ["QF1.3", "QF1.4"], ["QF1.5", "QF1.6"], ["F1.1", "F1.2"], ["F1.3", "F1.4"], ["F1.5", "F1.6"]];
+      const base: [string, string][] = [["Q1.1", "Q1.2"], ["Q1.3", "Q1.4"], ["Q1.5", "Q1.6"], ["F1.1", "F1.2"], ["F1.3", "F1.4"], ["F1.5", "F1.6"]];
       const k = (id: string): [string, string][] => [[`${id}.1`, `${id}.2`], [`${id}.3`, `${id}.4`], [`${id}.5`, `${id}.6`]];
       const checks = [
         { ok: conducts(d, "NET.L1", "M1.U", [...base, ...k("KM1")]), text: "KM1 : L1 → U (sens avant)" },
         { ok: conducts(d, "NET.L3", "M1.U", [...base, ...k("KM2")]) && conducts(d, "NET.L1", "M1.W", [...base, ...k("KM2")]), text: "KM2 : L1 et L3 permutées (sens arrière)" },
         { ok: conducts(d, "NET.L1", "NET.L3", [...base, ...k("KM1"), ...k("KM2")]), text: "KM1 et KM2 fermés ensemble = court-circuit L1-L3 : verrouillage électrique (contacts NF croisés) et mécanique OBLIGATOIRE" },
       ];
-      return { diagram: d, title: `Inversion de sens — moteur ${p.pkW} kW`, description: [h.text, "L'inversion de deux phases (L1 ↔ L3) inverse le champ tournant."], checks, warnings: ["Compléter le circuit de commande avec les verrouillages KM1/KM2."] };
+      return { diagram: d, title: `Inversion de sens — moteur ${p.pkW} kW`, description: [h.text, "L'inversion de deux phases (L1 ↔ L3) inverse le champ tournant.", "Commande : S1 arrêt, S2 sens 1, S3 sens 2 ; auto-maintien KM1/KM2 (13-14) et verrouillage électrique par les contacts NF croisés KM2/KM1 (21-22). Le verrouillage mécanique des contacteurs est en plus recommandé."], checks, warnings: [] };
+    },
+  },
+  {
+    kind: "monte_charge", title: "Monte-charge : montée, descente, fins de course et voyants (puissance et commande)", discipline: "electrique", params: MOTOR_PARAMS,
+    build: (p) => {
+      const g = new G(); reversingPower(g); controlBlocks(g, INDUSTRIAL.monte_charge(p).sheet.control!, -300, 420);
+      const d = g.out("electrique"); const h = motorHeader(p);
+      const base: [string, string][] = [["Q1.1", "Q1.2"], ["Q1.3", "Q1.4"], ["Q1.5", "Q1.6"], ["F1.1", "F1.2"], ["F1.3", "F1.4"], ["F1.5", "F1.6"]];
+      const k = (id: string): [string, string][] => [[`${id}.1`, `${id}.2`], [`${id}.3`, `${id}.4`], [`${id}.5`, `${id}.6`]];
+      return {
+        diagram: d, title: `Monte-charge — moteur ${p.pkW} kW`,
+        description: [h.text, "Montée : S2 (impulsion) → KM1 jusqu'au fin de course haut S4 ; descente : S3 → KM2 jusqu'au fin de course bas S5 ; S1 arrêt ; H1 bac en haut, H2 bac en bas.", "Verrouillage électrique KM1/KM2 par contacts NF croisés (21-22) ; inversion de deux phases (L1 ↔ L3) pour la descente."],
+        checks: [
+          { ok: conducts(d, "NET.L1", "M1.U", [...base, ...k("KM1")]) && conducts(d, "NET.L3", "M1.U", [...base, ...k("KM2")]), text: "Puissance : KM1 et KM2 alimentent le moteur avec deux phases permutées" },
+          { ok: conducts(d, "NET.L1", "NET.L3", [...base, ...k("KM1"), ...k("KM2")]), text: "KM1 et KM2 fermés ensemble = court-circuit : le verrouillage est indispensable" },
+        ],
+        warnings: ["Fins de course et sécurité des personnes (parachute, portes palières) selon la réglementation des appareils de levage : à faire valider."],
+      };
     },
   },
   {
@@ -439,6 +499,8 @@ export const GENERATORS: Generator[] = [
   },
 ];
 
+for (const g of GENERATORS) { if (INDUSTRIAL[g.kind]) { const b = g.build; g.build = (p) => withSheet(g.kind, p, b(p)); } }
+
 export const generatorByKind = (k: string) => GENERATORS.find((g) => g.kind === k) ?? null;
 
 /** Valeurs des paramètres : défauts, conversion et bornes (aucune valeur hors plage acceptée). */
@@ -459,6 +521,7 @@ export function resolveParams(g: Generator, input: Record<string, unknown>): { v
 export function guessGenerator(text: string): string | null {
   const t = text.toLowerCase();
   if (/étoile[- ]triangle|etoile[- ]triangle|star[- ]delta/.test(t)) return "etoile_triangle";
+  if (/monte[- ]charge|ascenseur|levage|hoist/.test(t)) return "monte_charge";
   if (/inversion|deux sens|reversing/.test(t)) return "inversion_sens";
   if (/démarrage direct|demarrage direct|direct on line|marche[- ]arrêt|auto-?maintien/.test(t)) return "demarrage_direct";
   if (/va[- ]et[- ]vient|deux points de commande/.test(t)) return "eclairage_va_et_vient";

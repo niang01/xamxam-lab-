@@ -25,10 +25,10 @@ const fcfa = (n: number | null) => (n == null ? "prix sur demande" : `${Number(n
 const stock = (q: number | null) => (q == null ? "stock non déclaré" : `stock déclaré : ${q}`);
 const keywords = (m: string) => m.toLowerCase().normalize("NFC").replace(/[^\p{L}\p{N}\s-]/gu, " ").split(/\s+/).filter((w) => (w.length > 2 || /\d/.test(w)) && !STOP.has(w));
 
-async function search(words: string[]): Promise<MaremeItem[]> {
+async function search(words: string[], viewerEmail: string | null = null): Promise<MaremeItem[]> {
   if (!words.length) return [];
   const seen = new Map<string, MaremeItem>();
-  for (const w of words.slice(0, 5)) for (const r of await catalog({ q: w, section: null, maxPrice: null }) as unknown as MaremeItem[]) {
+  for (const w of words.slice(0, 5)) for (const r of await catalog({ q: w, section: null, maxPrice: null, viewerEmail }) as unknown as MaremeItem[]) {
     const hits = words.filter((x) => r.title.toLowerCase().includes(x)).length;
     if (hits && !seen.has(r.id)) seen.set(r.id, { ...r, price_xof: r.price_xof == null ? null : Number(r.price_xof), quantity: r.quantity == null ? null : Number(r.quantity) });
   }
@@ -71,7 +71,7 @@ export async function mareme(u: User, message: string, ctx: { study?: string | n
   }
   // 5. Recherche / comparaison dans le catalogue réel
   const words = keywords(m);
-  const items = await search(words);
+  const items = await search(words, u.email);
   const compare = /compar|moins cher|meilleur prix|différence/.test(low);
   if (!items.length) {
     const lib = words.length ? await sql<{ name: string; description: string; params: { label: string; unit: string }[] }>("SELECT name, description, params FROM components WHERE mpn='generic' AND (name ILIKE '%'||$1||'%') LIMIT 3", [words[0]]) : [];

@@ -39,7 +39,7 @@ test("double authentification : activation par QR code, connexion en deux étape
   await page.fill("input[name=code]", codes[0]);
   await page.click("[data-testid=mfa-step] button[type=submit]");
   // Connecté : retour à la page d'où l'on venait (Paramètres), double authentification toujours active, 9 codes restants
-  await page.waitForURL("**/settings", { timeout: 20_000 });
+  await expect(page).toHaveURL(/\/settings/, { timeout: 30_000 });   // robuste aux navigations enchaînées
   await expect(page.locator("[data-testid=mfa]")).toContainText("9 code(s) de secours restant(s)");
   await expect(page.locator(ALERT)).toHaveCount(0);
 });

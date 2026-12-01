@@ -11,18 +11,19 @@ import { canTransition, orderTotal, type OrderStatus } from "@/lib/shop";
 import { effectivePrice, type Variant } from "@/lib/shop-product";
 import { discountAmount, discountIssue, type Discount } from "@/lib/shop-commerce";
 import { pickVariant } from "./shop-products";
+import { realSeller } from "./test-accounts";
 import { actorFor } from "./shop-team";
 import { can, canOrder } from "@/lib/shop-team";
 
 export const LISTING_VISIBLE = "l.status='published' AND l.moderation='visible' AND l.shop_section IS NOT NULL";
 
-export async function catalog(f: { q: string; section: string | null; maxPrice: number | null; sort?: "recent" | "price_asc" | "price_desc"; collection?: string | null }) {
+export async function catalog(f: { q: string; section: string | null; maxPrice: number | null; sort?: "recent" | "price_asc" | "price_desc"; collection?: string | null; viewerEmail?: string | null }) {
   return sql(`SELECT l.id, l.title, l.description, l.short_description, l.category, l.condition, l.price_xof, l.promo_price_xof, l.quantity, l.brand, l.manufacturer, l.reference,
       (l.shop_status='unavailable') AS unavailable, jsonb_array_length(l.variants) AS variant_count, l.location, l.delivery, l.specs, l.shop_section, l.datasheet_url, l.component_id,
       l.seller_id, COALESCE(v.business_name, u.display_name) AS seller, COALESCE(v.verified, false) AS seller_verified,
       (SELECT id FROM listing_images i WHERE i.listing_id=l.id ORDER BY is_main DESC, position, created_at LIMIT 1) AS image_id, c.name AS component_name, c.symbol2d
     FROM market_listings l JOIN users u ON u.id=l.seller_id LEFT JOIN shop_vendors v ON v.user_id=l.seller_id LEFT JOIN components c ON c.id=l.component_id
-    WHERE ${LISTING_VISIBLE} AND ($1='' OR l.title ILIKE '%'||$1||'%' OR l.description ILIKE '%'||$1||'%' OR l.reference ILIKE '%'||$1||'%' OR l.sku ILIKE '%'||$1||'%' OR l.brand ILIKE '%'||$1||'%' OR l.barcode=$1) AND ($2::text IS NULL OR l.shop_section=$2) AND ($3::bigint IS NULL OR l.price_xof <= $3) AND ($4::uuid IS NULL OR EXISTS (SELECT 1 FROM shop_collections sc WHERE sc.id=$4 AND sc.published AND sc.items ? l.id::text))
+    WHERE ${LISTING_VISIBLE} AND ${realSeller(f.viewerEmail ?? null)} AND ($1='' OR l.title ILIKE '%'||$1||'%' OR l.description ILIKE '%'||$1||'%' OR l.reference ILIKE '%'||$1||'%' OR l.sku ILIKE '%'||$1||'%' OR l.brand ILIKE '%'||$1||'%' OR l.barcode=$1) AND ($2::text IS NULL OR l.shop_section=$2) AND ($3::bigint IS NULL OR l.price_xof <= $3) AND ($4::uuid IS NULL OR EXISTS (SELECT 1 FROM shop_collections sc WHERE sc.id=$4 AND sc.published AND sc.items ? l.id::text))
     ORDER BY ${f.sort === "price_asc" ? "l.price_xof ASC NULLS LAST," : f.sort === "price_desc" ? "l.price_xof DESC NULLS LAST," : "l.sponsored DESC,"} l.created_at DESC LIMIT 300`, [f.q, f.section, f.maxPrice, f.collection ?? null]);
 }
 
@@ -167,7 +168,7 @@ export async function offersFor(names: string[]) {
   for (const n of names) {
     out[n] = await sql(`SELECT l.id, l.title, l.price_xof, l.quantity, COALESCE(v.business_name, u.display_name) AS seller, COALESCE(v.verified,false) AS seller_verified
       FROM market_listings l JOIN users u ON u.id=l.seller_id LEFT JOIN shop_vendors v ON v.user_id=l.seller_id
-      WHERE ${LISTING_VISIBLE} AND (l.component_id = (SELECT id FROM components WHERE name=$1 AND mpn='generic' LIMIT 1) OR l.title ILIKE '%'||$1||'%')
+      WHERE ${LISTING_VISIBLE} AND ${realSeller(null)} AND (l.component_id = (SELECT id FROM components WHERE name=$1 AND mpn='generic' LIMIT 1) OR l.title ILIKE '%'||$1||'%')
       ORDER BY l.price_xof NULLS LAST LIMIT 5`, [n]);
   }
   return out;

@@ -49,7 +49,8 @@ describe("Symboles normalisés", () => {
   it("schéma de démarrage : symboles dans le SVG, la planche PDF et le DXF (calque SYMBOLES)", () => {
     const d = gen("demarrage_direct");
     const keys = d.blocks.map((b) => blockGlyph(b)?.glyph.key);
-    expect(keys).toEqual(expect.arrayContaining(["breaker", "coil", "thermal_relay", "motor3"]));
+    expect(keys).toEqual(expect.arrayContaining(["fuse_disconnector", "contactor", "coil", "thermal_relay", "motor3", "push_nc", "push_no", "contact_no", "contact_nc", "lamp"]));
+    expect(keys.filter((k) => k === "coil")).toHaveLength(1);
     const svg = diagramSvg(d);
     expect(svg).toContain('data-symbol="motor3"'); expect(svg).toContain("Moteur asynchrone triphasé (CEI 60617)");
     const dxf = diagramDxf(d);

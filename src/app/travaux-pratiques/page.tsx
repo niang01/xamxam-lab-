@@ -7,6 +7,7 @@ import { Card, Field, Input, Page, Pill, Select } from "@/components/ui";
 import { TPS, TP_DISCIPLINES, type Tp } from "@/lib/tp";
 import { GENERATORS, resolveParams } from "@/lib/schematics-gen";
 import { diagramSvg } from "@/lib/diagram";
+import { sheetSvg } from "@/lib/schematics/developpe";
 import { LADDER_EXAMPLES, GRAFCET_EXAMPLES } from "@/lib/plc/examples";
 import { SKETCHES } from "@/lib/iot/sketches";
 import { BUILTIN_COURSES } from "@/lib/courses-builtin";
@@ -27,7 +28,7 @@ export default function TravauxPratiques() {
   const [tab, setTab] = useState<Tab>("tp");
   const [disc, setDisc] = useState(""); const [q, setQ] = useState(""); const [open, setOpen] = useState<string | null>(null);
   const list = useMemo(() => TPS.filter((x) => (!disc || x.discipline === disc) && (!q || `${x.title} ${x.goals.join(" ")}`.toLowerCase().includes(q.toLowerCase()))), [disc, q]);
-  const previews = useMemo(() => tab !== "schemas" ? [] : GENERATORS.map((g) => ({ g, svg: diagramSvg(g.build(resolveParams(g, {}).values).diagram) })), [tab]);
+  const previews = useMemo(() => tab !== "schemas" ? [] : GENERATORS.map((g) => { const r = g.build(resolveParams(g, {}).values); return { g, sheet: !!r.sheet, svg: r.sheet ? sheetSvg(r.sheet) : diagramSvg(r.diagram) }; }), [tab]);
   const tp = open ? TPS.find((x) => x.key === open) : null;
   const nSim = SIMULATIONS.reduce((a, s) => a + s.items.length, 0);
 
@@ -64,9 +65,9 @@ export default function TravauxPratiques() {
 
       {tab === "schemas" && (
         <div className="grid gap-4 md:grid-cols-2" data-testid="schema-gallery">
-          {previews.map(({ g, svg }) => (
+          {previews.map(({ g, svg, sheet }) => (
             <Card key={g.kind} title={g.title}>
-              <div className="h-48 overflow-hidden rounded border border-[var(--line)] bg-white [&>svg]:h-full [&>svg]:w-full" data-preview={g.kind} dangerouslySetInnerHTML={{ __html: svg }} />
+              <div className={`${sheet ? "h-64" : "h-48"} overflow-hidden rounded border border-[var(--line)] bg-white [&>svg]:h-full [&>svg]:w-full`} data-preview={g.kind} data-sheet={sheet ? "developpe" : undefined} dangerouslySetInnerHTML={{ __html: svg }} />
               <div className="mt-2 flex flex-wrap items-center gap-2 text-xs"><Pill>{g.discipline}</Pill><span className="text-[var(--fg-3)]">{g.params.length} {t("tp.params")}</span>
                 <Link className="ml-auto rounded-lg border border-[var(--cyan)] px-2 py-1 text-[var(--cyan)]" href={`/schemas?generer=${g.kind}`}>{t("tp.openEditor")}</Link></div>
             </Card>

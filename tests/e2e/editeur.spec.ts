@@ -111,3 +111,22 @@ test("éditeur de schémas : espace de travail professionnel complet", async ({ 
   await page.goto(`/schemas?schema=${sid}`);
   await expect(blocks).toHaveCount(2, { timeout: 30_000 }); await expect(page.locator("[data-wire]")).toHaveCount(1);
 });
+
+/** Schéma développé (cours d'électricité industrielle) : génération du monte-charge, contrôles par simulation, planche, SVG. */
+test("éditeur : schéma développé du monte-charge (planche, simulation, export SVG)", async ({ page }) => {
+  test.setTimeout(120_000);
+  await signup(page, `developpe-${Date.now()}@e2e.local`, "student");
+  await page.click("button[data-lang=fr]");
+  await page.goto("/schemas?generer=monte_charge");
+  const res = page.locator("[data-testid=gen-result]");
+  await expect(res).toContainText("Simulation de la commande", { timeout: 30_000 });
+  await expect(res.locator("li", { hasText: "✗" })).toHaveCount(0);
+  await expect(page.locator("[data-block]").first()).toBeVisible();
+  await page.click("[data-testid=sheet-open]");
+  const view = page.locator("[data-testid=sheet-svg-view] svg[data-sheet=developpe]");
+  await expect(view).toBeVisible();
+  await expect(view).toContainText("S4"); await expect(view).toContainText("KM2");
+  const dl = page.waitForEvent("download");
+  await page.click("[data-testid=sheet-svg]");
+  expect((await dl).suggestedFilename()).toMatch(/\.svg$/);
+});

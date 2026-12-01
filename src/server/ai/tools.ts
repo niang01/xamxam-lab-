@@ -27,6 +27,7 @@ import { projectReportData } from "../projects";
 import { connectivity, drc, type Board } from "@/lib/pcb/board";
 import { check as buildingCheck, quantities, stairCheck, type Building } from "@/lib/bim/building";
 import { shadingStudy } from "@/lib/studies/shading";
+import { realSeller } from "../test-accounts";
 
 /** Document enregistré (schematics : carte PCB ou maquette de bâtiment) lisible par l'utilisateur. */
 async function readableDoc(id: string, lab: "pcb" | "building", u: User) {
@@ -101,7 +102,7 @@ export const TOOLS = {
     run: async (i) => {
       const rows = await sql<{ id: string; price_xof: number | null }>(`SELECT l.id, l.title, l.category, l.condition, l.price_xof::float8 AS price_xof, l.quantity, l.location, l.specs, s.display_name AS seller
         FROM market_listings l JOIN users s ON s.id=l.seller_id
-        WHERE l.status='published' AND l.moderation='visible'
+        WHERE l.status='published' AND l.moderation='visible' AND ${realSeller(null)}
           AND ($1='' OR l.title ILIKE '%'||$1||'%' OR l.description ILIKE '%'||$1||'%' OR l.specs::text ILIKE '%'||$1||'%')
           AND ($2::text IS NULL OR l.category=$2) AND ($3::bigint IS NULL OR l.price_xof <= $3)
         ORDER BY l.sponsored DESC, l.created_at DESC LIMIT 15`, [i.query, i.category ?? null, i.max_price_xof ?? null]);

@@ -7,6 +7,7 @@ import { api, patch, post } from "@/lib/client/api";
 import { UsersAdmin } from "@/components/admin/UsersAdmin";
 import { LicencesAdmin } from "@/components/admin/LicencesAdmin";
 import { ShopAdmin } from "@/components/admin/ShopAdmin";
+import { TestAccountsAdmin } from "@/components/admin/TestAccountsAdmin";
 
 type Draft = { key: string; text: string; status: string };
 
@@ -25,6 +26,7 @@ export default function Admin() {
   return (
     <Page title={t("set.admin")}>
       <ErrorBox error={err} />
+      {isAdmin && tab === "other" && <TestAccountsAdmin />}
       {isAdmin && tab === "other" && (
         <Card title={t("adm.backup")}>
           <p className="mb-2 text-sm text-[var(--fg-2)]">{t("adm.backupInfo")}</p>

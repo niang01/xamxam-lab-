@@ -4,6 +4,7 @@ import { sql, sqlOne } from "@/server/db";
 import { requireProject } from "@/server/access";
 import { audit } from "@/server/audit";
 import { listingSelect, marketCounts } from "@/server/market";
+import { realSeller } from "@/server/test-accounts";
 import { MARKET_CATEGORIES, listingInput } from "@/lib/market";
 
 const browse = z.object({
@@ -24,7 +25,7 @@ export const GET = endpoint(async (req) => {
     "($2::text IS NULL OR l.category=$2)", "($3::bigint IS NULL OR l.price_xof >= $3)", "($4::bigint IS NULL OR l.price_xof <= $4)"];
   if (f.scope === "mine") where.push("l.seller_id=$5");
   else if (f.scope === "favorites") where.push("EXISTS (SELECT 1 FROM market_favorites fv WHERE fv.listing_id=l.id AND fv.user_id=$5)", "(l.moderation='visible' OR l.seller_id=$5)");
-  else where.push("l.moderation='visible' AND l.status='published'");
+  else where.push("l.moderation='visible' AND l.status='published'", realSeller(u.email));
   const order = { recent: "l.sponsored DESC, l.created_at DESC", price_asc: "l.price_xof ASC NULLS LAST, l.created_at DESC", price_desc: "l.price_xof DESC NULLS LAST, l.created_at DESC" }[f.sort];
   const items = await sql(`${listingSelect("$5")} WHERE ${where.join(" AND ")} ORDER BY ${order} LIMIT 200`, [f.q, f.category ?? null, f.min ?? null, f.max ?? null, u.id]);
   return ok({ items, counts: await marketCounts(u.id) });

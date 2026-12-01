@@ -8,6 +8,8 @@
  * versionné (et automatique sur option), import / exports SVG, PNG, JSON, PDF, DXF, impression, nomenclature.
  * Ce n'est pas un simulateur : la simulation électronique se fait dans l'Electronics Lab (ngspice).
  */
+import { SheetButton } from "./SheetView";
+import type { Sheet } from "@/lib/schematics/developpe";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "./providers";
 import { Btn, Card, ErrorBox, Field, Input, Pill, Select } from "./ui";
@@ -80,11 +82,11 @@ export function DiagramEditor() {
   const [showGen, setShowGen] = useState(false);
   const { data: gens } = useData<{ items: Gen[] }>(showGen ? "/api/schematic-generators" : null);
   const [gk, setGk] = useState(""); const [gp, setGp] = useState<Record<string, string>>({});
-  const [gres, setGres] = useState<{ checks: { ok: boolean; text: string }[]; description: string[]; warnings: string[] } | null>(null);
+  const [gres, setGres] = useState<{ title: string; checks: { ok: boolean; text: string }[]; description: string[]; warnings: string[]; sheet?: Sheet } | null>(null);
   async function generate(kind: string, params: Record<string, string | number>) {
     setErr(null);
     try {
-      const r = await post<{ diagram: Diagram; title: string; checks: { ok: boolean; text: string }[]; description: string[]; warnings: string[] }>("/api/schematic-generators", { kind, params });
+      const r = await post<{ diagram: Diagram; title: string; checks: { ok: boolean; text: string }[]; description: string[]; warnings: string[]; sheet?: Sheet }>("/api/schematic-generators", { kind, params });
       reset(r.diagram); setTitle(r.title); setId(null); setSelIds([]); setGres(r); setView({ x: -500, y: -320, w: 1600, h: 1100 }); setMsg("");
     } catch (e) { setErr(e); }
   }
@@ -541,7 +543,7 @@ export function DiagramEditor() {
           <Select name="gen-kind" aria-label={t("gen.kind")} value={gk} onChange={(e) => { setGk(e.target.value); setGp({}); }}><option value="">{t("gen.kind")}…</option>{gens?.items.map((g) => <option key={g.kind} value={g.kind}>{g.title}</option>)}</Select>
           {gk && <div className="grid gap-2 md:grid-cols-3">{gens?.items.find((g) => g.kind === gk)?.params.map((p) => <Field key={p.key} label={`${p.label}${p.unit ? ` (${p.unit})` : ""}`}><Input name={`gen-${p.key}`} value={gp[p.key] ?? String(p.default)} onChange={(e) => setGp({ ...gp, [p.key]: e.target.value })} /></Field>)}</div>}
           <Btn disabled={!gk} onClick={() => generate(gk, gp)} data-testid="gen-run">{t("gen.run")}</Btn>
-          {gres && <div className="rounded-lg bg-[var(--bg-2)] p-2 text-xs" data-testid="gen-result">{gres.description.map((x) => <p key={x}>{x}</p>)}<ul className="mt-1 space-y-0.5">{gres.checks.map((c) => <li key={c.text} className={c.ok ? "text-[var(--ok)]" : "text-[var(--danger)]"}>{c.ok ? "✓" : "✗"} {c.text}</li>)}{gres.warnings.map((w) => <li key={w} className="text-[var(--warn)]">⚠ {w}</li>)}</ul><p className="mt-1 text-[var(--fg-3)]">{t("gen.validate")}</p></div>}
+          {gres && <div className="rounded-lg bg-[var(--bg-2)] p-2 text-xs" data-testid="gen-result">{gres.description.map((x) => <p key={x}>{x}</p>)}<ul className="mt-1 space-y-0.5">{gres.checks.map((c) => <li key={c.text} className={c.ok ? "text-[var(--ok)]" : "text-[var(--danger)]"}>{c.ok ? "✓" : "✗"} {c.text}</li>)}{gres.warnings.map((w) => <li key={w} className="text-[var(--warn)]">⚠ {w}</li>)}</ul><p className="mt-1 text-[var(--fg-3)]">{t("gen.validate")}</p>{gres.sheet && <div className="mt-2"><SheetButton sheet={gres.sheet} name={gres.title} /></div>}</div>}
         </div>) : <p className="text-xs text-[var(--fg-3)]">{t("gen.info")}</p>}
       </Card>}
       <div ref={root} data-testid="editor-workspace" data-full={full || undefined} className={full ? "fixed inset-0 z-50 flex flex-col gap-2 overflow-hidden bg-[var(--bg)] p-2" : "space-y-2"}>

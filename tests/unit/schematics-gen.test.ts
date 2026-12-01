@@ -19,10 +19,12 @@ describe("Génération de schémas techniques", () => {
     const g = generatorByKind("demarrage_direct")!;
     const r = g.build(resolveParams(g, {}).values);
     const d = r.diagram;
-    const rest: [string, string][] = [["FU1.1", "FU1.2"], ["F1C.95", "F1C.96"], ["S0.1", "S0.2"]];
-    expect(conducts(d, "PH.L", "KM1B.A1", [...rest, ["KM1A.13", "KM1A.14"]])).toBe(true);
-    const broken = { ...d, wires: d.wires.filter((w) => !(d.blocks[w.a.block === "KM1A" ? 0 : 0] && (w.a.block === "KM1A" || w.b.block === "KM1A"))) };
-    expect(conducts(broken, "PH.L", "KM1B.A1", [...rest, ["KM1A.13", "KM1A.14"]])).toBe(false);
+    const rest: [string, string][] = [["Q1_1314.13", "Q1_1314.14"], ["F1_9596.95", "F1_9596.96"], ["S1_1112.11", "S1_1112.12"]];
+    expect(conducts(d, "CMD.L", "KM1_bob.A1", [...rest, ["KM1_1314.13", "KM1_1314.14"]])).toBe(true);
+    const broken = { ...d, wires: d.wires.filter((w) => w.a.block !== "KM1_1314" && w.b.block !== "KM1_1314") };
+    expect(conducts(broken, "CMD.L", "KM1_bob.A1", [...rest, ["KM1_1314.13", "KM1_1314.14"]])).toBe(false);
+    expect(r.sheet?.control).toBeTruthy();
+    expect(r.checks.filter((c) => c.text.startsWith("Simulation de la commande")).length).toBeGreaterThanOrEqual(3);
   });
   it("courant d'emploi et bornes des paramètres", () => {
     expect(motorCurrent(5500, 400, 0.85, 0.88)).toBeCloseTo(10.61, 2);
@@ -36,6 +38,7 @@ describe("Génération de schémas techniques", () => {
     expect(guessGenerator("Dessiner le schéma de commande d'un démarrage direct")).toBe("demarrage_direct");
     expect(guessGenerator("schéma étoile-triangle")).toBe("etoile_triangle");
     expect(guessGenerator("schéma unifilaire photovoltaïque")).toBe("unifilaire_pv");
+    expect(guessGenerator("schéma d'un monte-charge")).toBe("monte_charge");
     expect(guessGenerator("bonjour")).toBeNull();
   });
 });

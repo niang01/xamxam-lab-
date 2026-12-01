@@ -1,3 +1,4 @@
+import { realSeller } from "@/server/test-accounts";
 import { ok, readInput, endpoint, mustBeSignedIn } from "@/server/api";
 import { sql } from "@/server/db";
 import { requireVendor } from "@/server/shop-products";
@@ -9,7 +10,7 @@ export const GET = endpoint(async (req) => {
   const u = await mustBeSignedIn(req);
   const mine = new URL(req.url).searchParams.get("mine") === "1";
   return ok({ items: await sql(`SELECT c.id, c.title, c.description, c.items, c.published, COALESCE(v.business_name, us.display_name) AS seller FROM shop_collections c JOIN users us ON us.id=c.seller_id LEFT JOIN shop_vendors v ON v.user_id=c.seller_id
-    WHERE ${mine ? "c.seller_id=$1" : "c.published AND jsonb_array_length(c.items) > 0 AND $1::uuid IS NOT NULL"} ORDER BY c.updated_at DESC LIMIT 200`, [u.id]) });
+    WHERE ${mine ? "c.seller_id=$1" : `c.published AND jsonb_array_length(c.items) > 0 AND $1::uuid IS NOT NULL AND ${realSeller(u.email, "c.seller_id")}`} ORDER BY c.updated_at DESC LIMIT 200`, [u.id]) });
 });
 
 export const POST = endpoint(async (req) => {
