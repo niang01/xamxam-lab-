@@ -88,7 +88,7 @@ CI GitHub : verte au commit `733bb65`, échecs intermittents corrigés depuis (a
 | MAVLink (télémétrie série, lecture seule) | FONCTIONNEL | réf. pymavlink octet par octet (deux sens) ; e2e en émulation ; aucun contrôleur de vol raccordé |
 | Commandes de vol MAVLink, SITL PX4/ArduPilot | ABSENT | commandes uniquement proposées et confirmées par une personne (Command Center) ; pas de SITL ici |
 | Collaboration : visioconférence | INCOMPLET | fonctionne en réseau local ; serveur TURN requis entre réseaux |
-| Édition simultanée (CRDT), tableau blanc | ABSENT | — |
+| Édition simultanée (CRDT), tableau blanc | FONCTIONNEL | Yjs : convergence de modifications concurrentes (auto), droits, compactage ; parcours à deux navigateurs (e2e) — 01/12 |
 | NASA GIBS, SMAP, NDVI Sentinel-2 | ABSENT | GIBS : hôte bloqué par le proxy de l'environnement de travail (non testable ici) ; SMAP : compte NASA Earthdata ; Sentinel-2 : accès Copernicus / Planetary Computer |
 | Notifications push natives | ABSENT | — |
 | BLE (Web Bluetooth), LoRa | ABSENT | matériel requis |

@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { useT } from "@/components/providers";
-import { Btn, Card, ErrorBox, Page, Pill, Select, Textarea, Unavailable } from "@/components/ui";
+import { useApp } from "@/components/providers";
+import { Btn, Card, ErrorBox, Page, Pill, Select, Textarea } from "@/components/ui";
+import { CollabBoard } from "@/components/CollabBoard";
 import { useData } from "@/lib/client/hooks";
 import { MeetingRoom } from "@/components/MeetingRoom";
 import { api, post } from "@/lib/client/api";
@@ -10,7 +11,7 @@ import { api, post } from "@/lib/client/api";
 type Msg = { id: string; body: string; author: string | null; author_kind: string; created_at: string };
 
 export default function Collab() {
-  const t = useT();
+  const { t, me } = useApp();
   const { data: projects } = useData<{ items: { id: string; title: string; role: string }[] }>("/api/projects");
   const [pid, setPid] = useState("");
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -65,9 +66,7 @@ export default function Collab() {
         </Card>
       )}
       {pid && <Card title={t("collab.video")}><p className="mb-2 text-xs text-[var(--fg-3)]">{t("meet.info")}</p><MeetingRoom key={pid} projectId={pid} /></Card>}
-      <div className="grid gap-3 md:grid-cols-2">
-        <Unavailable title={t("collab.crdt")} reason={t("collab.crdtReason")} phase={8} />
-      </div>
+      {pid && role && <CollabBoard key={`b${pid}`} projectId={pid} canWrite={role !== "viewer"} me={me?.display_name ?? ""} />}
     </Page>
   );
 }
