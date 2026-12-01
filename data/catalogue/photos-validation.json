@@ -267,5 +267,110 @@
  "eq-rpi4": {
   "accept": [],
   "reject": "1 à 4 : carte coiffée d'un accessoire (ventilateur, PoE HAT) ; 5 et 6 : puce BCM2711 seule — pas de photo de la carte nue"
+ },
+ "eq-mega2560": {
+  "accept": [
+   3
+  ],
+  "reason": "Contrôle visuel 01/12/2026 : carte portant la sérigraphie « ARDUINO MEGA » ; titre « Arduino MEGA2560 »",
+  "reject": "2 : emballage ; 6 : copie d'un autre fabricant ; 1, 4, 5 : vues secondaires"
+ },
+ "eq-due": {
+  "accept": [
+   1
+  ],
+  "reason": "Contrôle visuel 01/12/2026 : carte portant la sérigraphie « DUE » ; titre « ArduinoDue Front »"
+ },
+ "eq-bbb": {
+  "accept": [
+   3
+  ],
+  "reason": "Contrôle visuel 01/12/2026 : carte BeagleBone Black (titre « BBB ») ; les candidats rouges 4 à 6 sont la BeagleBoard d'origine, autre produit",
+  "reject": "4 à 6 : BeagleBoard (autre carte)"
+ },
+ "eq-nodemcu-devkit09": {
+  "accept": [
+   6
+  ],
+  "reason": "Contrôle visuel 01/12/2026 : titre « NodeMCU DEVKIT 0.9 » ; module ESP-12 visible",
+  "reject": "1, 2 : cartes non identifiables ; 3 à 5 : schémas de câblage"
+ },
+ "eq-abb-sh201-b6": {
+  "accept": [
+   1
+  ],
+  "reason": "Contrôle visuel 01/12/2026 : disjoncteur ABB sur rail ; titre « ABB B6 SH201 »",
+  "reject": "2 : autre modèle (E249) ; 3 à 6 : autres appareils ou tableaux"
+ },
+ "eq-abb-esb20-20": {
+  "accept": [
+   1
+  ],
+  "reason": "Contrôle visuel 01/12/2026 : contacteur modulaire ABB sur rail ; titre « ABB ESB 20-20 »",
+  "reject": "2 à 6 : autres contacteurs ou montages"
+ },
+ "eq-hp-34401a": {
+  "accept": [
+   3
+  ],
+  "reason": "Contrôle visuel 01/12/2026 : multimètre de table Hewlett-Packard ; titre « HP 34401A Multimeter »"
+ },
+ "eq-keithley-2100": {
+  "accept": [
+   4
+  ],
+  "reason": "Contrôle visuel 01/12/2026 : multimètre de table Keithley ; titre « Keithley 2100 6-and-a-half Digit Multimeter »"
+ },
+ "eq-abb-mcb": {
+  "accept": [],
+  "reject": "Catégorie générique : photos retenues sous les références précises (SH201-B6) ; les autres montrent d'autres modèles ou des tableaux"
+ },
+ "eq-schneider-cb": {
+  "accept": [],
+  "reject": "Compact NS100N : calibre illisible sur les photos, or la fiche Schneider dépend du calibre — aucune association sûre"
+ },
+ "eq-hager-cb": {
+  "accept": [],
+  "reject": "Tableaux complets ou appareil démonté : aucun modèle identifiable"
+ },
+ "eq-siemens-cb": {
+  "accept": [],
+  "reject": "Tableaux, sectionneurs, coupe d'appareillage HT : aucun modèle identifiable"
+ },
+ "eq-motor-cb": {
+  "accept": [],
+  "reject": "Modèles non identifiables à partir du titre ou du marquage"
+ },
+ "eq-contactors": {
+  "accept": [],
+  "reject": "Catégorie générique : seul l'ABB ESB20-20 identifiable (référence dédiée)"
+ },
+ "eq-thermo": {
+  "accept": [],
+  "reject": "Fiches officielles non vérifiées pour les modèles visibles (Condor OKN, GE MTO3N, MAXGE) ; à compléter"
+ },
+ "eq-finder": {
+  "accept": [],
+  "reject": "Séries Finder non identifiables précisément sur les photos"
+ },
+ "eq-songle": {
+  "accept": [],
+  "reject": "Photos de groupes de relais de plusieurs marques ; module relais sans fabricant identifiable"
+ },
+ "eq-meter": {
+  "accept": [],
+  "reject": "Compteurs sans modèle lisible ; ORNO OR-WE-521 : photo de la carte interne seulement"
+ },
+ "eq-dt830b": {
+  "accept": [],
+  "reject": "Titres non explicites et marquage DT830B illisible"
+ },
+ "eq-bench-dmm": {
+  "accept": [],
+  "reject": "Catégorie générique : HP 34401A et Keithley 2100 retenus sous leurs références ; les autres sans fiche vérifiée"
+ },
+ "eq-pump": {
+  "accept": [],
+  "reject": "Fabricant et modèle exacts non identifiables à partir des titres"
  }
 }

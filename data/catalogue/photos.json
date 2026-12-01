@@ -446,5 +446,117 @@
    "h": 227,
    "validation": "Contrôle visuel 01/12/2026 : sérigraphie « Pico 2 » lisible"
   }
+ ],
+ "eq-mega2560": [
+  {
+   "file": "eq-mega2560-3.webp",
+   "title": "Arduino MEGA2560.png",
+   "author": "Arduino",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Arduino_MEGA2560.png",
+   "description": "1=Front picture of an Arduino MEGA2560 board",
+   "w": 500,
+   "h": 282,
+   "validation": "Contrôle visuel 01/12/2026 : carte portant la sérigraphie « ARDUINO MEGA » ; titre « Arduino MEGA2560 »"
+  }
+ ],
+ "eq-due": [
+  {
+   "file": "eq-due-1.webp",
+   "title": "ArduinoDue Front.jpg",
+   "author": "Arduino SA",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:ArduinoDue_Front.jpg",
+   "description": "1=Arduino Due is the first Arduino board based on a 32-bit ARM core microcontroller, based on the Atmel SAM3X8E ARM Cortex-M3 CPU. It has 54 digital input/output pins and 12 analog inputs",
+   "w": 500,
+   "h": 267,
+   "validation": "Contrôle visuel 01/12/2026 : carte portant la sérigraphie « DUE » ; titre « ArduinoDue Front »"
+  }
+ ],
+ "eq-bbb": [
+  {
+   "file": "eq-beagle-3.webp",
+   "title": "BBB de perto.jpg",
+   "author": "NMaia",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:BBB_de_perto.jpg",
+   "description": "BeagleBone Black",
+   "w": 500,
+   "h": 375,
+   "validation": "Contrôle visuel 01/12/2026 : carte BeagleBone Black (titre « BBB ») ; les candidats rouges 4 à 6 sont la BeagleBoard d'origine, autre produit"
+  }
+ ],
+ "eq-nodemcu-devkit09": [
+  {
+   "file": "eq-nodemcu-6.webp",
+   "title": "NodeMCU DEVKIT 0.9.JPG",
+   "author": "Vowstar",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:NodeMCU_DEVKIT_0.9.JPG",
+   "description": "1=NodeMCU development board version 0.9 for NodeMCU Firmware, it based on ESP8266 Wi-Fi SoC, and CH340G UART bridge.",
+   "w": 500,
+   "h": 375,
+   "validation": "Contrôle visuel 01/12/2026 : titre « NodeMCU DEVKIT 0.9 » ; module ESP-12 visible"
+  }
+ ],
+ "eq-abb-sh201-b6": [
+  {
+   "file": "eq-abb-mcb-1.webp",
+   "title": "ABB B6 SH201.JPG",
+   "author": "Dmitry G",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:ABB_B6_SH201.JPG",
+   "description": "1=Disassembled ABB circuit breaker.",
+   "w": 500,
+   "h": 333,
+   "validation": "Contrôle visuel 01/12/2026 : disjoncteur ABB sur rail ; titre « ABB B6 SH201 »"
+  }
+ ],
+ "eq-abb-esb20-20": [
+  {
+   "file": "eq-contactors-1.webp",
+   "title": "ABB ESB 20-20.JPG",
+   "author": "Dmitry G",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:ABB_ESB_20-20.JPG",
+   "description": "1=ABB 2-pole relay, 2NO contacts",
+   "w": 380,
+   "h": 640,
+   "validation": "Contrôle visuel 01/12/2026 : contacteur modulaire ABB sur rail ; titre « ABB ESB 20-20 »"
+  }
+ ],
+ "eq-hp-34401a": [
+  {
+   "file": "eq-bench-dmm-3.webp",
+   "title": "HP 34401A Multimeter.jpg",
+   "author": "Afandrf",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:HP_34401A_Multimeter.jpg",
+   "description": "1=HP 34401A Multimeter",
+   "w": 500,
+   "h": 386,
+   "validation": "Contrôle visuel 01/12/2026 : multimètre de table Hewlett-Packard ; titre « HP 34401A Multimeter »"
+  }
+ ],
+ "eq-keithley-2100": [
+  {
+   "file": "eq-bench-dmm-4.webp",
+   "title": "Keithley 2100 6-and-a-half Digit Multimeter.jpg",
+   "author": "jonsowman from Cambridge, UK",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Keithley_2100_6-and-a-half_Digit_Multimeter.jpg",
+   "description": "Keithley 2100 6-and-a-half Digit Multimeter, Digital Benchtop Multimeter",
+   "w": 500,
+   "h": 276,
+   "validation": "Contrôle visuel 01/12/2026 : multimètre de table Keithley ; titre « Keithley 2100 6-and-a-half Digit Multimeter »"
+  }
  ]
 }

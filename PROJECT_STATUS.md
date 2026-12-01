@@ -27,7 +27,8 @@ Lots (ordre imposé) et état :
 - Lot 3 — atelier IoT : FAIT (sim-boards.ts, avr-sim.ts AvrSim + périphériques, firmware.ts compileFor + bibliothèques + DWARF,
   arduino-libs/ Servo DHT LiquidCrystal_I2C, debug.ts, stk500.ts, 6 cartes au catalogue, e2e iot-cartes.spec.ts).
   Reste : OLED (pas de police libre intégrée), simulation ESP32/RP2040/STM32 (aucun émulateur libre), STK500v2 (Mega), essais sur carte réelle.
-- Lot 4 — 609 références (605 KiCad + 4 équipements Raspberry Pi ajoutés le 01/12, fiches officielles vérifiées) : EN COURS. Photos : 42 références contrôlées une par une sur planches (30/11–01/12) → 28 photos publiées
+- Lot 4 — 617 références (605 KiCad + 12 équipements ajoutés le 01/12 : Raspberry Pi 5, 3 B+, Zero 2 W, Pico 2, Arduino Mega 2560 et Due,
+  BeagleBone Black, NodeMCU DevKit 0.9, ABB SH201-B6 et ESB20-20, HP 34401A, Keithley 2100 — fiches officielles vérifiées) : EN COURS. Photos : 42 références contrôlées une par une sur planches (30/11–01/12) → 40 photos publiées (28 composants, 12 équipements)
   (marquage lu ou titre exact + boîtier), 14 refusées avec motif (data/catalogue/photos-validation.json ; scripts/catalogue/approve.py).
   Récolte des candidats en cours (Wikimedia limite fortement le débit : 429). Reste : autres références, équipements hors KiCad, bilan par filière.
 - Lot 5 — logiciels de dimensionnement : FAIT pour l'ombrage 3D (shading.ts + ShadingStudy.tsx, e2e ombrage.spec.ts) ;

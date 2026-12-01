@@ -125,5 +125,198 @@
     "url": "https://datasheets.raspberrypi.com/pico/pico-2-datasheet.pdf"
    }
   ]
+ },
+ {
+  "key": "eq-mega2560",
+  "model": "Arduino Mega 2560",
+  "manufacturer": "Arduino",
+  "manufacturer_source": "fiche officielle du fabricant",
+  "discipline": "cartes",
+  "category": "Cartes de développement",
+  "subcategory": "Arduino (AVR)",
+  "code": "MCU",
+  "description_en": "ATmega2560 at 16 MHz, ATmega16U2 USB interface, 54 digital I/O, 16 analog inputs, 4 hardware serial ports, 256 KB flash (8 KB bootloader), 8 KB SRAM, 4 KB EEPROM; recommended VIN 7–12 V (Rev3 datasheet A000067).",
+  "keywords": "Arduino Mega 2560",
+  "datasheet": "https://docs.arduino.cc/resources/datasheets/A000067-datasheet.pdf",
+  "footprint": null,
+  "pins": [],
+  "variants": [],
+  "photos": [],
+  "model3d": null,
+  "sources": [
+   {
+    "label": "Arduino — fiche technique Mega 2560 Rev3 (A000067)",
+    "url": "https://docs.arduino.cc/resources/datasheets/A000067-datasheet.pdf"
+   }
+  ],
+  "board": "arduino-mega-2560"
+ },
+ {
+  "key": "eq-due",
+  "model": "Arduino Due",
+  "manufacturer": "Arduino",
+  "manufacturer_source": "fiche officielle du fabricant",
+  "discipline": "cartes",
+  "category": "Cartes de développement",
+  "subcategory": "Arduino (ARM)",
+  "code": "MCU",
+  "description_en": "Atmel SAM3X8E Arm Cortex-M3 at 84 MHz, 512 KB flash, 96 KB SRAM, 54 digital I/O, 12 analog inputs, 4 UARTs, USB OTG; I/O pins tolerate 3.3 V maximum (datasheet A000062).",
+  "keywords": "Arduino Due",
+  "datasheet": "https://docs.arduino.cc/resources/datasheets/A000062-datasheet.pdf",
+  "footprint": null,
+  "pins": [],
+  "variants": [],
+  "photos": [],
+  "model3d": null,
+  "sources": [
+   {
+    "label": "Arduino — fiche technique Due (A000062)",
+    "url": "https://docs.arduino.cc/resources/datasheets/A000062-datasheet.pdf"
+   }
+  ]
+ },
+ {
+  "key": "eq-bbb",
+  "model": "BeagleBone Black",
+  "manufacturer": "BeagleBoard.org",
+  "manufacturer_source": "fiche officielle du fabricant",
+  "discipline": "cartes",
+  "category": "Cartes de développement",
+  "subcategory": "Ordinateurs monocartes",
+  "code": "MCU",
+  "description_en": "Single-board computer documented in the BeagleBone Black System Reference Manual (BeagleBoard.org Foundation).",
+  "keywords": "BeagleBone Black",
+  "datasheet": "https://docs.beagleboard.org/beaglebone-black.pdf",
+  "footprint": null,
+  "pins": [],
+  "variants": [],
+  "photos": [],
+  "model3d": null,
+  "sources": [
+   {
+    "label": "BeagleBoard.org — BeagleBone Black System Reference Manual",
+    "url": "https://docs.beagleboard.org/beaglebone-black.pdf"
+   }
+  ]
+ },
+ {
+  "key": "eq-nodemcu-devkit09",
+  "model": "NodeMCU DEVKIT 0.9",
+  "manufacturer": "NodeMCU (matériel libre)",
+  "manufacturer_source": "fiche officielle du fabricant",
+  "discipline": "cartes",
+  "category": "Cartes de développement",
+  "subcategory": "Espressif (ESP8266)",
+  "code": "MCU",
+  "description_en": "Open-hardware development kit for the NodeMCU firmware, ESP-12 core (4 MB flash version); design files (Gerber, documents) published in the project repository. Successor: NodeMCU DEVKIT V1.0.",
+  "keywords": "NodeMCU DEVKIT 0.9",
+  "datasheet": "https://github.com/nodemcu/nodemcu-devkit",
+  "footprint": null,
+  "pins": [],
+  "variants": [],
+  "photos": [],
+  "model3d": null,
+  "sources": [
+   {
+    "label": "NodeMCU — dépôt du matériel libre nodemcu-devkit",
+    "url": "https://github.com/nodemcu/nodemcu-devkit"
+   }
+  ]
+ },
+ {
+  "key": "eq-abb-sh201-b6",
+  "model": "SH201-B6",
+  "manufacturer": "ABB",
+  "manufacturer_source": "fiche officielle du fabricant",
+  "discipline": "electrique",
+  "category": "Protection",
+  "subcategory": "Disjoncteurs modulaires",
+  "code": "QF",
+  "description_en": "Miniature circuit breaker, 1 pole, B characteristic, 6 A, 230 V AC, 6 kA short-circuit capacity (230/400 V AC), IEC/EN 60898-1, DIN rail, 17.5 mm wide (ABB product page, order code 2CDS211001R0065).",
+  "keywords": "SH201-B6",
+  "datasheet": "https://new.abb.com/products/2CDS211001R0065/sh201-b6",
+  "footprint": null,
+  "pins": [],
+  "variants": [],
+  "photos": [],
+  "model3d": null,
+  "sources": [
+   {
+    "label": "ABB — fiche produit SH201-B6 (2CDS211001R0065)",
+    "url": "https://new.abb.com/products/2CDS211001R0065/sh201-b6"
+   }
+  ]
+ },
+ {
+  "key": "eq-abb-esb20-20",
+  "model": "ESB20-20",
+  "manufacturer": "ABB",
+  "manufacturer_source": "fiche officielle du fabricant",
+  "discipline": "electrique",
+  "category": "Commande",
+  "subcategory": "Contacteurs modulaires",
+  "code": "KM",
+  "description_en": "Installation contactor for DIN rail, 2 normally open contacts, 20 A (AC-1), AC-operated coil; order codes GHE3211102R0001 (24 V) and GHE3211102R0006 (230 V) per ABB catalogue.",
+  "keywords": "ESB20-20",
+  "datasheet": "https://library.e.abb.com/public/40c0f27cf09628a0c12579490053d9fc/1SBC103001_C0202_ESB%20InstallationContactors_BR.pdf",
+  "footprint": null,
+  "pins": [],
+  "variants": [],
+  "photos": [],
+  "model3d": null,
+  "sources": [
+   {
+    "label": "ABB — catalogue technique des contacteurs d'installation ESB",
+    "url": "https://library.e.abb.com/public/40c0f27cf09628a0c12579490053d9fc/1SBC103001_C0202_ESB%20InstallationContactors_BR.pdf"
+   }
+  ]
+ },
+ {
+  "key": "eq-hp-34401a",
+  "model": "34401A",
+  "manufacturer": "Hewlett-Packard (Keysight)",
+  "manufacturer_source": "fiche officielle du fabricant",
+  "discipline": "instrumentation",
+  "category": "Appareils de mesure",
+  "subcategory": "Multimètres de table",
+  "code": "PV",
+  "description_en": "6½-digit bench digital multimeter (discontinued in 2016, replaced by the Keysight 34461A); specifications in the Keysight data sheet 5968-0162.",
+  "keywords": "34401A",
+  "datasheet": "https://www.keysight.com/us/en/assets/7018-06774/data-sheets-archived/5968-0162.pdf",
+  "footprint": null,
+  "pins": [],
+  "variants": [],
+  "photos": [],
+  "model3d": null,
+  "sources": [
+   {
+    "label": "Keysight — fiche technique 34401A (5968-0162)",
+    "url": "https://www.keysight.com/us/en/assets/7018-06774/data-sheets-archived/5968-0162.pdf"
+   }
+  ]
+ },
+ {
+  "key": "eq-keithley-2100",
+  "model": "2100",
+  "manufacturer": "Keithley (Tektronix)",
+  "manufacturer_source": "fiche officielle du fabricant",
+  "discipline": "instrumentation",
+  "category": "Appareils de mesure",
+  "subcategory": "Multimètres de table",
+  "code": "PV",
+  "description_en": "6½-digit digital multimeter with USB interface, 11 measurement functions and 8 math functions (Keithley data sheet).",
+  "keywords": "2100",
+  "datasheet": "https://download.tek.com/datasheet/2100.pdf",
+  "footprint": null,
+  "pins": [],
+  "variants": [],
+  "photos": [],
+  "model3d": null,
+  "sources": [
+   {
+    "label": "Keithley / Tektronix — fiche technique Model 2100",
+    "url": "https://download.tek.com/datasheet/2100.pdf"
+   }
+  ]
  }
 ]
