@@ -18,7 +18,7 @@ En ligne : https://xamxam-lab.onrender.com (Render, plan free, déploiement auto
   planche dans TP et éditeur (SheetView) ; photos marketplace (MediaManager sur l'annonce) ; photos proposées sur la bibliothèque
   (migration 0029, src/server/component-photos.ts, modération admin) ; comptes de test masqués + purge admin.
 - 02/12 FAIT : récolte des photos d'équipements terminée et validée (43 photos publiées, refus motivés) ; planches unifilaires (tableau, PV autonome, PV réseau) et pneumatique ISO 1219 (src/lib/schematics/planches.ts).
-- RESTE :   d'équipements (Wikimedia limite le débit, 11 catégories restantes) ; purge en production à lancer par l'administrateur.
+- RESTE : purge des comptes de test en production (action de l'administrateur) ; vérification en production des nouveautés du 01-02/12.
 
 ## ORDRE GÉNÉRAL DE FINALISATION (30/11) — PLAN DE TRAVAIL ET POINT DE REPRISE
 Consigne : finaliser réellement toutes les exigences (cahier des charges initial + tous les prompts), lot par lot,
