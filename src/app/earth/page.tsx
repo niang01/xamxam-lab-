@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useT } from "@/components/providers";
 import { Btn, Card, ErrorBox, Field, Input, LineChart, Nature, Page, Select, Unavailable } from "@/components/ui";
 import { api } from "@/lib/client/api";
+import { Sentinel2Ndvi } from "@/components/earth/Sentinel2Ndvi";
 
 type Geo = { source: string; nature: "modelled" | "prediction"; resolution: string; period: string; fetched_at: string; url: string; parameters: Record<string, { label: string; unit: string; values: { period: string; value: number | null }[] }> };
 
@@ -77,9 +78,10 @@ export default function Earth() {
         <p className="mt-1 text-xs text-[var(--fg-3)]">{t("earth.forecastNote")}</p>
         {res.fc && <div className="mt-3"><GeoView g={res.fc} /></div>}
       </Card>
+      <Card title={t("s2.title")} testId="s2-card"><Sentinel2Ndvi lat={loc.lat} lon={loc.lon} /></Card>
       <div className="grid gap-3 md:grid-cols-2">
         <Unavailable title="NASA GIBS · MODIS · Landsat (cartographie)" reason={t("earth.gibsReason")} phase={7} />
-        <Unavailable title="SMAP · NDVI Sentinel-2" reason={t("earth.smapReason")} phase={7} />
+        <Unavailable title="SMAP (humidité du sol)" reason={t("earth.smapReason")} phase={7} />
       </div>
     </Page>
   );

@@ -91,7 +91,8 @@ CI GitHub : verte au commit `733bb65`, échecs intermittents corrigés depuis (a
 | Commandes de vol MAVLink, SITL PX4/ArduPilot | ABSENT | commandes uniquement proposées et confirmées par une personne (Command Center) ; pas de SITL ici |
 | Collaboration : visioconférence | INCOMPLET | fonctionne en réseau local ; serveur TURN requis entre réseaux |
 | Édition simultanée (CRDT), tableau blanc | FONCTIONNEL | Yjs : convergence de modifications concurrentes (auto), droits, compactage ; parcours à deux navigateurs (e2e) — 01/12 |
-| NASA GIBS, SMAP, NDVI Sentinel-2 | ABSENT | GIBS : hôte bloqué par le proxy de l'environnement de travail (non testable ici) ; SMAP : compte NASA Earthdata ; Sentinel-2 : accès Copernicus / Planetary Computer |
+| NDVI Sentinel-2 | FONCTIONNEL | 02/12 : catalogue STAC Earth Search + images COG AWS Open Data (sans compte) ; lecture par requêtes Range, masque SCL, statistiques ; **recoupé avec GDAL/rasterio** (moyenne 0,26409 et médiane 0,23066 identiques sur 2 601 pixels) ; UTM recoupé avec pyproj (< 2 mm) ; auto (8) + e2e réel ; outil d'Aláji |
+| NASA GIBS, SMAP | ABSENT | GIBS : hôte bloqué par le proxy de l'environnement de travail (non testable ici) ; SMAP : compte NASA Earthdata (gratuit) à créer par l'exploitant |
 | Classes virtuelles planifiées | FONCTIONNEL | planification, notification, salle ouverte pendant la séance, .ics (auto) ; vidéo formateur–apprenant (e2e) ; entre réseaux : TURN requis — 01/12 |
 | Notifications push (Web Push) | FONCTIONNEL | chiffrement RFC 8291 et signature VAPID vérifiés indépendamment (auto) ; carte des Paramètres (e2e) ; réception sur un appareil réel : À TESTER — 01/12 |
 | BLE (Web Bluetooth), LoRa | ABSENT | matériel requis |

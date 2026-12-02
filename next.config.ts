@@ -39,7 +39,7 @@ const asHeaders = (map: Record<string, string>) => Object.entries(map).map(([key
 const config: NextConfig = {
   poweredByHeader: false,
   // Base embarquée (WebAssembly), pilote PostgreSQL et agent HTTP : chargés tels quels par Node.
-  serverExternalPackages: ["@electric-sql/pglite", "pg", "undici"],
+  serverExternalPackages: ["@electric-sql/pglite", "pg", "undici", "geotiff"],
   turbopack: {
     root: __dirname,
     rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } },

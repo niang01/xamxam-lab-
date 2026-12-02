@@ -12,6 +12,7 @@ import { CALCS, CALC_KINDS, runCalc } from "../calc";
 import { simulateGraph } from "../simulate";
 import { analysisSchema, graphSchema } from "../schemas";
 import { powerClimatology, meteomaticsForecast } from "../integrations/geo";
+import { ndviAt, searchScenes } from "../integrations/sentinel2";
 import { proposeCommand } from "../iot";
 import { projectRole } from "../access";
 import type { DeviceRow } from "../access";
@@ -113,6 +114,16 @@ export const TOOLS = {
     description: "Climatologie mensuelle NASA POWER (irradiation globale horizontale kWh/m²/j, températures) d'un point. Donnée MODÉLISÉE à échelle régionale.", effect: "read",
     schema: z.object({ lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180) }),
     run: async (i) => powerClimatology(i.lat, i.lon, ["ALLSKY_SFC_SW_DWN", "T2M_MAX", "T2M_MIN"]),
+  }),
+  get_ndvi_sentinel2: tool({
+    description: "NDVI Sentinel-2 L2A (Copernicus) autour d'un point : dernière scène de la période sous le taux de nuages donné, statistiques CALCULÉES sur les réflectances (pixels nuageux exclus selon la classification SCL). Mention obligatoire : données Copernicus Sentinel modifiées.", effect: "read",
+    schema: z.object({ lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180), from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), max_cloud: z.number().min(0).max(100).default(20), half_m: z.number().min(50).max(2500).default(250) }),
+    run: async (i) => {
+      const scenes = await searchScenes(i.lat, i.lon, i.from, i.to, i.max_cloud);
+      if (!scenes.length) return { scene: null, reason: "Aucune scène sur la période sous ce taux de nuages" };
+      const r = await ndviAt(scenes[0].id, i.lat, i.lon, i.half_m);
+      return { scene: r.scene, stats: r.stats, attribution: r.attribution, source: r.source, other_scenes: scenes.length - 1 };
+    },
   }),
   get_weather_forecast: tool({
     description: "Prévisions journalières Meteomatics (PRÉDICTIONS) d'un point, 1 à 10 jours.", effect: "read",
