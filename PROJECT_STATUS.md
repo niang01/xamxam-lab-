@@ -17,9 +17,8 @@ En ligne : https://xamxam-lab.onrender.com (Render, plan free, déploiement auto
 - FAIT : schémas développés (src/lib/schematics/developpe.ts + industriels.ts), générateurs reliés (planche + scénarios), monte-charge,
   planche dans TP et éditeur (SheetView) ; photos marketplace (MediaManager sur l'annonce) ; photos proposées sur la bibliothèque
   (migration 0029, src/server/component-photos.ts, modération admin) ; comptes de test masqués + purge admin.
-- 02/12 FAIT : planches unifilaires (tableau, PV autonome, PV réseau) et pneumatique ISO 1219 (src/lib/schematics/planches.ts).
-- RESTE : récolte des photos libres
-  d'équipements (Wikimedia limite le débit, 11 catégories restantes) ; purge en production à lancer par l'administrateur.
+- 02/12 FAIT : récolte des photos d'équipements terminée et validée (43 photos publiées, refus motivés) ; planches unifilaires (tableau, PV autonome, PV réseau) et pneumatique ISO 1219 (src/lib/schematics/planches.ts).
+- RESTE :   d'équipements (Wikimedia limite le débit, 11 catégories restantes) ; purge en production à lancer par l'administrateur.
 
 ## ORDRE GÉNÉRAL DE FINALISATION (30/11) — PLAN DE TRAVAIL ET POINT DE REPRISE
 Consigne : finaliser réellement toutes les exigences (cahier des charges initial + tous les prompts), lot par lot,

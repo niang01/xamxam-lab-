@@ -558,5 +558,47 @@
    "h": 276,
    "validation": "Contrôle visuel 01/12/2026 : multimètre de table Keithley ; titre « Keithley 2100 6-and-a-half Digit Multimeter »"
   }
+ ],
+ "kicad-interface-usb-ch340c": [
+  {
+   "file": "eq-ch340-4.webp",
+   "title": "WCH CH340C IC.png",
+   "author": "SparkFun Electronics",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:WCH_CH340C_IC.png",
+   "description": "1=Information about the IC: http://www.wch-ic.com/products/CH340.html (note this is not the source of the image)",
+   "w": 223,
+   "h": 151,
+   "validation": "Contrôle visuel 02/12/2026 : marquage « WCH CH340C » lisible sur le boîtier"
+  }
+ ],
+ "kicad-interface-usb-ch340e": [
+  {
+   "file": "eq-ch340-3.webp",
+   "title": "USB to Serial IC - CH340E (10 Pack).jpg",
+   "author": "SparkFun Electronics",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:USB_to_Serial_IC_-_CH340E_(10_Pack).jpg",
+   "description": "en|1=The USB to Serial CH340E IC is a USB bus conversion chip, it can realize USB to UART interface or USB to printer interface. In serial UART mode, CH340E provides common MODEM liaison signal, used ",
+   "w": 500,
+   "h": 500,
+   "validation": "Contrôle visuel 02/12/2026 : marquage « 340E » et logo WCH lisibles (boîtier MSOP-10) ; titre « CH340E »"
+  }
+ ],
+ "kicad-interface-usb-ch340g": [
+  {
+   "file": "eq-ch340-5.webp",
+   "title": "Wemos LoLin NodeMCU V3 - WCH CH340G-2877.jpg",
+   "author": "User:Raymond/author",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Wemos_LoLin_NodeMCU_V3_-_WCH_CH340G-2877.jpg",
+   "description": "",
+   "w": 500,
+   "h": 375,
+   "validation": "Contrôle visuel 02/12/2026 : marquage « WCH CH340G » lisible"
+  }
  ]
 }

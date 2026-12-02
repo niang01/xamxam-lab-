@@ -39,9 +39,9 @@ CI GitHub : verte au commit `733bb65`, échecs intermittents corrigés depuis (a
 ## Lot 4 — Les 605 références
 | Exigence | Statut | Preuve |
 |---|---|---|
-| Photos validées une par une | EN COURS | 42 composants et 23 catégories d'équipements contrôlés sur planches : 40 photos publiées (marquage lu ou titre exact), refus motivés consignés (`data/catalogue/photos-validation.json`, test) ; récolte freinée par Wikimedia (HTTP 429) |
+| Photos validées une par une | INCOMPLET | Récolte terminée (02/12) : 42 composants et 37 catégories d'équipements contrôlés sur planches ; **43 photos publiées** (marquage lu ou titre exact, ex. CH340C/E/G), refus motivés consignés pour chaque catégorie (`data/catalogue/photos-validation.json`, test). Les autres références restent sans photo libre vérifiable ; les membres peuvent en proposer (modération). Photos de fabricants non reprises (droit d'auteur) |
 | Fiches techniques | FONCTIONNEL | 605/605 avec lien fourni par KiCad (disponibilité des liens non vérifiée) |
-| Références hors KiCad (équipements) | INCOMPLET | 12 équipements ajoutés le 01/12 (cartes Raspberry Pi, Arduino, BeagleBone, NodeMCU ; disjoncteur et contacteur ABB ; multimètres HP et Keithley) : fiches officielles vérifiées, photos validées ; 11 catégories d'équipements encore en récolte |
+| Références hors KiCad (équipements) | INCOMPLET | 12 équipements ajoutés le 01/12 (cartes Raspberry Pi, Arduino, BeagleBone, NodeMCU ; disjoncteur et contacteur ABB ; multimètres HP et Keithley) : fiches officielles vérifiées, photos validées ; récolte des catégories terminée le 02/12 |
 | Photos proposées par les membres (bibliothèque) et photos d'annonces (marketplace), fichier ou caméra | FONCTIONNEL | auto (4) + e2e ordinateur et Pixel 7 (caméra simulée) — 01/12 ; publication après modération |
 | Bilan par filière | FONCTIONNEL | `docs/CATALOGUE_BILAN.md` (généré) : 6 filières sans référence (mécanique, génie civil, froid, plomberie, santé, développement web) |
 

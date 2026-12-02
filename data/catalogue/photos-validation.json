@@ -372,5 +372,79 @@
  "eq-pump": {
   "accept": [],
   "reject": "Fabricant et modèle exacts non identifiables à partir des titres"
+ },
+ "kicad-interface-usb-ch340c": {
+  "accept": [
+   4
+  ],
+  "reason": "Contrôle visuel 02/12/2026 : marquage « WCH CH340C » lisible sur le boîtier"
+ },
+ "kicad-interface-usb-ch340e": {
+  "accept": [
+   3
+  ],
+  "reason": "Contrôle visuel 02/12/2026 : marquage « 340E » et logo WCH lisibles (boîtier MSOP-10) ; titre « CH340E »"
+ },
+ "kicad-interface-usb-ch340g": {
+  "accept": [
+   5
+  ],
+  "reason": "Contrôle visuel 02/12/2026 : marquage « WCH CH340G » lisible"
+ },
+ "eq-ch340": {
+  "accept": [],
+  "reject": "Catégorie générique : CH340C, CH340E et CH340G retenus sous leurs références exactes ; 1 : carte ESP32-C3 (autre produit)"
+ },
+ "eq-lm1117": {
+  "accept": [],
+  "reject": "AMS1117 photographié en version 2,5 V (absente du catalogue : 3,3 V et 5,0 V seulement) ; LD1117AV33 en boîtier TO-220 ≠ LD1117S33TR (SOT-223) ; autres fabricants hors catalogue"
+ },
+ "eq-uln2003": {
+  "accept": [],
+  "reject": "Aucune référence ULN2003 au catalogue : photos non associées"
+ },
+ "eq-2n2222": {
+  "accept": [],
+  "reject": "Aucune référence 2N2222 au catalogue : photos non associées"
+ },
+ "eq-nodemcu": {
+  "accept": [],
+  "reject": "Catégorie générique : NodeMCU DEVKIT 0.9 retenu sous sa référence ; les autres photos montrent d'autres versions ou des schémas"
+ },
+ "eq-bluepill": {
+  "accept": [],
+  "reject": "Aucune référence de carte Blue Pill au catalogue (seulement la puce STM32F103) : photos de cartes non associées à la puce"
+ },
+ "eq-beagle": {
+  "accept": [],
+  "reject": "Catégorie générique : BeagleBone Black retenue sous sa référence ; BeagleBoard d'origine absente du catalogue"
+ },
+ "eq-charge": {
+  "accept": [],
+  "reject": "Régulateurs de charge sans marque ni modèle lisibles"
+ },
+ "eq-kaeser": {
+  "accept": [],
+  "reject": "Modèles de compresseurs Kaeser sans fiche au catalogue"
+ },
+ "eq-refcomp": {
+  "accept": [],
+  "reject": "Compresseurs frigorifiques sans modèle identifiable"
+ },
+ "eq-oxi": {
+  "accept": [],
+  "reject": "Oxymètres sans référence au catalogue"
+ },
+ "eq-switch": {
+  "accept": [],
+  "reject": "Commutateurs réseau sans référence au catalogue"
+ },
+ "eq-pressure": {
+  "accept": [],
+  "reject": "Pressostats sans référence au catalogue"
+ },
+ "eq-float": {
+  "accept": [],
+  "reject": "Interrupteurs à flotteur sans fabricant ni modèle ; 1 : photo sans rapport (insecte)"
  }
 }
