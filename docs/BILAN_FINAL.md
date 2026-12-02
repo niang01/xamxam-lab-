@@ -61,7 +61,7 @@ CI GitHub : verte au commit `733bb65`, échecs intermittents corrigés depuis (a
 | Export IFC4 | VALIDÉ | réf. ifcopenshell : schéma et règles EXPRESS sans erreur, volumes recalculés = métré ; e2e + prod. |
 | Export DXF | VALIDÉ | réf. ezdxf (audit sans erreur) ; e2e + prod. |
 | DWG, STEP | ABSENT | non proposés : aucune implémentation libre vérifiable |
-| Schémas développés (puissance + commande, conventions du cours) : démarrage direct, inverseur, étoile-triangle, monte-charge, va-et-vient, télérupteur | FONCTIONNEL | simulateur de commande : scénarios vérifiés (auto) ; planche dans les TP et l'éditeur, export SVG (e2e) — 01/12. Autres filières (unifilaires PV, pneumatique ISO 1219) : conventions à revoir, INCOMPLET |
+| Schémas développés (puissance + commande, conventions du cours) : démarrage direct, inverseur, étoile-triangle, monte-charge, va-et-vient, télérupteur | FONCTIONNEL | simulateur de commande : scénarios vérifiés (auto) ; planche dans les TP et l'éditeur, export SVG (e2e) — 01/12. Unifilaires (tableau, PV autonome, PV réseau, CEI 60617) et pneumatique (ISO 1219-1/-2) : planches ajoutées le 02/12 (auto + e2e) |
 | Espaces par filière | VALIDÉ | `/espaces`, liens vérifiés (auto) + e2e + prod. ; « Développement web et mobile » : outil spécialisé non disponible (affiché) |
 
 ## Lot 7 — Projets de A à Z

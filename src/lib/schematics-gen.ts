@@ -8,6 +8,7 @@
  */
 import type { Block, Diagram } from "./diagram";
 import { runScenario, type Control, type El, type Sheet } from "./schematics/developpe";
+import type { SLNode } from "./schematics/planches";
 import { INDUSTRIAL } from "./schematics/industriels";
 
 export interface GenParam { key: string; label: string; unit: string; type: "number" | "int" | "text"; default: number | string; min?: number; max?: number }
@@ -171,7 +172,13 @@ export const GENERATORS: Generator[] = [
         closed.push([`QF${i + 1}.1`, `QF${i + 1}.2`]);
       });
       const d = g.out("electrique");
+      // Planche unifilaire : arrivée → appareil général → différentiels (jeu de barres) → départs
+      const groups: SLNode[] = Array.from({ length: nR }, (_, r) => ({ sym: "rcd", tag: `Q${r + 1}0`, text: [`${p.idn} mA`], wires: 2,
+        children: circuits.map((c, i) => ({ c, i })).filter(({ i }) => i % nR === r).map(({ c, i }) => ({ sym: "breaker" as const, tag: `Q${r + 1}${i + 1}`, text: c.inA ? [`${c.inA} A`] : [], wires: 2,
+          children: [{ sym: "load" as const, tag: `C${i + 1}`, text: [c.name, ...(c.s ? [`${c.s} mm²`] : [])], wires: 2 }] })) }));
+      const single: SLNode = { sym: "network", tag: "Réseau", text: ["Arrivée (après compteur)"], children: [{ sym: "breaker", tag: "Q0", text: ["Appareil général", `${p.main} A`], wires: 2, children: groups }] };
       return {
+        sheet: { title: `Schéma unifilaire du tableau — ${circuits.length} départ(s)`, subtitle: `Q0 appareil général ${p.main} A · ${nR} interrupteur(s) différentiel(s) ${p.idn} mA · départs : calibre et section saisis`, single },
         diagram: d, title: `Unifilaire — ${circuits.length} départ(s), ${nR} différentiel(s)`,
         description: [`Arrivée → appareil général ${p.main} A → ${nR} interrupteur(s) différentiel(s) ${p.idn} mA → ${circuits.length} départ(s).`, "Calibres et sections issus de l'étude « Installation électrique » (Logiciels de dimensionnement)."],
         checks: [
@@ -285,7 +292,17 @@ export const GENERATORS: Generator[] = [
       g.w("BAT.+", "INV.DC+"); g.w("BAT.−", "INV.DC−"); g.w("INV.L", "TD.L"); g.w("INV.N", "TD.N");
       const d = g.out("solaire");
       const closed: [string, string][] = [...Array.from({ length: n }, (_, i) => [`CDC.E${i + 1}+`, "CDC.S+"] as [string, string]), ["MPPT.PV+", "MPPT.BAT+"], ["FB.1", "FB.2"]];
+      const pvSingle: SLNode = { sym: "pv", tag: "PV", text: [`${n} chaîne(s) × ${p.modules} module(s)`], children: [
+        { sym: "fuse", tag: "F-DC", text: ["Protection des chaînes (gPV)"], wires: 2, dc: true, children: [
+          { sym: "switch", tag: "Q1-DC", text: ["Sectionneur DC"], wires: 2, dc: true, children: [
+            { sym: "surge", tag: "F2-DC", text: ["Parafoudre DC"], wires: 2, dc: true },
+            { sym: "mppt", tag: "U1", text: ["Régulateur MPPT"], wires: 2, dc: true, children: [
+              { sym: "fuse", tag: "F-BAT", text: ["Protection batterie"], wires: 2, dc: true, children: [
+                { sym: "battery", tag: "GB1", text: ["Parc de batteries"], wires: 2, dc: true },
+                { sym: "inverter", tag: "U2", text: ["Onduleur autonome"], wires: 2, dc: true, children: [
+                  { sym: "breaker", tag: "Q-AC", text: ["Tableau AC"], wires: 2, children: [{ sym: "load", tag: "TD", text: ["Départs AC"], wires: 2 }] }] }] }] }] }] }] };
       return {
+        sheet: { title: `Schéma unifilaire — installation photovoltaïque autonome`, subtitle: `${n} chaîne(s) de ${p.modules} module(s) · coffret DC · régulateur MPPT · batteries · onduleur · tableau AC — calibres selon fiches et norme`, single: pvSingle },
         diagram: d, title: `Unifilaire PV autonome — ${n} chaîne(s) de ${p.modules} module(s)`,
         description: [`${n} chaîne(s) de ${p.modules} module(s) → coffret DC → régulateur MPPT → batteries → onduleur → tableau AC.`, "Dimensionnement des chaînes (tensions à froid, plage MPPT), des batteries et de la production : Solar Energy Lab ; évolution de l'état de charge : Studio 4D."],
         checks: [
@@ -369,7 +386,17 @@ export const GENERATORS: Generator[] = [
       g.w("CDC.S+", "INV.DC+"); g.w("CDC.S−", "INV.DC−"); g.w("INV.L", "CAC.L"); g.w("INV.N", "CAC.N"); g.w("CAC.L'", "CPT.L"); g.w("CAC.N'", "CPT.N"); g.w("CPT.L'", "NET.L"); g.w("CPT.N'", "NET.N"); g.w("INV.PE", "PE.PE", "PE");
       const d = g.out("solaire");
       const closed: [string, string][] = [...Array.from({ length: n }, (_, i) => [`CDC.E${i + 1}+`, "CDC.S+"] as [string, string]), ["INV.DC+", "INV.L"], ["CAC.L", "CAC.L'"], ["CPT.L", "CPT.L'"]];
+      const gridSingle: SLNode = { sym: "pv", tag: "PV", text: [`${n} chaîne(s) × ${p.modules} module(s)`], children: [
+        { sym: "fuse", tag: "F-DC", text: ["Protection des chaînes"], wires: 2, dc: true, children: [
+          { sym: "switch", tag: "Q-DC", text: ["Sectionneur DC"], wires: 2, dc: true, children: [
+            { sym: "surge", tag: "F2-DC", text: ["Parafoudre DC"], wires: 2, dc: true },
+            { sym: "inverter", tag: "U1", text: ["Onduleur réseau", "(découplage)"], wires: 2, dc: true, children: [
+              { sym: "breaker", tag: "Q-AC", text: ["Disjoncteur AC"], wires: 2, children: [
+                { sym: "rcd", tag: "Q2-AC", text: ["Différentiel"], wires: 2, children: [
+                  { sym: "surge", tag: "F2-AC", text: ["Parafoudre AC"], wires: 2 },
+                  { sym: "meter", tag: "P1", text: ["Compteur de production"], wires: 2, children: [{ sym: "network", tag: "Réseau", text: ["Point de livraison"], wires: 2 }] }] }] }] }] }] }] };
       return {
+        sheet: { title: "Schéma unifilaire — photovoltaïque raccordé au réseau", subtitle: `${n} chaîne(s) de ${p.modules} module(s) · coffret DC · onduleur réseau · coffret AC · compteur · réseau — protections selon norme et gestionnaire de réseau`, single: gridSingle },
         diagram: d, title: `PV raccordé au réseau — ${n} chaîne(s) de ${p.modules} module(s)`,
         description: [`${n} chaîne(s) → coffret DC → onduleur réseau → coffret AC → compteur → réseau.`,
           voc > 0 ? `Tension à vide d'une chaîne aux conditions STC : ${p.modules} × ${voc} V = ${(Math.round(num(p, "modules")) * voc).toFixed(1)} V (calcul) — la tension à froid, plus élevée, se calcule avec le coefficient de température de la fiche (Solar Energy Lab).` : "Voc du module non renseigné : tension de chaîne non calculée."],
@@ -468,18 +495,29 @@ export const GENERATORS: Generator[] = [
     },
   },
   {
-    kind: "pneumatique_verin", title: "Circuit pneumatique : vérin double effet et distributeur 5/2", discipline: "mecanique", params: [],
+    kind: "pneumatique_verin", title: "Circuit pneumatique : vérin double effet, distributeur 5/2 et réducteurs de débit (ISO 1219)", discipline: "mecanique", params: [],
     build: () => {
       const g = new G();
-      g.add({ id: "SRC", name: "Source d'air comprimé", symbol: "P", label: "P0", pins: ["sortie"], x: -320, y: 0 });
+      g.add({ id: "SRC", name: "Source d'air comprimé", symbol: "P", label: "0P1", pins: ["sortie"], x: -320, y: 0 });
       g.add({ id: "FRL", name: "Unité de conditionnement (filtre, régulateur, lubrificateur)", symbol: "FRL", label: "0Z1", pins: ["entrée", "sortie"], x: -100, y: 0 });
       g.add({ id: "DV", name: "Distributeur 5/2 bistable", symbol: "DV", label: "1V1", pins: ["1 (P)", "2 (B)", "4 (A)", "3 (R)", "5 (S)"], x: 140, y: 0 });
-      g.add({ id: "CY", name: "Vérin double effet", symbol: "CY", label: "1A1", pins: ["chambre arrière", "chambre avant"], x: 400, y: 0 });
-      g.add({ id: "S1", name: "Capteur fin de course rentré", symbol: "SQ", label: "1S1", pins: ["COM", "NO"], x: 400, y: -180 });
-      g.add({ id: "S2", name: "Capteur fin de course sorti", symbol: "SQ", label: "1S2", pins: ["COM", "NO"], x: 600, y: -180 });
-      g.w("SRC.sortie", "FRL.entrée"); g.w("FRL.sortie", "DV.1 (P)"); g.w("DV.4 (A)", "CY.chambre arrière"); g.w("DV.2 (B)", "CY.chambre avant");
+      g.add({ id: "RA", name: "Réducteur de débit unidirectionnel (orifice A)", symbol: "RD", label: "1V2", pins: ["entrée", "sortie"], x: 300, y: -90 });
+      g.add({ id: "RB", name: "Réducteur de débit unidirectionnel (orifice B)", symbol: "RD", label: "1V3", pins: ["entrée", "sortie"], x: 300, y: 90 });
+      g.add({ id: "CY", name: "Vérin double effet", symbol: "CY", label: "1A1", pins: ["chambre arrière", "chambre avant"], x: 480, y: 0 });
+      g.add({ id: "S1", name: "Capteur fin de course rentré", symbol: "SQ", label: "1S1", pins: ["COM", "NO"], x: 480, y: -180 });
+      g.add({ id: "S2", name: "Capteur fin de course sorti", symbol: "SQ", label: "1S2", pins: ["COM", "NO"], x: 680, y: -180 });
+      g.w("SRC.sortie", "FRL.entrée"); g.w("FRL.sortie", "DV.1 (P)"); g.w("DV.4 (A)", "RA.entrée"); g.w("RA.sortie", "CY.chambre arrière"); g.w("DV.2 (B)", "RB.entrée"); g.w("RB.sortie", "CY.chambre avant");
       const d = g.out("mecanique");
-      return { diagram: d, title: "Vérin double effet commandé par distributeur 5/2", description: ["Position 14 : P → A, la tige sort ; position 12 : P → B, la tige rentre ; échappements R et S.", "Force du vérin : Mechanical Lab (cylinder)."], checks: [{ ok: conducts(d, "SRC.sortie", "CY.chambre arrière", [["FRL.entrée", "FRL.sortie"], ["DV.1 (P)", "DV.4 (A)"]]) && conducts(d, "SRC.sortie", "CY.chambre avant", [["FRL.entrée", "FRL.sortie"], ["DV.1 (P)", "DV.2 (B)"]]), text: "Chaque position du distributeur alimente une chambre du vérin" }], warnings: ["Ajouter des réducteurs de débit à l'échappement pour régler la vitesse de la tige."] };
+      const flow: [string, string][] = [["FRL.entrée", "FRL.sortie"], ["RA.entrée", "RA.sortie"], ["RB.entrée", "RB.sortie"]];
+      return {
+        sheet: { title: "Vérin double effet commandé par distributeur 5/2 bistable", subtitle: "0P1 source · 0Z1 conditionnement · 1V1 distributeur 5/2 (1Y1 pilotage 14, 1Y2 pilotage 12) · 1V2, 1V3 réducteurs de débit unidirectionnels · 1A1 vérin · 1S1, 1S2 fins de course",
+          pneumatic: { cylinder: "1A1", valve: "1V1", sol14: "1Y1", sol12: "1Y2", frl: "0Z1", source: "0P1", flow: ["1V2", "1V3"], sensors: ["1S1", "1S2"] } },
+        diagram: d, title: "Vérin double effet commandé par distributeur 5/2",
+        description: ["Pilotage 14 (1Y1) : 1 → 4, la chambre arrière est alimentée, la tige sort ; 2 → 3 à l'échappement. Pilotage 12 (1Y2) : 1 → 2, la tige rentre ; 4 → 5 à l'échappement.", "Réducteurs de débit 1V2 et 1V3 : réglage de la vitesse de la tige (montage à l'échappement, clapet de contournement).", "Repérage ISO 1219-2 : 0 = alimentation, 1 = chaîne du vérin 1A1. Force du vérin : Mechanical Lab (cylinder)."],
+        checks: [{ ok: conducts(d, "SRC.sortie", "CY.chambre arrière", [...flow, ["DV.1 (P)", "DV.4 (A)"]]) && conducts(d, "SRC.sortie", "CY.chambre avant", [...flow, ["DV.1 (P)", "DV.2 (B)"]]), text: "Chaque position du distributeur alimente une chambre du vérin" },
+          { ok: !conducts(d, "SRC.sortie", "CY.chambre arrière", [["FRL.entrée", "FRL.sortie"], ["DV.1 (P)", "DV.4 (A)"], ["RB.entrée", "RB.sortie"]]), text: "Chaque chambre est alimentée à travers son réducteur de débit" }],
+        warnings: ["Pression de service, diamètre du vérin et réglage des débits : selon le cahier des charges et les fiches des appareils."],
+      };
     },
   },
   {
@@ -508,7 +546,7 @@ export function resolveParams(g: Generator, input: Record<string, unknown>): { v
   const values: Record<string, number | string> = {}; const errors: string[] = [];
   for (const p of g.params) {
     const raw = input[p.key] ?? p.default;
-    if (p.type === "text") { values[p.key] = String(raw).slice(0, 60); continue; }
+    if (p.type === "text") { values[p.key] = String(raw).slice(0, 600); continue; }
     const v = Number(String(raw).replace(",", "."));
     if (!Number.isFinite(v)) { errors.push(`${p.label} : nombre attendu`); continue; }
     if ((p.min != null && v < p.min) || (p.max != null && v > p.max)) { errors.push(`${p.label} : entre ${p.min} et ${p.max}${p.unit ? ` ${p.unit}` : ""}`); continue; }

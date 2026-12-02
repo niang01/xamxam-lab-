@@ -67,7 +67,7 @@ export default function TravauxPratiques() {
         <div className="grid gap-4 md:grid-cols-2" data-testid="schema-gallery">
           {previews.map(({ g, svg, sheet }) => (
             <Card key={g.kind} title={g.title}>
-              <div className={`${sheet ? "h-64" : "h-48"} overflow-hidden rounded border border-[var(--line)] bg-white [&>svg]:h-full [&>svg]:w-full`} data-preview={g.kind} data-sheet={sheet ? "developpe" : undefined} dangerouslySetInnerHTML={{ __html: svg }} />
+              <div className={`${sheet ? "h-64" : "h-48"} overflow-hidden rounded border border-[var(--line)] bg-white [&>svg]:h-full [&>svg]:w-full`} data-preview={g.kind} data-planche={sheet ? "1" : undefined} dangerouslySetInnerHTML={{ __html: svg }} />
               <div className="mt-2 flex flex-wrap items-center gap-2 text-xs"><Pill>{g.discipline}</Pill><span className="text-[var(--fg-3)]">{g.params.length} {t("tp.params")}</span>
                 <Link className="ml-auto rounded-lg border border-[var(--cyan)] px-2 py-1 text-[var(--cyan)]" href={`/schemas?generer=${g.kind}`}>{t("tp.openEditor")}</Link></div>
             </Card>

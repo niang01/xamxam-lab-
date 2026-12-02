@@ -1,3 +1,4 @@
+import { sheetSvg } from "@/lib/schematics/developpe";
 import { describe, expect, it } from "vitest";
 import { GENERATORS, conducts, generatorByKind, guessGenerator, motorCurrent, resolveParams } from "@/lib/schematics-gen";
 import { checkDiagram, diagramSchema } from "@/lib/diagram";
@@ -40,5 +41,19 @@ describe("Génération de schémas techniques", () => {
     expect(guessGenerator("schéma unifilaire photovoltaïque")).toBe("unifilaire_pv");
     expect(guessGenerator("schéma d'un monte-charge")).toBe("monte_charge");
     expect(guessGenerator("bonjour")).toBeNull();
+  });
+  it("planches normalisées : unifilaires (CEI 60617) et pneumatique (ISO 1219), repères et cartouche", () => {
+    const kinds: Record<string, string> = { tableau_unifilaire: "unifilaire", unifilaire_pv: "unifilaire", pv_reseau: "unifilaire", pneumatique_verin: "pneumatique", demarrage_direct: "developpe", monte_charge: "developpe" };
+    for (const [k, kind] of Object.entries(kinds)) {
+      const g = generatorByKind(k)!; const r = g.build(resolveParams(g, {}).values);
+      expect(r.sheet, k).toBeTruthy();
+      const svg = sheetSvg(r.sheet!);
+      expect(svg).toContain(`data-sheet="${kind}"`);
+    }
+    const t = generatorByKind("tableau_unifilaire")!;
+    const svg = sheetSvg(t.build(resolveParams(t, { circuits: "Éclairage/10/1.5;Prises cuisine/20/2.5;Prises séjour/16/2.5;Chauffe-eau/20/2.5", rcd: 2 }).values).sheet!);
+    for (const s of ["Q0", "Q10", "Q20", "C4", "Chauffe-eau", "30 mA", "20 A", "2.5 mm²", "CEI 60617"]) expect(svg, s).toContain(s);
+    const pn = sheetSvg(generatorByKind("pneumatique_verin")!.build({}).sheet!);
+    for (const s of ["1A1", "1V1", "1V2", "1V3", "1Y1", "1Y2", "0Z1", "0P1", ">14<", ">12<", "ISO 1219"]) expect(pn, s).toContain(s);
   });
 });

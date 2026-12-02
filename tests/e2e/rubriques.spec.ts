@@ -99,7 +99,9 @@ test("banques : cours intégrés, TP, schémas types, simulations, références 
   await expect(page.locator("[data-preview]")).toHaveCount(15);   // 10 schémas + va-et-vient, télérupteur, PV réseau, câblage automate (30/11), monte-charge (01/12)
   await expect(page.locator("[data-preview=automate_cablage]")).toHaveCount(1);
   // Schémas développés (conventions des cours : puissance verticale, commande en colonnes, cartouche)
-  await expect(page.locator("div[data-sheet=developpe]")).toHaveCount(6);
+  await expect(page.locator("[data-preview] svg[data-sheet=developpe]")).toHaveCount(6);
+  await expect(page.locator("[data-preview] svg[data-sheet=unifilaire]")).toHaveCount(3);   // tableau, PV autonome, PV réseau
+  await expect(page.locator("[data-preview=pneumatique_verin] svg[data-sheet=pneumatique]")).toHaveCount(1);
   await expect(page.locator("[data-preview=monte_charge] svg[data-sheet=developpe]")).toHaveCount(1);
   await expect(page.locator("[data-preview=demarrage_direct]")).toContainText("KM1");
   await page.click("[data-tab=simulations]");

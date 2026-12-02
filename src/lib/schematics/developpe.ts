@@ -11,6 +11,9 @@
  */
 
 // ── Modèle du circuit de commande ─────────────────────────────────────────────────────────────────────────
+import { Pen, S } from "./pen";
+import { singleLineBody, pneumaticBody, type SLNode, type Pneumatic } from "./planches";
+
 /** Actionneur d'un contact : manuel (bouton, commutateur), fin de course, thermique, ou piloté par une bobine. */
 export type Act = "push" | "switch" | "limit" | "thermal" | "aux" | "timer" | "estop";
 export type El =
@@ -104,19 +107,7 @@ export function runScenario(c: Control, actions: Action[]): { at: number; on: st
 }
 
 // ── Rendu SVG ───────────────────────────────────────────────────────────────────────────────────────────────
-const S = (n: number) => Math.round(n * 10) / 10;
 const LANE = 74, EH = 64;
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-class Pen {
-  p: string[] = [];
-  line(x1: number, y1: number, x2: number, y2: number, extra = "") { this.p.push(`<line x1="${S(x1)}" y1="${S(y1)}" x2="${S(x2)}" y2="${S(y2)}"${extra}/>`); }
-  dash(x1: number, y1: number, x2: number, y2: number) { this.line(x1, y1, x2, y2, ` stroke-dasharray="4 3"`); }
-  text(x: number, y: number, s: string, size = 10, anchor = "start", extra = "") { this.p.push(`<text x="${S(x)}" y="${S(y)}" font-size="${size}" text-anchor="${anchor}"${extra}>${esc(s)}</text>`); }
-  vtext(x: number, y: number, s: string, size = 8) { this.p.push(`<text x="${S(x)}" y="${S(y)}" font-size="${size}" text-anchor="middle" transform="rotate(-90 ${S(x)} ${S(y)})">${esc(s)}</text>`); }
-  raw(s: string) { this.p.push(s); }
-  rect(x: number, y: number, w: number, h: number, fill = "white", extra = "") { this.p.push(`<rect x="${S(x)}" y="${S(y)}" width="${S(w)}" height="${S(h)}" fill="${fill}"${extra}/>`); }
-  circle(x: number, y: number, r: number, extra = "") { this.p.push(`<circle cx="${S(x)}" cy="${S(y)}" r="${S(r)}" fill="white"${extra}/>`); }
-}
 
 /** Contact vertical (CEI 60617) entre y et y+EH : NO (lame écartée) ou NF (lame appuyée sur sa butée). */
 function drawContact(g: Pen, x: number, y: number, e: Extract<El, { k: "no" | "nc" }>) {
@@ -165,7 +156,9 @@ function drawSeries(g: Pen, x: number, y: number, l: El[], col: number, refs: Ma
   return y;
 }
 
-export interface Sheet { title: string; subtitle?: string; power?: Power; control?: Control }
+export interface Sheet { title: string; subtitle?: string; power?: Power; control?: Control; single?: SLNode; pneumatic?: Pneumatic }
+export type SheetKind = "developpe" | "unifilaire" | "pneumatique";
+export const sheetKind = (sh: Sheet): SheetKind => sh.single ? "unifilaire" : sh.pneumatic ? "pneumatique" : "developpe";
 /** Circuit de puissance triphasé, décrit par étages verticaux (au-dessus du moteur). */
 export type Stage = { k: "sect_fuse" | "breaker" | "motor_breaker" | "contactor" | "thermal"; tag: string } ;
 export interface Power { lines: string[]; stages: Stage[]; motor: { tag: string; mode: "direct" | "reversing" | "star_delta" }; reverse?: { tag2: string }; starDelta?: { star: string; delta: string } }
@@ -204,6 +197,9 @@ export function sheetSvg(sh: Sheet, meta: { date?: string; folio?: string } = {}
   const g = new Pen();
   let xRight = 40;
   const top = 104;
+  let hMax = 0;
+  if (sh.single) { g.text(50, 36, "Schéma unifilaire", 12, "start", ` font-weight="bold"`); const r = singleLineBody(g, sh.single, 40, 60); xRight = r.w; hMax = r.h; }
+  if (sh.pneumatic) { g.text(50, 36, "Schéma pneumatique", 12, "start", ` font-weight="bold"`); const r = pneumaticBody(g, sh.pneumatic, 40, 60); xRight = r.w; hMax = r.h; }
   if (sh.power) {
     const P = sh.power, x0 = 110;
     g.text(x0 + PH, 36, "Circuit de puissance", 12, "middle", ` font-weight="bold"`);
@@ -249,7 +245,6 @@ export function sheetSvg(sh: Sheet, meta: { date?: string; folio?: string } = {}
       xRight = (P.reverse ? x0 + 150 + 3 * PH : x0 + 3 * PH) + 90;
     }
   }
-  let hMax = 0;
   if (sh.control) {
     const C = sh.control, x0 = xRight + 40;
     const totalW = C.rungs.reduce((s, r) => s + width(r), 0) * LANE;
@@ -291,10 +286,11 @@ export function sheetSvg(sh: Sheet, meta: { date?: string; folio?: string } = {}
   const cart = new Pen();
   cart.text(20, H - 60, sh.title, 12, "start", ` font-weight="bold"`);
   if (sh.subtitle) cart.text(20, H - 42, sh.subtitle, 9);
-  cart.text(20, H - 15, "XAM-XAM LAB · schéma développé (symboles CEI 60617)", 9);
+  const kind = sheetKind(sh);
+  cart.text(20, H - 15, `XAM-XAM LAB · ${kind === "unifilaire" ? "schéma unifilaire (symboles CEI 60617)" : kind === "pneumatique" ? "schéma pneumatique (symboles ISO 1219-1, disposition ISO 1219-2)" : "schéma développé (symboles CEI 60617)"}`, 9);
   cart.text(W - 20, H - 15, `${meta.date ?? ""}${meta.folio ? ` · folio ${meta.folio}` : ""}`, 9, "end");
   g.p.unshift(...frame); g.p.push(...cart.p);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${S(W)} ${S(H)}" font-family="Arial, Helvetica, sans-serif" stroke="black" stroke-width="1.2" fill="black" data-sheet="developpe">`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${S(W)} ${S(H)}" font-family="Arial, Helvetica, sans-serif" stroke="black" stroke-width="1.2" fill="black" data-sheet="${kind}">`
     + `<rect width="${S(W)}" height="${S(H)}" fill="white" stroke="none"/>`
     + g.p.join("").replace(/<text /g, '<text stroke="none" ') + `</svg>`;
 }
