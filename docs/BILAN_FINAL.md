@@ -42,7 +42,7 @@ CI GitHub : verte au commit `733bb65`, échecs intermittents corrigés depuis (a
 | Photos validées une par une | INCOMPLET | Récolte terminée (02/12) : 42 composants et 37 catégories d'équipements contrôlés sur planches ; **43 photos publiées** (marquage lu ou titre exact, ex. CH340C/E/G), refus motivés consignés pour chaque catégorie (`data/catalogue/photos-validation.json`, test). Les autres références restent sans photo libre vérifiable ; les membres peuvent en proposer (modération). Photos de fabricants non reprises (droit d'auteur) |
 | Fiches techniques | FONCTIONNEL | 605/605 avec lien fourni par KiCad (disponibilité des liens non vérifiée) |
 | Références hors KiCad (équipements) | INCOMPLET | 12 équipements ajoutés le 01/12 (cartes Raspberry Pi, Arduino, BeagleBone, NodeMCU ; disjoncteur et contacteur ABB ; multimètres HP et Keithley) : fiches officielles vérifiées, photos validées ; récolte des catégories terminée le 02/12 |
-| Photos proposées par les membres (bibliothèque) et photos d'annonces (marketplace), fichier ou caméra | FONCTIONNEL | auto (4) + e2e ordinateur et Pixel 7 (caméra simulée) — 01/12 ; publication après modération |
+| Photos proposées par les membres (bibliothèque) et photos d'annonces (marketplace), fichier ou caméra | VALIDÉ | auto (4) + e2e ordinateur et Pixel 7 (caméra simulée) + prod. 02/12 (proposition, retrait, photo d'annonce, sans débordement sur téléphone) ; publication après modération (modération validée en local) |
 | Bilan par filière | FONCTIONNEL | `docs/CATALOGUE_BILAN.md` (généré) : 6 filières sans référence (mécanique, génie civil, froid, plomberie, santé, développement web) |
 
 ## Lot 5 — Logiciels de dimensionnement
@@ -61,7 +61,7 @@ CI GitHub : verte au commit `733bb65`, échecs intermittents corrigés depuis (a
 | Export IFC4 | VALIDÉ | réf. ifcopenshell : schéma et règles EXPRESS sans erreur, volumes recalculés = métré ; e2e + prod. |
 | Export DXF | VALIDÉ | réf. ezdxf (audit sans erreur) ; e2e + prod. |
 | DWG, STEP | ABSENT | non proposés : aucune implémentation libre vérifiable |
-| Schémas développés (puissance + commande, conventions du cours) : démarrage direct, inverseur, étoile-triangle, monte-charge, va-et-vient, télérupteur | FONCTIONNEL | simulateur de commande : scénarios vérifiés (auto) ; planche dans les TP et l'éditeur, export SVG (e2e) — 01/12. Unifilaires (tableau, PV autonome, PV réseau, CEI 60617) et pneumatique (ISO 1219-1/-2) : planches ajoutées le 02/12 (auto + e2e) |
+| Schémas développés (puissance + commande, conventions du cours) : démarrage direct, inverseur, étoile-triangle, monte-charge, va-et-vient, télérupteur | VALIDÉ | prod. 02/12 (planche du monte-charge, 15 schémas et 10 planches dans les TP, ordinateur et Pixel 7) ; simulateur de commande : scénarios vérifiés (auto) ; planche dans les TP et l'éditeur, export SVG (e2e) — 01/12. Unifilaires (tableau, PV autonome, PV réseau, CEI 60617) et pneumatique (ISO 1219-1/-2) : planches ajoutées le 02/12 (auto + e2e) |
 | Espaces par filière | VALIDÉ | `/espaces`, liens vérifiés (auto) + e2e + prod. ; « Développement web et mobile » : outil spécialisé non disponible (affiché) |
 
 ## Lot 7 — Projets de A à Z
