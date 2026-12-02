@@ -93,7 +93,8 @@ CI GitHub : verte au commit `733bb65`, échecs intermittents corrigés depuis (a
 | Collaboration : visioconférence | INCOMPLET | fonctionne en réseau local ; serveur TURN requis entre réseaux |
 | Édition simultanée (CRDT), tableau blanc | FONCTIONNEL | Yjs : convergence de modifications concurrentes (auto), droits, compactage ; parcours à deux navigateurs (e2e) — 01/12 |
 | NDVI Sentinel-2 | FONCTIONNEL | 02/12 : catalogue STAC Earth Search + images COG AWS Open Data (sans compte) ; lecture par requêtes Range, masque SCL, statistiques ; **recoupé avec GDAL/rasterio** (moyenne 0,26409 et médiane 0,23066 identiques sur 2 601 pixels) ; UTM recoupé avec pyproj (< 2 mm) ; auto (8) + e2e réel ; outil d'Aláji |
-| NASA GIBS, SMAP | ABSENT | GIBS : hôte bloqué par le proxy de l'environnement de travail (non testable ici) ; SMAP : compte NASA Earthdata (gratuit) à créer par l'exploitant |
+| Imagerie NASA GIBS | FONCTIONNEL | 02/12 : 11 couches vérifiées dans le GetCapabilities (VIIRS, MODIS couleurs naturelles et fausses couleurs, NDVI 8 jours, température de surface, IMERG, humidité du sol AMSR2, inondations, feux) ; requête WMS, image vide signalée, exception WMS rapportée, crédit NASA ; auto (3) + e2e réel ordinateur et Pixel 7 (hôte autorisé dans l'environnement de travail le 02/12) |
+| SMAP (données scientifiques) | ABSENT | compte NASA Earthdata (gratuit) à créer par l'exploitant ; humidité du sol AMSR2 disponible via GIBS en attendant |
 | Classes virtuelles planifiées | FONCTIONNEL | planification, notification, salle ouverte pendant la séance, .ics (auto) ; vidéo formateur–apprenant (e2e) ; entre réseaux : TURN requis — 01/12 |
 | Notifications push (Web Push) | FONCTIONNEL | chiffrement RFC 8291 et signature VAPID vérifiés indépendamment (auto) ; carte des Paramètres (e2e) ; réception sur un appareil réel : À TESTER — 01/12 |
 | BLE (Web Bluetooth), LoRa | ABSENT | matériel requis |
