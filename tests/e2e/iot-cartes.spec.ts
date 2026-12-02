@@ -29,6 +29,16 @@ test("IoT : servo, station météo DHT22/LCD, débogueur pas à pas, Mega 2560, 
   await expect(page.locator("[data-testid=sim-serial]")).toContainText("t=27.5 h=64.0");
   await page.click("[data-testid=sim-stop]");
 
+  // Écran OLED SSD1306 (bibliothèques Adafruit) : température du LM35 affichée, barre proportionnelle
+  await page.selectOption("[data-testid=sim-sketch]", "oled_temperature");
+  await page.selectOption("select[name=wb-select-part]", { label: "U1 — Capteur de température LM35" });
+  await page.fill("input[name=wb-temp]", "25");
+  await compile(); await page.click("[data-testid=sim-run]");
+  await expect(page.locator("[data-oled-on]")).toHaveAttribute("data-oled-on", "1", { timeout: 30_000 });
+  await expect(page.locator("[data-testid=sim-serial]")).toContainText(/t=2[45]\.\d/, { timeout: 30_000 });
+  await expect.poll(async () => Number(await page.locator("[data-oled-lit]").getAttribute("data-oled-lit")), { timeout: 20_000 }).toBeGreaterThan(300);
+  await page.click("[data-testid=sim-stop]");
+
   // Débogueur : clignotant, pause puis ligne suivante
   await page.selectOption("[data-testid=sim-sketch]", "clignotant");
   await compile(); await page.click("[data-testid=sim-run]");

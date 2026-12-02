@@ -141,6 +141,30 @@ void loop() {
   delay(2000);
 }
 ` },
+  { key: "oled_temperature", title: "Thermomètre : LM35 et écran OLED 128×64 I2C (SSD1306)", description: "Lit le LM35 sur A0 (10 mV/°C, référence 5 V) toutes les 500 ms et affiche la température en grands caractères sur l'écran OLED (adresse 0x3C), avec une barre proportionnelle de 0 à 50 °C.", inputs: [], outputs: [],
+    bench: { parts: [{ id: "U1", kind: "lm35", label: "U1", x: 420, y: 60 }, { id: "OLED1", kind: "oled", label: "OLED1", x: 600, y: 60, params: { addr: 60 } }],
+      links: [["U1.VS", "board:5V"], ["U1.GND", "board:GND"], ["U1.OUT", "board:A0"], ["OLED1.VCC", "board:5V"], ["OLED1.GND", "board:GND"], ["OLED1.SDA", "board:A4"], ["OLED1.SCL", "board:A5"]] },
+    source: `#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+Adafruit_SSD1306 ecran(128, 64, &Wire, -1);
+void setup() {
+  Serial.begin(9600);
+  if (!ecran.begin(SSD1306_SWITCHCAPVCC, 0x3C)) { Serial.println("ecran absent"); for (;;); }
+  ecran.setTextColor(SSD1306_WHITE);
+}
+void loop() {
+  float t = analogRead(A0) * 5.0 / 1023.0 * 100.0;   // LM35 : 10 mV/°C, référence 5 V
+  ecran.clearDisplay();
+  ecran.setTextSize(1); ecran.setCursor(0, 0); ecran.print("Temperature");
+  ecran.setTextSize(3); ecran.setCursor(0, 20); ecran.print(t, 1); ecran.print("C");
+  ecran.drawRect(0, 54, 128, 10, SSD1306_WHITE);
+  ecran.fillRect(2, 56, constrain((int)(t * 124 / 50), 0, 124), 6, SSD1306_WHITE);
+  ecran.display();
+  Serial.print("t="); Serial.println(t, 1);
+  delay(500);
+}
+` },
   { key: "pas_a_pas", title: "Moteur pas à pas 28BYJ-48 (ULN2003) : un tour dans chaque sens", description: "Séquence en demi-pas sur D8–D11 ; le nombre de pas est compté dans l'atelier. Pas par tour : voir la fiche du moteur.", inputs: [], outputs: [],
     bench: { parts: [{ id: "MPP1", kind: "stepper", label: "MPP1", x: 420, y: 60 }], links: [["MPP1.IN1", "board:D8"], ["MPP1.IN2", "board:D9"], ["MPP1.IN3", "board:D10"], ["MPP1.IN4", "board:D11"], ["MPP1.VCC", "board:5V"], ["MPP1.GND", "board:GND"]] },
     source: `const int P[4] = {8, 9, 10, 11};

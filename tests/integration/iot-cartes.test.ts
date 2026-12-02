@@ -20,8 +20,8 @@ describe.skipIf(!tc)("Atelier IoT : compilation multi-cartes et périphériques 
     const r = await build("void setup(){\n  pinMode(7,OUTPUT);\n}\nvoid loop(){\n  digitalWrite(7,HIGH);\n}\n");
     expect(r.lines!.some(([, l]) => l === 5)).toBe(true);
     expect(librariesOf("#include <LiquidCrystal_I2C.h>").libs.sort()).toEqual(["LiquidCrystal_I2C", "Wire"]);
-    const bad = await compileFor("#include <Adafruit_GFX.h>\nvoid setup(){} void loop(){}", "arduino-uno-r3");
-    expect(bad.ok).toBe(false); expect(bad.log).toMatch(/Adafruit_GFX/);
+    const bad = await compileFor("#include <FastLED.h>\nvoid setup(){} void loop(){}", "arduino-uno-r3");
+    expect(bad.ok).toBe(false); expect(bad.log).toMatch(/FastLED/);
     expect((await compileFor("void setup(){} void loop(){}", "esp32")).log).toMatch(/non disponible/);
   }, 120_000);
 
@@ -62,6 +62,43 @@ void loop(){}`);
     const st = sim.deviceState(d);
     expect(st.lines![0].trimEnd()).toBe("XAM-XAM LAB"); expect(st.lines![1]).toBe("  T=24.5 C      "); expect(st.backlight).toBe(true);
   }, 120_000);
+
+  it("écran OLED SSD1306 (bibliothèques Adafruit d'origine) : rectangle, pixel, texte, inversion", async () => {
+    expect(librariesOf("#include <Adafruit_SSD1306.h>").libs.sort()).toEqual(["Adafruit_BusIO", "Adafruit_GFX", "Adafruit_SSD1306", "SPI", "Wire"]);
+    const r = await build(`#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+Adafruit_SSD1306 ecran(128, 64, &Wire, -1);
+void setup() {
+  Serial.begin(9600);
+  if (!ecran.begin(SSD1306_SWITCHCAPVCC, 0x3C)) { Serial.println("echec"); for (;;); }
+  ecran.clearDisplay();
+  ecran.fillRect(0, 0, 10, 10, SSD1306_WHITE);
+  ecran.drawPixel(127, 63, SSD1306_WHITE);
+  ecran.display();
+  Serial.println("ok");
+}
+void loop() {}`);
+    const sim = new AvrSim(r.hex!); const d: Device = { kind: "oled", id: "OLED1", addr: 0x3c, width: 128, height: 64 }; sim.attach([d]); sim.runMs(600);
+    const o = sim.deviceState(d).oled!;
+    expect(o.on).toBe(true);
+    const at = (x: number, y: number) => o.pixels[y * 128 + x];
+    expect(at(0, 0)).toBe(1); expect(at(9, 9)).toBe(1); expect(at(10, 10)).toBe(0); expect(at(127, 63)).toBe(1); expect(at(64, 32)).toBe(0);
+    expect(o.pixels.reduce((a, v) => a + v, 0)).toBe(101);
+    // Texte (police 5×7 de la bibliothèque GFX) puis inversion matérielle
+    const t = await build(`#include <Adafruit_SSD1306.h>
+Adafruit_SSD1306 e(128, 64, &Wire, -1);
+void setup() { e.begin(SSD1306_SWITCHCAPVCC, 0x3C); e.clearDisplay(); e.setTextSize(1); e.setTextColor(SSD1306_WHITE); e.setCursor(0, 0); e.print("XAM"); e.display(); delay(1000); e.invertDisplay(true); }
+void loop() {}`);
+    const s2 = new AvrSim(t.hex!); s2.attach([d]); s2.runMs(300);
+    const a = s2.deviceState(d).oled!, litText = a.pixels.reduce((x, v) => x + v, 0);
+    expect(a.inverse).toBe(false); expect(litText).toBeGreaterThan(20);
+    for (let y = 8; y < 64; y++) for (let x = 0; x < 128; x++) expect(a.pixels[y * 128 + x]).toBe(0);   // texte sur la première ligne de 8 points
+    expect(Math.max(...Array.from({ length: 64 }, (_, x) => x).filter((x) => [...Array(8)].some((_, y) => a.pixels[y * 128 + x])))).toBeLessThan(18);   // 3 caractères de 6 points
+    s2.runMs(1200);
+    const b = s2.deviceState(d).oled!;
+    expect(b.inverse).toBe(true); expect(b.pixels.reduce((x, v) => x + v, 0)).toBe(128 * 64 - litText);
+  }, 180_000);
 
   it("moteur pas à pas (ULN2003) : 64 demi-pas en avant, 16 en arrière ; réception série", async () => {
     const r = await build(`const int P[4]={8,9,10,11};

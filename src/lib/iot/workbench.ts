@@ -10,8 +10,8 @@ import { BOARDS, type BoardPinout, type BoardPin } from "@/lib/catalogue/boards"
 import { SIM_BOARDS, simBoard } from "./sim-boards";
 import type { Device } from "./avr-sim";
 
-export type PartKind = "led" | "resistor" | "button" | "pot" | "lm35" | "relay" | "buzzer" | "servo" | "hcsr04" | "dht22" | "lcd" | "stepper" | "motor" | "pir" | "ldr" | "asensor";
-export const PART_KINDS = ["led", "resistor", "button", "pot", "lm35", "relay", "buzzer", "servo", "hcsr04", "dht22", "lcd", "stepper", "motor", "pir", "ldr", "asensor"] as const;
+export type PartKind = "led" | "resistor" | "button" | "pot" | "lm35" | "relay" | "buzzer" | "servo" | "hcsr04" | "dht22" | "lcd" | "oled" | "stepper" | "motor" | "pir" | "ldr" | "asensor";
+export const PART_KINDS = ["led", "resistor", "button", "pot", "lm35", "relay", "buzzer", "servo", "hcsr04", "dht22", "lcd", "oled", "stepper", "motor", "pir", "ldr", "asensor"] as const;
 export interface PartDef { kind: PartKind; name: string; pins: string[]; pinNames: string[]; description: string; source?: string }
 export const PART_DEFS: Record<PartKind, PartDef> = {
   led: { kind: "led", name: "LED 5 mm", pins: ["A", "K"], pinNames: ["Anode (+, patte longue)", "Cathode (−, méplat)"], description: "Diode électroluminescente : s'allume quand l'anode est à un potentiel plus élevé que la cathode. Toujours en série avec une résistance." },
@@ -25,6 +25,7 @@ export const PART_DEFS: Record<PartKind, PartDef> = {
   hcsr04: { kind: "hcsr04", name: "Capteur à ultrasons HC-SR04", pins: ["VCC", "TRIG", "ECHO", "GND"], pinNames: ["Alimentation 5 V", "Déclenchement (impulsion ≥ 10 µs)", "Écho (durée ∝ distance)", "Masse"], description: "Mesure de distance : durée du niveau haut de ECHO en µs / 58 = distance en cm (fiche du module).", source: "Fiche du module HC-SR04 (formule µs / 58 = cm)" },
   dht22: { kind: "dht22", name: "Capteur de température et d'humidité DHT22 (module)", pins: ["VCC", "DATA", "GND"], pinNames: ["Alimentation 3,3–6 V", "Données (une ligne, résistance de tirage sur le module)", "Masse"], description: "Trame numérique de 40 bits : humidité et température au dixième, somme de contrôle (bibliothèque DHT).", source: "Fiche AM2302 / DHT22 (protocole une ligne)" },
   lcd: { kind: "lcd", name: "Afficheur LCD 16×2 I2C (PCF8574)", pins: ["GND", "VCC", "SDA", "SCL"], pinNames: ["Masse", "Alimentation 5 V", "Données I2C", "Horloge I2C"], description: "Afficheur HD44780 piloté par un extenseur PCF8574 (adresse I2C 0x27 ou 0x3F selon le module) ; bibliothèque LiquidCrystal_I2C." },
+  oled: { kind: "oled", name: "Écran OLED 0,96\" 128×64 I2C (SSD1306)", pins: ["GND", "VCC", "SCL", "SDA"], pinNames: ["Masse", "Alimentation 3,3–5 V (régulateur du module)", "Horloge I2C", "Données I2C"], description: "Écran monochrome à contrôleur SSD1306 (adresse I2C 0x3C ou 0x3D selon le module) ; bibliothèques Adafruit_SSD1306 et Adafruit_GFX.", source: "Solomon Systech, fiche SSD1306 (jeu de commandes, mémoire GDDRAM)" },
   stepper: { kind: "stepper", name: "Moteur pas à pas 28BYJ-48 + carte ULN2003", pins: ["IN1", "IN2", "IN3", "IN4", "VCC", "GND"], pinNames: ["Bobine A", "Bobine B", "Bobine C", "Bobine D", "Alimentation 5 V du moteur", "Masse"], description: "Quatre bobines commandées en séquence (pas ou demi-pas) ; le sens dépend de l'ordre de la séquence." },
   motor: { kind: "motor", name: "Moteur à courant continu + pont en H (type L298N)", pins: ["IN1", "IN2", "EN", "VCC", "GND"], pinNames: ["Sens 1", "Sens 2", "Validation / vitesse (MLI)", "Alimentation du moteur", "Masse commune"], description: "Sens donné par IN1/IN2, vitesse par le rapport cyclique de EN (sortie MLI, analogWrite)." },
   pir: { kind: "pir", name: "Détecteur de mouvement PIR (type HC-SR501)", pins: ["VCC", "OUT", "GND"], pinNames: ["Alimentation 5 V", "Sortie (haut = mouvement)", "Masse"], description: "Sortie au niveau haut pendant la temporisation réglée sur le module après une détection." },
@@ -184,6 +185,12 @@ export function resolveBench(bench: Bench): Resolved {
       const isFn = (n: NetInfo, f: string) => [...n.labels].some((l) => l === f) || [...n.gpio].some((g) => pins.some((x) => x.gpio === g && x.fns.some((fn) => fn.type === "I2C" && fn.name.startsWith(f))));
       if (!isFn(sda, "SDA") || !isFn(scl, "SCL")) out.issues.push({ level: "error", text: `${name(p)} : SDA et SCL doivent être reliées aux broches I2C de la carte (${pins.filter((x) => x.fns.some((f) => f.type === "I2C")).map((x) => x.label).join(", ")})` });
       else out.devices.push({ kind: "lcd", id: p.id, addr: Number(p.params.addr ?? 0x27) || 0x27, cols: 16, rows: 2 });
+    } else if (p.kind === "oled") {
+      const sda = S(k("SDA")), scl = S(k("SCL"));
+      const isFn = (n: NetInfo, f: string) => [...n.labels].some((l) => l === f) || [...n.gpio].some((g) => pins.some((x) => x.gpio === g && x.fns.some((fn) => fn.type === "I2C" && fn.name.startsWith(f))));
+      if (!S(k("VCC")).supply.size || !S(k("GND")).gnd) out.issues.push({ level: "warning", text: `${name(p)} : alimentation ou masse absente` });
+      if (!isFn(sda, "SDA") || !isFn(scl, "SCL")) out.issues.push({ level: "error", text: `${name(p)} : SDA et SCL doivent être reliées aux broches I2C de la carte (${pins.filter((x) => x.fns.some((f) => f.type === "I2C")).map((x) => x.label).join(", ")})` });
+      else out.devices.push({ kind: "oled", id: p.id, addr: Number(p.params.addr ?? 0x3c) || 0x3c, width: 128, height: 64 });
     } else if (p.kind === "stepper") {
       const g = ["IN1", "IN2", "IN3", "IN4"].map((x) => one(S(k(x)).gpio));
       if (!S(k("VCC")).supply.size || !S(k("GND")).gnd) out.issues.push({ level: "warning", text: `${name(p)} : alimentation du moteur absente` });

@@ -38,8 +38,73 @@ export type Device =
   | { kind: "hcsr04"; id: string; trig: number; echo: number }
   | { kind: "dht22"; id: string; pin: number }
   | { kind: "lcd"; id: string; addr: number; cols: number; rows: number }
-  | { kind: "stepper"; id: string; pins: [number, number, number, number] };
-export type DeviceState = { angle?: number | null; pulseUs?: number | null; duty?: number | null; lines?: string[]; backlight?: boolean; steps?: number; distanceCm?: number; temperature?: number; humidity?: number };
+  | { kind: "stepper"; id: string; pins: [number, number, number, number] }
+  | { kind: "oled"; id: string; addr: number; width: 128; height: 64 | 32 };
+export type DeviceState = { oled?: { width: number; height: number; on: boolean; inverse: boolean; pixels: Uint8Array }; angle?: number | null; pulseUs?: number | null; duty?: number | null; lines?: string[]; backlight?: boolean; steps?: number; distanceCm?: number; temperature?: number; humidity?: number };
+
+/**
+ * Contrôleur d'écran OLED SSD1306 (fiche Solomon Systech SSD1306, interface I2C) : octet de contrôle (Co, D/C#),
+ * commandes et arguments, mémoire GDDRAM de 128 colonnes × 8 pages, modes d'adressage horizontal, vertical et page,
+ * fenêtres de colonnes et de pages, affichage allumé/éteint, inversion, retournements SEG/COM. Le défilement matériel
+ * est accepté mais non animé (signalé par `scroll`).
+ */
+export class OledModel {
+  ram: Uint8Array; on = false; inverse = false; allOn = false; segRemap = false; comReverse = false; scroll = false; contrast = 0x7f;
+  private mode = 2; private c0 = 0; private c1 = 127; private p0 = 0; private p1 = 7; private col = 0; private page = 0;
+  private ctrl: number | null = null; private single = false; private cmd: number[] = []; private need = 0;
+  constructor(readonly width: number, readonly height: number) { this.ram = new Uint8Array(width * (height / 8)); this.p1 = height / 8 - 1; }
+  /** Début de transaction I2C : le premier octet suivant est un octet de contrôle. */
+  begin() { this.ctrl = null; this.single = false; }
+  write(v: number) {
+    if (this.ctrl === null) { this.ctrl = v; this.single = !!(v & 0x80); return; }
+    const data = !!(this.ctrl & 0x40);
+    if (data) this.data(v); else this.command(v);
+    if (this.single) this.ctrl = null;   // Co = 1 : un seul octet, puis un nouvel octet de contrôle
+  }
+  private data(v: number) {
+    const pages = this.height / 8;
+    if (this.page < pages && this.col < this.width) this.ram[this.page * this.width + this.col] = v;
+    if (this.mode === 0) { if (++this.col > this.c1) { this.col = this.c0; if (++this.page > this.p1) this.page = this.p0; } }
+    else if (this.mode === 1) { if (++this.page > this.p1) { this.page = this.p0; if (++this.col > this.c1) this.col = this.c0; } }
+    else if (++this.col > this.c1) this.col = this.c0;
+  }
+  private command(v: number) {
+    if (this.need > 0) { this.cmd.push(v); if (--this.need === 0) this.apply(); return; }
+    this.cmd = [v];
+    const args: Record<number, number> = { 0x20: 1, 0x21: 2, 0x22: 2, 0x81: 1, 0xa8: 1, 0xd3: 1, 0xd5: 1, 0xd9: 1, 0xda: 1, 0xdb: 1, 0x8d: 1, 0xa3: 2, 0x26: 6, 0x27: 6, 0x29: 5, 0x2a: 5 };
+    this.need = args[v] ?? 0;
+    if (!this.need) this.apply();
+  }
+  private apply() {
+    const [c, a, b] = this.cmd;
+    if (c === 0x20) this.mode = a & 3;
+    else if (c === 0x21) { this.c0 = a & 0x7f; this.c1 = b & 0x7f; this.col = this.c0; }
+    else if (c === 0x22) { this.p0 = a & 7; this.p1 = b & 7; this.page = this.p0; }
+    else if (c >= 0xb0 && c <= 0xb7) this.page = c & 7;
+    else if (c <= 0x0f) this.col = (this.col & 0xf0) | c;
+    else if (c >= 0x10 && c <= 0x1f) this.col = ((c & 0x0f) << 4) | (this.col & 0x0f);
+    else if (c === 0xae || c === 0xaf) this.on = c === 0xaf;
+    else if (c === 0xa6 || c === 0xa7) this.inverse = c === 0xa7;
+    else if (c === 0xa4 || c === 0xa5) this.allOn = c === 0xa5;
+    else if (c === 0xa0 || c === 0xa1) this.segRemap = c === 0xa1;
+    else if (c === 0xc0 || c === 0xc8) this.comReverse = c === 0xc8;
+    else if (c === 0x81) this.contrast = a;
+    else if (c === 0x2f) this.scroll = true;
+    else if (c === 0x2e) this.scroll = false;
+  }
+  /** Image affichée (1 = pixel allumé), dans l'orientation de montage usuelle des modules (SEG et COM retournés). */
+  pixels(): Uint8Array {
+    const W = this.width, H = this.height, out = new Uint8Array(W * H);
+    if (!this.on) return out;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const col = this.segRemap ? x : W - 1 - x, row = this.comReverse ? y : H - 1 - y;
+      let v = this.allOn ? 1 : (this.ram[(row >> 3) * W + col] >> (row & 7)) & 1;
+      if (this.inverse) v ^= 1;
+      out[y * W + x] = v;
+    }
+    return out;
+  }
+}
 
 /** Décodeur HD44780 (mode 4 bits) derrière un PCF8574 : P0 = RS, P1 = RW, P2 = E, P3 = rétroéclairage, P4–P7 = D4–D7. */
 export class LcdModel {
@@ -85,6 +150,7 @@ export class AvrSim {
   private stepIdx = new Map<string, number>();
   private steps = new Map<string, number>();
   readonly lcds = new Map<number, { id: string; model: LcdModel }>();
+  readonly oleds = new Map<number, { id: string; model: OledModel }>();
   private rx: number[] = [];
 
   constructor(hex: string, onSerial?: (c: string) => void, boardKey = "arduino-uno-r3") {
@@ -157,6 +223,7 @@ export class AvrSim {
       if (d.kind === "dht22") { this.watchPin(d.pin); this.setInput(d.pin, true); }
       if (d.kind === "stepper") d.pins.forEach((p) => this.watchPin(p));
       if (d.kind === "lcd") this.lcds.set(d.addr, { id: d.id, model: new LcdModel(d.cols, d.rows) });
+      if (d.kind === "oled") this.oleds.set(d.addr, { id: d.id, model: new OledModel(d.width, d.height) });
     }
   }
   /** Grandeur imposée à un module (distance en cm, température en °C, humidité en %). */
@@ -170,6 +237,7 @@ export class AvrSim {
     }
     if (d.kind === "pwm") { const x = w(d.pin); const lvl = this.pin(d.pin); return { duty: x?.high != null && x.period ? Math.min(1, x.high / x.period) : lvl ? 1 : 0 }; }
     if (d.kind === "lcd") { const l = this.lcds.get(d.addr)?.model; return { lines: l?.lines() ?? [], backlight: l?.backlight ?? false }; }
+    if (d.kind === "oled") { const o = this.oleds.get(d.addr)?.model; return o ? { oled: { width: o.width, height: o.height, on: o.on, inverse: o.inverse, pixels: o.pixels() } } : {}; }
     if (d.kind === "stepper") return { steps: this.steps.get(d.id) ?? 0 };
     if (d.kind === "hcsr04") return { distanceCm: this.inputs[`${d.id}:distanceCm`] };
     return { temperature: this.inputs[`${d.id}:temperature`], humidity: this.inputs[`${d.id}:humidity`] };
@@ -217,11 +285,14 @@ export class AvrSim {
     this.stepIdx.set(d.id, idx);
   }
   private twiHandler(): TWIEventHandler {
-    let target: LcdModel | null = null;
+    let target: { write(v: number): void; begin?(): void } | null = null;
     return {
       start: () => this.twi.completeStart(),
       stop: () => { target = null; this.twi.completeStop(); },
-      connectToSlave: (addr, write) => { const l = this.lcds.get(addr); target = write && l ? l.model : null; this.twi.completeConnect(!!l); },
+      connectToSlave: (addr, write) => {
+        const l = this.lcds.get(addr)?.model ?? this.oleds.get(addr)?.model;
+        target = write && l ? l : null; target?.begin?.(); this.twi.completeConnect(!!l);
+      },
       writeByte: (v) => { target?.write(v); this.twi.completeWrite(!!target); },
       readByte: () => this.twi.completeRead(0xff),
     };

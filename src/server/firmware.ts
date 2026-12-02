@@ -27,6 +27,10 @@ const LIBRARIES: Record<string, { dir: () => string; src: string[]; deps?: strin
   Servo: { dir: () => path.join(XX_LIBS, "Servo"), src: ["Servo.cpp"], origin: "XAM-XAM LAB (MIT)" },
   DHT: { dir: () => path.join(XX_LIBS, "DHT"), src: ["DHT.cpp"], origin: "XAM-XAM LAB (MIT)" },
   LiquidCrystal_I2C: { dir: () => path.join(XX_LIBS, "LiquidCrystal_I2C"), src: ["LiquidCrystal_I2C.cpp"], deps: ["Wire"], origin: "XAM-XAM LAB (MIT)" },
+  // Copies non modifiées des bibliothèques Adafruit (voir arduino-libs/ADAFRUIT_SOURCES.md)
+  Adafruit_BusIO: { dir: () => path.join(XX_LIBS, "Adafruit_BusIO"), src: ["Adafruit_I2CDevice.cpp", "Adafruit_SPIDevice.cpp", "Adafruit_GenericDevice.cpp", "Adafruit_BusIO_Register.cpp"], deps: ["Wire", "SPI"], origin: "Adafruit BusIO 1.17.4 (MIT)" },
+  Adafruit_GFX: { dir: () => path.join(XX_LIBS, "Adafruit_GFX"), src: ["Adafruit_GFX.cpp"], deps: ["Adafruit_BusIO"], origin: "Adafruit GFX 2.0.0 (BSD)" },
+  Adafruit_SSD1306: { dir: () => path.join(XX_LIBS, "Adafruit_SSD1306"), src: ["Adafruit_SSD1306.cpp"], deps: ["Adafruit_GFX", "Wire", "SPI"], origin: "Adafruit SSD1306 2.5.18 (BSD)" },
 };
 export const AVAILABLE_LIBRARIES = Object.entries(LIBRARIES).map(([name, l]) => ({ name, origin: l.origin }));
 /** Bibliothèques demandées par le croquis (#include <Nom.h>), dépendances comprises ; inconnues signalées. */

@@ -5,7 +5,7 @@
  * (potentiomètre, capteur LM35, bouton-poussoir). Seule l'Arduino UNO est simulée (avr8js) ; les autres cartes sont
  * câblées et vérifiées, sans simulation.
  */
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "@/components/providers";
 import { Btn, Field, Input, Pill, Select } from "@/components/ui";
 import { BOARDS } from "@/lib/catalogue/boards";
@@ -88,7 +88,7 @@ export function Workbench({ bench, setBench, running, pinLevel, state, setState,
   };
   const addPart = (kind: PartKind) => {
     const count = bench.parts.filter((p) => p.kind === kind).length + 1;
-    const prefix = { led: "D", resistor: "R", button: "S", pot: "RV", lm35: "U", relay: "K", buzzer: "BZ", servo: "SV", hcsr04: "US", dht22: "TH", lcd: "LCD", stepper: "MPP", motor: "MCC", pir: "PIR", ldr: "LDR", asensor: "CA" }[kind];
+    const prefix = { led: "D", resistor: "R", button: "S", pot: "RV", lm35: "U", relay: "K", buzzer: "BZ", servo: "SV", hcsr04: "US", dht22: "TH", lcd: "LCD", oled: "OLED", stepper: "MPP", motor: "MCC", pir: "PIR", ldr: "LDR", asensor: "CA" }[kind];
     const id = uid();
     setBench({ ...bench, parts: [...bench.parts, { id, kind, label: `${prefix}${count}`, x: 380 + (bench.parts.length % 4) * 140, y: 30 + Math.floor(bench.parts.length / 4) * 110 % 440, params: kind === "resistor" ? { ohms: 220 } : kind === "led" ? { color: "rouge" } : kind === "relay" ? { active: "high" } : kind === "lcd" ? { addr: 39 } : kind === "ldr" ? { rfixed: 10000 } : {} }] });
     setSel({ kind: "part", id });
@@ -155,6 +155,7 @@ export function Workbench({ bench, setBench, running, pinLevel, state, setState,
               {p.kind === "hcsr04" && <g pointerEvents="none"><rect x={p.x + 10} y={p.y + 8} width={76} height={22} rx={3} fill="#1e3a8a" /><circle cx={p.x + 30} cy={p.y + 19} r={9} fill="#cbd5e1" /><circle cx={p.x + 66} cy={p.y + 19} r={9} fill="#cbd5e1" /><text x={p.x + 48} y={p.y + 41} fontSize={8} textAnchor="middle" fill="#334155">{state[`${p.id}:distance`] != null ? `${state[`${p.id}:distance`]} cm` : ""}</text></g>}
               {p.kind === "dht22" && <g pointerEvents="none"><rect x={p.x + 30} y={p.y + 4} width={36} height={32} rx={3} fill="#e2e8f0" stroke="#64748b" /><text x={p.x + 48} y={p.y + 18} fontSize={8} textAnchor="middle" fill="#0f172a">{state[`${p.id}:temp`] ?? "—"}°C</text><text x={p.x + 48} y={p.y + 30} fontSize={8} textAnchor="middle" fill="#0f172a">{state[`${p.id}:hum`] ?? "—"}%</text></g>}
               {p.kind === "lcd" && (() => { const st = deviceState?.(p.id); return <g pointerEvents="none"><rect x={p.x + 4} y={p.y + 4} width={PW - 8} height={32} rx={2} fill={st?.backlight ? "#65a30d" : "#365314"} />{(st?.lines ?? ["", ""]).slice(0, 2).map((l, i) => <text key={i} x={p.x + 7} y={p.y + 17 + i * 13} fontSize={9} fontFamily="monospace" fill="#0f172a" data-lcd-line={i}>{l}</text>)}</g>; })()}
+              {p.kind === "oled" && <OledView x={p.x + 4} y={p.y + 2} w={PW - 8} st={deviceState?.(p.id)?.oled} />}
               {p.kind === "stepper" && <g pointerEvents="none"><circle cx={p.x + PW / 2} cy={p.y + 20} r={15} fill="#fbbf24" stroke="#92400e" /><text x={p.x + PW / 2} y={p.y + 24} fontSize={9} textAnchor="middle" fill="#0f172a" data-stepper-steps={deviceState?.(p.id)?.steps ?? 0}>{deviceState?.(p.id)?.steps ?? 0}</text></g>}
               {p.kind === "motor" && (() => { const m = resolved.motors.find((x) => x.part === p.id); const duty = deviceState?.(p.id)?.duty ?? 0; const dir = m && m.in1 != null && m.in2 != null ? (pinLevel(m.in1) && !pinLevel(m.in2) ? 1 : !pinLevel(m.in1) && pinLevel(m.in2) ? -1 : 0) : 0; return <g pointerEvents="none"><circle cx={p.x + PW / 2} cy={p.y + 20} r={15} fill="#94a3b8" stroke="#334155" /><text x={p.x + PW / 2} y={p.y + 24} fontSize={9} textAnchor="middle" fill="#0f172a" data-motor={`${dir}:${Math.round(duty * 100)}`}>{dir === 0 ? "■" : dir > 0 ? "↻" : "↺"} {Math.round(duty * 100)}%</text></g>; })()}
               {p.kind === "pir" && <circle cx={p.x + PW / 2} cy={p.y + 20} r={14} fill={state[p.id] === true ? "#fde047" : "#f1f5f9"} stroke="#64748b" pointerEvents="none" />}
@@ -189,6 +190,7 @@ export function Workbench({ bench, setBench, running, pinLevel, state, setState,
                 {selPart.kind === "hcsr04" && <Field label={t("wb.distance")}><Input name="wb-distance" inputMode="decimal" value={String(state[`${selPart.id}:distance`] ?? "")} onChange={(e) => setState((x) => ({ ...x, [`${selPart.id}:distance`]: Number(e.target.value.replace(",", ".")) || 0 }))} /></Field>}
                 {selPart.kind === "dht22" && <div className="grid grid-cols-2 gap-1"><Field label={t("wb.temp")}><Input name="wb-dht-t" inputMode="decimal" value={String(state[`${selPart.id}:temp`] ?? "")} onChange={(e) => setState((x) => ({ ...x, [`${selPart.id}:temp`]: Number(e.target.value.replace(",", ".")) }))} /></Field>
                   <Field label={t("wb.humidity")}><Input name="wb-dht-h" inputMode="decimal" value={String(state[`${selPart.id}:hum`] ?? "")} onChange={(e) => setState((x) => ({ ...x, [`${selPart.id}:hum`]: Number(e.target.value.replace(",", ".")) }))} /></Field></div>}
+                {selPart.kind === "oled" && <Field label={t("wb.i2cAddr")}><Select name="wb-oled-addr" value={String(selPart.params.addr ?? 60)} onChange={(e) => setParam("addr", Number(e.target.value))}><option value="60">0x3C</option><option value="61">0x3D</option></Select></Field>}
                 {selPart.kind === "lcd" && <Field label={t("wb.i2cAddr")}><Select name="wb-lcd-addr" value={String(selPart.params.addr ?? 39)} onChange={(e) => setParam("addr", Number(e.target.value))}><option value="39">0x27</option><option value="63">0x3F</option></Select></Field>}
                 {selPart.kind === "pir" && <label className="flex items-center gap-2 text-xs"><input type="checkbox" name="wb-motion" checked={state[selPart.id] === true} onChange={(e) => setState((x) => ({ ...x, [selPart.id]: e.target.checked }))} />{t("wb.motion")}</label>}
                 {selPart.kind === "ldr" && <><Field label={t("wb.rfixed")}><Input name="wb-rfixed" inputMode="numeric" value={String(selPart.params.rfixed ?? "")} onChange={(e) => setParam("rfixed", Number(e.target.value) || 0)} /></Field>
@@ -211,5 +213,23 @@ export function Workbench({ bench, setBench, running, pinLevel, state, setState,
         </div>
       </div>
     </div>
+  );
+}
+
+/** Écran OLED simulé : image de la mémoire du SSD1306 (128 × 64), dessinée point par point dans un canevas. */
+function OledView({ x, y, w, st }: { x: number; y: number; w: number; st?: { width: number; height: number; on: boolean; pixels: Uint8Array } }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const lit = st ? st.pixels.reduce((a, v) => a + v, 0) : 0;
+  useEffect(() => {
+    const c = ref.current; if (!c) return;
+    const g = c.getContext("2d"); if (!g) return;
+    const W = st?.width ?? 128, H = st?.height ?? 64, img = g.createImageData(W, H);
+    for (let i = 0; i < W * H; i++) { const on = st?.pixels[i] ? 1 : 0; img.data.set(on ? [125, 211, 252, 255] : [2, 6, 23, 255], i * 4); }
+    g.putImageData(img, 0, 0);
+  }, [st]);
+  return (
+    <foreignObject x={x} y={y} width={w} height={w / 2} pointerEvents="none">
+      <canvas ref={ref} width={st?.width ?? 128} height={st?.height ?? 64} data-oled-lit={lit} data-oled-on={st?.on ? "1" : "0"} style={{ width: "100%", height: "100%", imageRendering: "pixelated", borderRadius: 2 }} />
+    </foreignObject>
   );
 }

@@ -33,7 +33,8 @@ CI GitHub : verte au commit `733bb65`, échecs intermittents corrigés depuis (a
 | Périphériques simulés (servo, HC-SR04, DHT22, LCD I2C, pas à pas, moteur CC, PIR) | VALIDÉ | auto + e2e + prod. |
 | Débogueur pas à pas (lignes DWARF), points d'arrêt | VALIDÉ | auto + e2e + prod. |
 | Téléversement sur carte réelle (STK500 par Web Serial) | À TESTER | protocole testé (auto, 4) ; aucune carte raccordée |
-| Simulation ESP32, RP2040, STM32 ; écran OLED | ABSENT | aucun émulateur libre intégré ; brochages réels affichés |
+| Écran OLED SSD1306 (I2C) | FONCTIONNEL | 02/12 : contrôleur simulé d'après la fiche SSD1306 ; bibliothèques Adafruit GFX/SSD1306/BusIO d'origine (BSD/MIT, provenance et licences conservées) compilées par avr-gcc ; pixels vérifiés un à un (auto) ; exemple LM35 + OLED (e2e ordinateur et Pixel 7) |
+| Simulation ESP32, RP2040, STM32 | ABSENT | aucun émulateur libre intégré ; brochages réels affichés |
 | Projets IoT de tous secteurs | VALIDÉ | 36 secteurs, 220 projets (auto banque) |
 
 ## Lot 4 — Les 605 références
