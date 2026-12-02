@@ -19,6 +19,9 @@ En ligne : https://xamxam-lab.onrender.com (Render, plan free, déploiement auto
   (migration 0029, src/server/component-photos.ts, modération admin) ; comptes de test masqués + purge admin.
 - 02/12 FAIT : récolte des photos d'équipements terminée et validée (43 photos publiées, refus motivés) ; planches unifilaires (tableau, PV autonome, PV réseau) et pneumatique ISO 1219 (src/lib/schematics/planches.ts).
 - 02/12 production : schémas, planches et photos rejoués avec succès (ordinateur + Pixel 7).
+- 02/12 FAIT ET VALIDÉ EN PRODUCTION : NDVI Sentinel-2 (Earth Search + AWS, sans compte), imagerie NASA GIBS (11 couches),
+  routage automatique PCB + plans de masse, écran OLED SSD1306 (bibliothèques Adafruit d'origine). 481 tests, e2e 64/64.
+- SITL ArduPilot : téléchargement/exécution du binaire refusé par le contrôle d'autorisations → autorisation attendue.
 - RESTE : purge des comptes de test en production (action de l'administrateur).
 
 ## ORDRE GÉNÉRAL DE FINALISATION (30/11) — PLAN DE TRAVAIL ET POINT DE REPRISE

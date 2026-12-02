@@ -8,7 +8,12 @@ test("IoT : servo, station météo DHT22/LCD, débogueur pas à pas, Mega 2560, 
   await page.click("button[data-lang=fr]");
   await page.goto("/lab/iot");
   await expect(page.locator("[data-testid=toolchain-ok]")).toBeVisible({ timeout: 30_000 });
-  const compile = async () => { await page.click("[data-testid=sim-compile]"); await expect(page.locator("[data-testid=sim-log]")).toContainText("Compilation réussie", { timeout: 120_000 }); };
+  // Attend la réponse de CETTE compilation (le journal peut encore afficher la précédente sur un serveur lent).
+  const compile = async () => {
+    const done = page.waitForResponse((r) => r.url().includes("/api/iot/compile") && r.request().method() === "POST", { timeout: 120_000 });
+    await page.click("[data-testid=sim-compile]"); await done;
+    await expect(page.locator("[data-testid=sim-log]")).toContainText("Compilation réussie", { timeout: 30_000 });
+  };
 
   // Servo : balayage, l'angle affiché change
   await page.selectOption("[data-testid=sim-sketch]", "servo_balayage");
