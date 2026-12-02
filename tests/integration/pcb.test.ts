@@ -3,8 +3,9 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { boardFromSchematic, connectivity, drc, footprint, padOf, ratsnest, type Board } from "@/lib/pcb/board";
+import { boardFromSchematic, connectivity, drc, footprint, padOf, ratsnest, zoneFill, type Board } from "@/lib/pcb/board";
 import { bomCsv, excellon, gerber, kicadPcb, type GerberLayer } from "@/lib/pcb/fab";
+import { autoroute } from "@/lib/pcb/autoroute";
 import type { Graph, Part } from "@/lib/spice/netlist";
 
 const PY = process.env.XX_PYTHON ? path.resolve(process.env.XX_PYTHON) : path.resolve(".venv/bin/python");
@@ -72,6 +73,20 @@ describe.skipIf(!hasPy)("Circuit imprimé : fichiers de fabrication relus par de
       expect(r["carte.kicad_pcb"]).toMatchObject({ footprints: 4, vias: 1, nets: b.nets.length + 1 });
       expect(r["carte.kicad_pcb"].segments).toBe(b.tracks.reduce((s, t) => s + t.points.length - 1, 0));
       expect(bomCsv(b)).toMatch(/RC;1k;Axial-P10.16;1/);
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  }, 120_000);
+  it("routage automatique et plan de masse : régions Gerber relues (nombre et surface), zone KiCad", () => {
+    const routed = autoroute(boardFromSchematic(G), { grid: 0.127 }).board;
+    const b = { ...routed, zones: [{ net: "GND", layer: "B.Cu" as const }] };
+    const f = zoneFill(b, b.zones[0]);
+    const dir = mkdtempSync(path.join(tmpdir(), "xx-pcb-z-"));
+    try {
+      writeFileSync(path.join(dir, "carte.gbl"), gerber(b, "B.Cu")); writeFileSync(path.join(dir, "carte.kicad_pcb"), kicadPcb(b));
+      const r = JSON.parse(execFileSync(PY, ["scripts/validation/pcb_check.py", dir]).toString());
+      expect(r["carte.gbl"].regions).toBe(f.rects.length);
+      expect(r["carte.gbl"].region_area).toBeCloseTo(f.area, 1);
+      expect(r["carte.kicad_pcb"].zones).toEqual([["GND", ["B.Cu"]]]);
+      expect(r["carte.kicad_pcb"].segments).toBe(b.tracks.reduce((s, t) => s + t.points.length - 1, 0));
     } finally { rmSync(dir, { recursive: true, force: true }); }
   }, 120_000);
 });

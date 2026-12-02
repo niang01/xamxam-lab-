@@ -4,7 +4,7 @@
  * carte au format KiCad (.kicad_pcb, s-expressions), nomenclature CSV, archive ZIP (méthode « stockée »).
  * Repère : la carte est dessinée y vers le bas ; Gerber et Excellon utilisent y vers le haut (y' = hauteur − y).
  */
-import { footprint, padPos, type Board, type Layer, type Pad, type Placed } from "./board";
+import { footprint, padPos, zoneFill, type Board, type Layer, type Pad, type Placed } from "./board";
 
 const um = (v: number) => Math.round(v * 1e6);
 const f6 = (v: number) => (Math.round(v * 1e6) / 1e6).toFixed(6);
@@ -36,6 +36,9 @@ export function gerber(b: Board, layer: GerberLayer): string {
     if (copperLayer) for (const t of b.tracks.filter((t) => t.layer === copperLayer)) {
       body.push(`D${code(`C,${f6(t.width)}`)}*`, `${XY(...t.points[0])}D02*`, ...t.points.slice(1).map((pt) => `${XY(...pt)}D01*`));
     }
+    // Plans de masse : une région (G36/G37) par rectangle de remplissage
+    if (copperLayer) for (const z of (b.zones ?? []).filter((z) => z.layer === copperLayer)) for (const [x0, y0, x1, y1] of zoneFill(b, z).rects)
+      body.push("G36*", `${XY(x0, y0)}D02*`, `${XY(x1, y0)}D01*`, `${XY(x1, y1)}D01*`, `${XY(x0, y1)}D01*`, `${XY(x0, y0)}D01*`, "G37*");
   } else if (layer === "F.SilkS") {
     body.push(`D${code("C,0.150000")}*`);
     for (const c of b.components) {
@@ -85,6 +88,8 @@ export function kicadPcb(b: Board): string {
   for (const t of b.tracks) for (let k = 0; k < t.points.length - 1; k++) L.push(`  (segment (start ${t.points[k][0]} ${t.points[k][1]}) (end ${t.points[k + 1][0]} ${t.points[k + 1][1]}) (width ${t.width}) (layer ${q(t.layer)}) (net ${netId(t.net)}))`);
   for (const v of b.vias) L.push(`  (via (at ${v.x} ${v.y}) (size ${v.diameter}) (drill ${v.drill}) (layers "F.Cu" "B.Cu") (net ${netId(v.net)}))`);
   const W = b.width, H = b.height;
+  // Zones : contour (carte moins la distance au bord) ; KiCad recalcule le remplissage à l'ouverture (touche B)
+  for (const z of b.zones ?? []) { const e = b.rules.edgeClearance; L.push(`  (zone (net ${netId(z.net)}) (net_name ${q(z.net)}) (layer ${q(z.layer)}) (hatch edge 0.5) (connect_pads yes (clearance ${Math.max(z.clearance ?? b.rules.clearance, b.rules.clearance)})) (min_thickness 0.25) (fill (thermal_gap 0.5) (thermal_bridge_width 0.5)) (polygon (pts (xy ${e} ${e}) (xy ${W - e} ${e}) (xy ${W - e} ${H - e}) (xy ${e} ${H - e}))))`); }
   for (const [a, c] of [[[0, 0], [W, 0]], [[W, 0], [W, H]], [[W, H], [0, H]], [[0, H], [0, 0]]]) L.push(`  (gr_line (start ${a[0]} ${a[1]}) (end ${c[0]} ${c[1]}) (layer "Edge.Cuts") (width 0.1))`);
   L.push(")", "");
   return L.join("\n");

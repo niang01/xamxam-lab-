@@ -3,7 +3,8 @@
  * Éditeur de circuit imprimé : carte issue d'un schéma électronique enregistré (netlist), placement des empreintes
  * (déplacement, rotation, aimantation au pas de 1,27 mm), routage manuel de pistes sur deux couches avec vias, chevelu
  * des connexions restantes, contrôle des règles de conception (DRC) en direct, exports de fabrication (Gerber,
- * perçage, KiCad, nomenclature), enregistrement versionné. Ce n'est pas un routeur automatique.
+ * perçage, KiCad, nomenclature), enregistrement versionné ; routage automatique (Lee/A*, deux faces, vias) et plans de
+ * masse (zones isolées des autres équipotentielles, îlots supprimés).
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "./providers";
@@ -11,7 +12,8 @@ import { Btn, Card, ErrorBox, Field, Input, Pill, Select } from "./ui";
 import { ToolBtn } from "./editor/Menu";
 import { useData } from "@/lib/client/hooks";
 import { api, post, put } from "@/lib/client/api";
-import { DEFAULT_RULES, FOOTPRINTS, boardFromSchematic, connectivity, drc, footprint, padPos, ratsnest, type Board, type Layer, type Placed } from "@/lib/pcb/board";
+import { DEFAULT_RULES, FOOTPRINTS, boardFromSchematic, connectivity, drc, footprint, padPos, ratsnest, zoneFill, type Board, type Layer, type Placed } from "@/lib/pcb/board";
+import { autoroute } from "@/lib/pcb/autoroute";
 import { fabricationZip, kicadPcb } from "@/lib/pcb/fab";
 import type { Graph } from "@/lib/spice/netlist";
 
@@ -29,6 +31,7 @@ export function PcbEditor() {
   const [sel, setSel] = useState<{ kind: "comp"; ref: string } | { kind: "track"; i: number } | { kind: "via"; i: number } | null>(null);
   const [route, setRoute] = useState<{ net: string; points: [number, number][] } | null>(null);
   const [mouse, setMouse] = useState<[number, number] | null>(null);
+  const [zoneNet, setZoneNet] = useState(""); const [zoneLayer, setZoneLayer] = useState<Layer>("B.Cu");
   const [title, setTitle] = useState(""); const [id, setId] = useState<string | null>(null); const [msg, setMsg] = useState(""); const [err, setErr] = useState<unknown>(null);
   const { data: schematics } = useData<{ items: { id: string; title: string; lab: string; version: number }[] }>("/api/schematics");
   const { data: boards, reload } = useData<{ items: { id: string; title: string; version: number }[] }>("/api/pcb");
@@ -100,6 +103,11 @@ export function PcbEditor() {
         <ToolBtn on={layer === "F.Cu"} onClick={() => setLayer("F.Cu")} data-testid="pcb-layer-f">F.Cu</ToolBtn><ToolBtn on={layer === "B.Cu"} onClick={() => setLayer("B.Cu")} data-testid="pcb-layer-b">B.Cu</ToolBtn>
         <label className="flex items-center gap-1">{t("pcb.width")}<Input name="pcb-track-w" value={width} onChange={(e) => setWidth(e.target.value)} className="!w-16" /></label>
         <Btn kind="ghost" disabled={!route} onClick={() => route && finishRoute(route)}>{t("pcb.endRoute")}</Btn>
+        <Btn kind="ghost" data-testid="pcb-autoroute" disabled={!b.components.length || conn.complete} onClick={() => {
+          setErr(null);
+          try { const r = autoroute(b, { grid: 0.127, width: Number(width) || b.rules.trackMin }); setB(r.board); setMsg(t("pcb.autoDone", { n: r.routed.length, v: r.routed.reduce((s2, x) => s2 + x.vias, 0), f: r.failed.length }) + (r.failed.length ? ` — ${r.failed.map((x) => `${x.net} (${x.from} → ${x.to})`).join(", ")}` : "")); }
+          catch (e) { setErr(e); }
+        }}>⚡ {t("pcb.autoroute")}</Btn>
         <span className="ml-2" data-testid="pcb-status">{conn.complete ? <Pill tone="ok">{t("pcb.routed")}</Pill> : <Pill tone="warn">{t("pcb.unrouted", { n: conn.unrouted.length })}</Pill>} {errors.length ? <Pill tone="danger">DRC : {errors.length}</Pill> : <Pill tone="ok">DRC ✓</Pill>}</span>
       </div>
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_280px]">
@@ -108,6 +116,7 @@ export function PcbEditor() {
           onPointerMove={(e) => { const p = pt(e); setMouse(p); const d = drag.current; if (d) setB((x) => ({ ...x, components: x.components.map((c) => (c.ref === d.ref ? { ...c, x: snap(p[0] - d.dx, GRID), y: snap(p[1] - d.dy, GRID) } : c)) })); }}
           onPointerUp={() => { drag.current = null; }}>
           <rect x={0} y={0} width={b.width} height={b.height} fill="#14532d" stroke="#facc15" strokeWidth={0.15} />
+          {(b.zones ?? []).map((z, zi) => <g key={`z${zi}`} data-zone={`${z.net}-${z.layer}`} pointerEvents="none" fill={z.layer === "F.Cu" ? "#ef4444" : "#3b82f6"} fillOpacity={0.28}>{zoneFill(b, z).rects.map((r, k) => <rect key={k} x={r[0]} y={r[1]} width={r[2] - r[0]} height={r[3] - r[1]} />)}</g>)}
           {b.tracks.map((tr, i) => <polyline key={`t${i}`} data-track={i} points={tr.points.map((p) => p.join(",")).join(" ")} fill="none" stroke={tr.layer === "F.Cu" ? "#ef4444" : "#3b82f6"} strokeOpacity={0.85} strokeWidth={tr.width} strokeLinecap="round" strokeLinejoin="round"
             onPointerDown={(e) => { if (tool !== "select") return; e.stopPropagation(); setSel({ kind: "track", i }); }} className={sel?.kind === "track" && sel.i === i ? "outline" : ""} />)}
           {b.components.map((c) => { const fp = footprint(c.footprint), r = c.rot, [x0, y0, x1, y1] = fp.body; return (
@@ -132,6 +141,18 @@ export function PcbEditor() {
               <p className="text-xs text-[var(--fg-3)]">{footprint(selComp.footprint).description}</p>
               <div className="mt-1 flex gap-1 text-xs">{([0, 90, 180, 270] as const).map((r) => <ToolBtn key={r} on={selComp.rot === r} onClick={() => setB({ ...b, components: b.components.map((c) => (c.ref === selComp.ref ? { ...c, rot: r } : c)) })}>{r}°</ToolBtn>)}</div>
             </div>)}
+          <div className="rounded-lg border border-[var(--line)] p-2 text-xs" data-testid="pcb-zones">
+            <strong>{t("pcb.zones")}</strong>
+            <div className="mt-1 flex flex-wrap items-center gap-1">
+              <Select name="pcb-zone-net" value={zoneNet} onChange={(e) => setZoneNet(e.target.value)} className="!w-28"><option value="">—</option>{b.nets.map((n) => <option key={n.name} value={n.name}>{n.name}</option>)}</Select>
+              <Select name="pcb-zone-layer" value={zoneLayer} onChange={(e) => setZoneLayer(e.target.value as Layer)} className="!w-20"><option value="B.Cu">B.Cu</option><option value="F.Cu">F.Cu</option></Select>
+              <Btn kind="ghost" disabled={!zoneNet || (b.zones ?? []).some((z) => z.layer === zoneLayer)} onClick={() => setB({ ...b, zones: [...(b.zones ?? []), { net: zoneNet, layer: zoneLayer }] })} data-testid="pcb-zone-add">{t("pcb.zoneAdd")}</Btn>
+            </div>
+            <ul className="mt-1 space-y-0.5">{(b.zones ?? []).map((z, zi) => { const f = zoneFill(b, z); return (
+              <li key={zi} className="flex items-center justify-between gap-1" data-zone-item={z.net}><span>{z.net} · {z.layer} · {(f.area / 100).toFixed(1)} cm²{f.removedIslands ? ` · ${t("pcb.islands", { n: f.removedIslands })}` : ""}</span>
+                <button type="button" className="text-[var(--danger)]" aria-label={t("c.delete")} onClick={() => setB({ ...b, zones: (b.zones ?? []).filter((_, k) => k !== zi) })}>✕</button></li>); })}</ul>
+            <p className="mt-1 text-[11px] text-[var(--fg-3)]">{t("pcb.zoneHelp")}</p>
+          </div>
           <div className="rounded-lg border border-[var(--line)] p-2" data-testid="pcb-rules">
             <p className="text-xs font-semibold">{t("pcb.rules")}</p>
             {(["clearance", "trackMin", "drillMin", "edgeClearance"] as const).map((k) => <label key={k} className="mt-1 flex items-center justify-between gap-1 text-xs">{t(`pcb.r.${k}`)}<Input name={`rule-${k}`} inputMode="decimal" value={String(b.rules[k])} onChange={(e) => setB({ ...b, rules: { ...b.rules, [k]: Number(e.target.value) || b.rules[k] } })} className="!w-16" /></label>)}

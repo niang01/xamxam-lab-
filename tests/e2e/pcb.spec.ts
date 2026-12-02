@@ -32,6 +32,19 @@ test("PCB : création depuis le schéma, routage, DRC, Gerber et KiCad, enregist
   await expect(page.getByTestId("pcb-status")).toContainText("2 connexion(s) à router");
   await expect(page.getByTestId("pcb-drc")).toBeVisible();
 
+  // Routage automatique des connexions restantes, puis plan de masse GND sur la face arrière
+  await page.getByTestId("pcb-autoroute").click();
+  await expect(page.getByTestId("pcb-status")).toContainText("DRC ✓", { timeout: 30_000 });
+  await expect(page.getByTestId("pcb-status")).not.toContainText("à router");
+  await expect(page.getByText(/Routage automatique : 2 connexion\(s\) routée\(s\)/)).toBeVisible();
+  const routedTracks = await page.locator("[data-track]").count();
+  expect(routedTracks).toBeGreaterThan(1);
+  await page.selectOption("select[name=pcb-zone-net]", "GND");
+  await page.selectOption("select[name=pcb-zone-layer]", "B.Cu");
+  await page.getByTestId("pcb-zone-add").click();
+  await expect(page.locator("[data-zone='GND-B.Cu'] rect").first()).toBeAttached();
+  await expect(page.getByTestId("pcb-status")).toContainText("DRC ✓");
+
   // Exports de fabrication
   const [zip] = await Promise.all([page.waitForEvent("download"), page.getByTestId("pcb-gerber").click()]);
   expect(zip.suggestedFilename()).toMatch(/fabrication\.zip$/);
@@ -44,5 +57,6 @@ test("PCB : création depuis le schéma, routage, DRC, Gerber et KiCad, enregist
   const list = await (await page.request.get("/api/pcb")).json();
   expect(list.items.length).toBe(1);
   const saved = await (await page.request.get(`/api/pcb/${list.items[0].id}`)).json();
-  expect(saved.board.tracks).toHaveLength(1);
+  expect(saved.board.tracks).toHaveLength(routedTracks);
+  expect(saved.board.zones).toEqual([{ net: "GND", layer: "B.Cu" }]);
 });

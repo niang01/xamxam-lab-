@@ -15,7 +15,9 @@ export interface Track { net: string; layer: Layer; width: number; points: [numb
 export interface Via { net: string; x: number; y: number; diameter: number; drill: number }
 export interface NetDef { name: string; pads: string[] }   // "R1.1"
 export interface Rules { clearance: number; trackMin: number; drillMin: number; edgeClearance: number }
-export interface Board { width: number; height: number; components: Placed[]; nets: NetDef[]; tracks: Track[]; vias: Via[]; rules: Rules }
+/** Plan de masse (zone de cuivre) : remplit la face entière, isolée des autres équipotentielles, reliée en plein à la sienne. */
+export interface Zone { net: string; layer: Layer; clearance?: number; cell?: number }
+export interface Board { width: number; height: number; components: Placed[]; nets: NetDef[]; tracks: Track[]; vias: Via[]; rules: Rules; zones?: Zone[] }
 export const DEFAULT_RULES: Rules = { clearance: 0.2, trackMin: 0.25, drillMin: 0.3, edgeClearance: 0.5 };
 
 const THT = (num: string, x: number, y: number, first = false, d = 0.9, s = 1.7): Pad => ({ num, x, y, shape: first ? "rect" : "circle", w: s, h: s, drill: d });
@@ -89,11 +91,11 @@ function padCapsule(c: Placed, p: Pad): { a: P2; b: P2; r: number } {
 const padLayers = (p: Pad): Layer[] => (p.smd ? ["F.Cu"] : ["F.Cu", "B.Cu"]);
 
 /** Copper objects with their net, for connectivity and clearance checks. */
-type Cu = { kind: "pad" | "seg" | "via"; net: string | null; layers: Layer[]; a: P2; b: P2; r: number; label: string };
+type Cu = { kind: "pad" | "seg" | "via"; net: string | null; layers: Layer[]; a: P2; b: P2; r: number; label: string; rect?: boolean };
 function copper(b: Board): Cu[] {
   const netOf = new Map<string, string>(); for (const n of b.nets) for (const p of n.pads) netOf.set(p, n.name);
   const out: Cu[] = [];
-  for (const c of b.components) for (const p of footprint(c.footprint).pads) { const k = padCapsule(c, p); out.push({ kind: "pad", net: netOf.get(`${c.ref}.${p.num}`) ?? null, layers: padLayers(p), a: k.a, b: k.b, r: k.r, label: `${c.ref}.${p.num}` }); }
+  for (const c of b.components) for (const p of footprint(c.footprint).pads) { const k = padCapsule(c, p); out.push({ kind: "pad", net: netOf.get(`${c.ref}.${p.num}`) ?? null, layers: padLayers(p), a: k.a, b: k.b, r: k.r, label: `${c.ref}.${p.num}`, rect: p.shape === "rect" }); }
   b.tracks.forEach((t, i) => { for (let k = 0; k < t.points.length - 1; k++) out.push({ kind: "seg", net: t.net, layers: [t.layer], a: t.points[k], b: t.points[k + 1], r: t.width / 2, label: `piste ${i + 1}` }); });
   b.vias.forEach((v, i) => out.push({ kind: "via", net: v.net, layers: ["F.Cu", "B.Cu"], a: [v.x, v.y], b: [v.x, v.y], r: v.diameter / 2, label: `via ${i + 1}` }));
   return out;
@@ -108,6 +110,11 @@ export function connectivity(b: Board): { unrouted: { net: string; from: string;
     if (!cu[i].layers.some((l) => cu[j].layers.includes(l))) continue;
     if (cu[i].kind === "pad" && cu[j].kind === "pad") continue;
     if (dist(cu[i], cu[j]) <= 1e-6) parent[find(i)] = find(j);
+  }
+  // Plans de masse : chaque îlot conservé relie toutes les pastilles de son équipotentielle qu'il touche.
+  for (const z of b.zones ?? []) for (const isl of zoneFill(b, z).islands) {
+    const idx = isl.pads.map((p) => cu.findIndex((x) => x.kind === "pad" && x.label === p)).filter((i) => i >= 0);
+    for (let k = 1; k < idx.length; k++) parent[find(idx[k])] = find(idx[0]);
   }
   const unrouted: { net: string; from: string; to: string }[] = [];
   for (const n of b.nets) {
@@ -146,5 +153,71 @@ export function drc(b: Board): DrcIssue[] {
     if (e < R.edgeClearance) { out.push({ level: "error", text: `${x.label} à ${Math.max(0, e).toFixed(2)} mm du bord de la carte (< ${R.edgeClearance} mm)`, at: pt }); break; }
   }
   for (const u of connectivity(b).unrouted) out.push({ level: "warning", text: `Connexion non routée : ${u.net} (${u.from} → ${u.to})` });
+  return out;
+}
+
+// ── Plans de masse ──────────────────────────────────────────────────────────────────────────────────────────
+export interface ZoneFill { zone: Zone; cell: number; rects: [number, number, number, number][]; islands: { pads: string[]; cells: number }[]; removedIslands: number; area: number }
+const fillCache = new WeakMap<Board, Map<string, ZoneFill>>();
+/**
+ * Remplissage d'une zone sur une grille de mailles carrées (par défaut 0,1 mm) : une maille est cuivrée si TOUT son carré
+ * respecte l'isolement vis-à-vis du cuivre des autres équipotentielles (et des pastilles sans équipotentielle) et la
+ * distance au bord ; liaison pleine (sans rayons thermiques) avec le cuivre de l'équipotentielle ; îlots qui ne touchent
+ * aucun cuivre de l'équipotentielle supprimés. Résultat : rectangles (fusion des mailles par lignes puis par colonnes).
+ */
+export function zoneFill(b: Board, z: Zone): ZoneFill {
+  const key = JSON.stringify([z, b.tracks.length, b.vias.length, b.components.length, b.width, b.height]); let m = fillCache.get(b); if (!m) { m = new Map(); fillCache.set(b, m); }
+  const hit = m.get(key); if (hit) return hit;
+  const g = z.cell ?? 0.1, clr = Math.max(z.clearance ?? b.rules.clearance, b.rules.clearance), half = g * Math.SQRT1_2;
+  const nx = Math.floor(b.width / g), ny = Math.floor(b.height / g), N = nx * ny;
+  const state = new Uint8Array(N);   // 0 libre, 1 interdit, 2 cuivre de l'équipotentielle
+  const cx = (i: number) => (i + 0.5) * g;
+  const edge = b.rules.edgeClearance + half;
+  for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) if (Math.min(cx(x), cx(y), b.width - cx(x), b.height - cx(y)) < edge) state[y * nx + x] = 1;
+  for (const o of copper(b)) {
+    if (!o.layers.includes(z.layer)) continue;
+    // pastille rectangulaire d'une autre équipotentielle : rayon porté jusqu'aux coins (r·√2), côté sûr
+    const mine = o.net === z.net, R = mine ? o.r : (o.rect ? o.r * Math.SQRT2 : o.r) + clr + half;
+    const x0 = Math.max(0, Math.floor((Math.min(o.a[0], o.b[0]) - R) / g)), x1 = Math.min(nx - 1, Math.ceil((Math.max(o.a[0], o.b[0]) + R) / g));
+    const y0 = Math.max(0, Math.floor((Math.min(o.a[1], o.b[1]) - R) / g)), y1 = Math.min(ny - 1, Math.ceil((Math.max(o.a[1], o.b[1]) + R) / g));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const k = y * nx + x, d = pointSeg([cx(x), cx(y)], o.a, o.b);
+      if (mine) { if (d <= o.r && state[k] === 0) state[k] = 2; }
+      else if (d < R) state[k] = 1;
+    }
+  }
+  // îlots (4-connexité) : conservés s'ils contiennent du cuivre de l'équipotentielle
+  const label = new Int32Array(N).fill(-1); const islands: ZoneFill["islands"] = []; let removed = 0; const keep = new Uint8Array(N);
+  const padAt = new Map<number, string[]>();
+  for (const o of copper(b)) if (o.kind === "pad" && o.net === z.net && o.layers.includes(z.layer)) {
+    const k = Math.min(ny - 1, Math.max(0, Math.floor(((o.a[1] + o.b[1]) / 2) / g))) * nx + Math.min(nx - 1, Math.max(0, Math.floor(((o.a[0] + o.b[0]) / 2) / g)));
+    padAt.set(k, [...(padAt.get(k) ?? []), o.label]);
+  }
+  for (let s0 = 0; s0 < N; s0++) {
+    if (state[s0] === 1 || label[s0] >= 0) continue;
+    const stack = [s0], cells: number[] = []; label[s0] = s0; let touches = false; const pads: string[] = [];
+    while (stack.length) {
+      const k = stack.pop()!; cells.push(k); if (state[k] === 2) touches = true;
+      const ps = padAt.get(k); if (ps) pads.push(...ps);
+      const x = k % nx, y = (k - x) / nx;
+      for (const n of [x > 0 ? k - 1 : -1, x < nx - 1 ? k + 1 : -1, y > 0 ? k - nx : -1, y < ny - 1 ? k + nx : -1]) if (n >= 0 && state[n] !== 1 && label[n] < 0) { label[n] = s0; stack.push(n); }
+    }
+    if (!touches) { removed++; continue; }
+    for (const k of cells) keep[k] = 1;
+    islands.push({ pads: [...new Set(pads)], cells: cells.length });
+  }
+  // rectangles : segments par ligne, fusion verticale des segments identiques
+  const rects: [number, number, number, number][] = []; let open = new Map<string, [number, number, number, number]>();
+  for (let y = 0; y <= ny; y++) {
+    const runs: [number, number][] = [];
+    if (y < ny) for (let x = 0; x < nx; ) { if (!keep[y * nx + x]) { x++; continue; } const x0 = x; while (x < nx && keep[y * nx + x]) x++; runs.push([x0, x]); }
+    const next = new Map<string, [number, number, number, number]>();
+    for (const [x0, x1] of runs) { const kk = `${x0},${x1}`, o = open.get(kk); if (o) { o[3] = (y + 1) * g; next.set(kk, o); open.delete(kk); } else next.set(kk, [x0 * g, y * g, x1 * g, (y + 1) * g]); }
+    for (const r of open.values()) rects.push(r);
+    open = next;
+  }
+  const area = rects.reduce((s2, r) => s2 + (r[2] - r[0]) * (r[3] - r[1]), 0);
+  const out: ZoneFill = { zone: z, cell: g, rects: rects.map((r) => r.map((v) => Math.round(v * 1e4) / 1e4) as [number, number, number, number]), islands, removedIslands: removed, area };
+  m.set(key, out);
   return out;
 }

@@ -56,7 +56,7 @@ CI GitHub : verte au commit `733bb65`, échecs intermittents corrigés depuis (a
 |---|---|---|
 | PCB : carte depuis le schéma, placement, routage double face, vias, chevelu, DRC | VALIDÉ | auto + e2e + prod. |
 | Gerber X2, perçage Excellon, .kicad_pcb, nomenclature | VALIDÉ | réf. gerbonara et kiutils (auto) ; téléchargements e2e + prod. |
-| Routeur automatique, plans de masse | ABSENT | signalé dans l'éditeur |
+| Routeur automatique, plans de masse | FONCTIONNEL | 02/12 : routeur Lee/A* deux faces avec vias (sans arrachage-reroutage : échec signalé) ; plans de masse (isolement par construction, îlots supprimés, régions Gerber) ; auto (6 : DRC sans erreur après routage, contrôle indépendant de l'isolement de chaque rectangle) + réf. gerbonara (nombre et surface des régions) et kiutils (zone) + e2e ordinateur et Pixel 7 |
 | BIM : niveaux, murs, portes, fenêtres, escaliers, dalles, toiture, cotes, 3D, métré | VALIDÉ | auto + e2e + prod. |
 | Export IFC4 | VALIDÉ | réf. ifcopenshell : schéma et règles EXPRESS sans erreur, volumes recalculés = métré ; e2e + prod. |
 | Export DXF | VALIDÉ | réf. ezdxf (audit sans erreur) ; e2e + prod. |
