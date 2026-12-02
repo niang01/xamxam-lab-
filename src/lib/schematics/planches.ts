@@ -16,7 +16,6 @@ export interface SLNode { sym: SLSym; tag: string; text?: string[]; wires?: numb
 
 const NH = 92, LEAF_W = 150;
 
-function leaves(n: SLNode): number { return n.children?.length ? n.children.reduce((s, c) => s + leaves(c), 0) : 1; }
 
 /** Nombre de conducteurs : traits obliques sur la liaison (convention unifilaire). */
 function ticks(g: Pen, x: number, y: number, n?: number, dc?: boolean) {
